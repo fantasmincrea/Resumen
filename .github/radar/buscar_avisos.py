@@ -3,6 +3,7 @@ import html
 import json
 import re
 import time
+import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
@@ -23,10 +24,43 @@ HEADERS = {
     "Accept-Language": "es-PE,es;q=0.9",
 }
 
-COMPUTRABAJO_URLS = [
-    "https://pe.computrabajo.com/trabajo-de-practicante-mecatronica-en-lima",
-    "https://pe.computrabajo.com/trabajo-de-practicante-automatizacion-en-lima",
-]
+# "practicante" trae todas las prácticas de Lima; las demás, puestos técnicos de entrada
+BUSQUEDAS = ("practicante", "tecnico-mecatronica", "tecnico-plc", "tecnico-mantenimiento-junior", "automatizacion-industrial")
+LISTAS_PRACTICAS_PE = tuple(f"pre-profesional-de-{x}.html" for x in ("mecatronica-41", "electronica-29", "ingenieria-mecanica-40", "ingenieria-electrica-111"))
+# Computrabajo corta el acceso (403) si se le pide mucho seguido: un aviso cada PAUSA segundos,
+# y lo que no alcance en SEGUNDOS_LECTURA queda para la siguiente búsqueda
+PAUSA = 1.2
+SEGUNDOS_LECTURA = 1200
+DIAS_SIN_CONFIRMAR = 5  # si el portal no responde, sus avisos se conservan estos días
+# Avisos leídos que no son del área: se recuerdan para no volver a leerlos cada día
+DESCARTADOS: set[str] = set()
+
+_PRACTICA = re.compile(r"pr[aá]ctica|\bintern\b|pasante|trainee|aprendi[zc]", re.I)
+_AREA = re.compile(r"mecatr|electr[oó]nic|electromec|mec[aá]nic|el[eé]ctric|electricista|automatiz|instrumentaci|mantenimiento|rob[oó]tic|\bplc\b|\bcnc\b|\btorn[oe]|soldad|refriger|metalmec|metrolog|biom[eé]dic|maquinaria", re.I)
+_CARRERA = re.compile(r"mecatr[oó]nic|electr[oó]nica|electromec[aá]nic|mec[aá]nica|el[eé]ctrica|electricidad|automatizaci[oó]n industrial|instrumentaci[oó]n", re.I)
+_CARRERA_DE = re.compile(r"(?:ingenier[ií]a|\bing\.|t[eé]cnic[oa]s?|carreras?|estudiantes?|egresad\w*|bachiller)[^\n]{0,160}", re.I)
+_OTRO_PUESTO = re.compile(r"senior|s[eé]nior|\bsr\b|\bjefe|supervis|coordinador|gerente|docente|instructor|profesor|vendedor|asesor|chofer|conductor", re.I)
+_AJENO = re.compile(r"administra|contab|marketing|legal|derecho|recursos humanos|\brr\.?hh|n[oó]mina|planilla|psicol|comunicaci|audiovisual|dise[nñ]o gr[aá]fic|enfermer|farmac|nutrici|tesorer|cobranza|cr[eé]dito|finanz|factura|venta|comercial|selecci[oó]n|bienestar|arquitect|turismo|gastronom|cocina|educaci|social|auditor|tribut|comercio exterior|community|publicidad|atenci[oó]n al cliente|ssoma", re.I)
+_ENTRADA = re.compile(r"junior|\bjr\b|sin experiencia|(?:no (?:se )?requiere|con o sin) experiencia|egresad|estudiante", re.I)
+
+
+def interesa(titulo: str) -> bool:
+    """Por el título, si vale la pena abrir el aviso."""
+    # Una práctica con título general ("Practicante profesional") puede ser del área: se abre
+    if _PRACTICA.search(titulo) and not _AREA.search(titulo):
+        return not _AJENO.search(titulo)
+    return bool(_AREA.search(titulo)) and not _OTRO_PUESTO.search(titulo)
+
+
+def es_del_area(title: str, texto: str) -> bool:
+    """Prácticas de mecatrónica, electrónica, mecánica, electricidad y afines, y puestos técnicos que no piden 2 años o más."""
+    if _PRACTICA.search(title):
+        return bool(_AREA.search(title)) or any(_CARRERA.search(m) for m in _CARRERA_DE.findall(texto))
+    if _OTRO_PUESTO.search(title) or not _AREA.search(title):
+        return False
+    anios = [int(a) for a in re.findall(r"\b(\d{1,2})\s*(?:\(\w+\)\s*)?(?:a\s*\d+\s*)?años?\s*(?:\w+\s+){0,2}experiencia", texto, re.I)]
+    anios += [int(a) for a in re.findall(r"experiencia[^.\n]{0,40}?\b(\d{1,2})\s*(?:\(\w+\)\s*)?años?", texto, re.I)]
+    return max(anios, default=0) < 2 and bool(_ENTRADA.search(title + "\n" + texto))
 
 # Avisos que elegiste tú: se agregan a los que la búsqueda encuentra cada día
 ELEGIDOS = Path(__file__).resolve().parent / "avisos_elegidos.json"
@@ -125,50 +159,92 @@ def _leer_computrabajo(url: str, title: str, det_html: str) -> dict:
     }
 
 
-def _extraer_computrabajo() -> list[dict]:
-    resultados: list[dict] = []
-    vistos: set[str] = set()
+def _pagina_computrabajo(busqueda: str, n: int = 1) -> tuple[int, dict[str, str]]:
+    """Total de avisos de la búsqueda y los de esta página: enlace -> título."""
+    pagina = _fetch(f"https://pe.computrabajo.com/trabajo-de-{busqueda}-en-lima" + (f"?p={n}" if n > 1 else ""))
+    total = re.search(r"<h1[^>]*>\s*(?:<[^>]+>\s*)*([\d.,]+)", pagina)
+    links = re.findall(r'<a[^>]+class="[^"]*js-o-link[^"]*"[^>]+href="([^"]+)"[^>]*>(.*?)</a>', pagina, re.S)
+    vistos = {}
+    for href, titulo in links:
+        href = urllib.parse.quote(html.unescape(href).split("#")[0].strip(), safe="/:%")
+        vistos[href if href.startswith("http") else "https://pe.computrabajo.com" + href] = _clean_text(titulo)
+    return int(re.sub(r"\D", "", total[1])) if total else 0, vistos
 
-    for list_url in COMPUTRABAJO_URLS:
+
+def _clave(url: str) -> str:
+    """El código del aviso: el resto del enlace puede cambiar."""
+    return url.rstrip("/").rsplit("-", 1)[-1][:16]
+
+
+def _extraer_computrabajo(previos: dict[str, dict], elegidos: list[str]) -> list[dict]:
+    """Todos los avisos del área, sin máximo. Los que ya se conocen no se vuelven a leer."""
+    lista: dict[str, str] = {}
+
+    conocidos = {_clave(u): j for u, j in previos.items() if j.get("portal") == "Computrabajo"}
+    cortado = False
+
+    def leer(busqueda_n):
+        nonlocal cortado
+        if cortado:
+            return 0, {}
         try:
-            list_html = _fetch(list_url)
+            return _pagina_computrabajo(*busqueda_n)
         except Exception as e:
-            avisar(f"Error leyendo {list_url}: {e}")
-            continue
+            cortado = cortado or getattr(e, "code", 0) in (403, 429)
+            avisar(f"Error leyendo Computrabajo {busqueda_n}: {e}")
+            return 0, {}
 
-        links = re.findall(
-            r'<a[^>]+class="[^"]*js-o-link[^"]*"[^>]+href="([^"]+)"[^>]*>(.*?)</a>',
-            list_html,
-            re.S,
-        )
+    with ThreadPoolExecutor(3) as ex:
+        primeras = list(ex.map(leer, [(q, 1) for q in BUSQUEDAS]))
+        resto = [(q, n) for q, (total, _) in zip(BUSQUEDAS, primeras) for n in range(2, (total + 19) // 20 + 1)]
+        for _, links in [*primeras, *ex.map(leer, resto)]:
+            lista.update(links)
+    hoy = date.today().isoformat()
+    limite = (date.today() - timedelta(days=DIAS_SIN_CONFIRMAR)).isoformat()
+    for j in conocidos.values():
+        j.setdefault("visto", hoy)
+    if not lista:
+        return [j for j in conocidos.values() if j["visto"] >= limite]
 
-        for raw_href, raw_title in links:
-            if len(resultados) >= 12:
-                break
-            href_clean = raw_href.split("#")[0].strip()
-            full_url = (
-                href_clean
-                if href_clean.startswith("http")
-                else f"https://pe.computrabajo.com{href_clean}"
-            )
-            if full_url in vistos:
-                continue
+    en_lista = {_clave(u) for u in lista}
+    fijos = {_clave(u) for u in elegidos}
+    if not cortado:
+        DESCARTADOS.intersection_update(en_lista)
+    res = [{**conocidos[_clave(u)], "visto": hoy} for u in lista if _clave(u) in conocidos]
+    por_leer = [u for u, t in lista.items() if _clave(u) not in conocidos and _clave(u) not in DESCARTADOS and (interesa(t) or _clave(u) in fijos)]
+    por_leer.sort(key=lambda u: (_clave(u) not in fijos, not _PRACTICA.search(lista[u]), not _AREA.search(lista[u])))
+    # Conocidos o elegidos que hoy no salieron en las listas: se entra a ver si siguen abiertos
+    por_leer = [u for u in dict.fromkeys([*(u for u, j in previos.items() if j.get("portal") == "Computrabajo"), *elegidos]) if _clave(u) not in en_lista] + por_leer
 
-            title = _clean_text(raw_title)
-            low_t = title.lower()
-            if not any(k in low_t for k in ("practicante", "practica", "práctica", "intern")):
-                continue
-            vistos.add(full_url)
+    pendientes = 0
+    fin = time.monotonic() + SEGUNDOS_LECTURA
 
-            try:
-                det_html = _fetch(full_url, timeout=12)
-            except Exception:
-                continue
+    def abrir(url):
+        nonlocal cortado, pendientes
+        clave = _clave(url)
+        if cortado or time.monotonic() > fin:
+            pendientes += 1
+            return conocidos.get(clave)
+        time.sleep(PAUSA)
+        try:
+            job = _abrir_computrabajo(url)
+        except Exception as e:
+            if getattr(e, "code", 0) in (404, 410):
+                return None
+            cortado = getattr(e, "code", 0) in (403, 429)
+            pendientes += 1
+            avisar(f"Error leyendo {url}: {e}")
+            return conocidos.get(clave)
+        if job and clave not in fijos and clave not in conocidos and not es_del_area(job["title"], job["completa"]):
+            DESCARTADOS.add(clave)
+            return None
+        return job and {**job, "visto": hoy}
 
-            resultados.append(_leer_computrabajo(full_url, title, det_html))
-            time.sleep(0.35)
-
-    return resultados
+    res += [j for j in map(abrir, por_leer) if j]
+    if pendientes:
+        avisar(f"Computrabajo: {pendientes} avisos quedan para la siguiente búsqueda")
+    unicos = {_clave(j["url"]): j for j in res if j["visto"] >= limite and (not j.get("cierre") or j["cierre"] >= hoy)}
+    return list(unicos.values())
 
 
 def _leer_practica_pe(articulo: str) -> dict | None:
@@ -203,10 +279,10 @@ def _completar_practica_pe(job: dict) -> dict:
     return {**job, "summary": "\n".join(datos), **detalle, "completa": completa, "secciones": secciones(cuerpo) + ([["Cómo postular", [como]]] if como else []), "contact": como[:400] or "Ver cómo postular en el aviso."}
 
 
-def _extraer_practicas_pe(maximo: int = 12) -> list[dict]:
+def _extraer_practicas_pe(previos: dict[str, dict]) -> list[dict]:
     """Prácticas reales de las listas de Mecatrónica y Electrónica; primero las de Lima y Callao para estudiantes."""
     jobs: dict[str, dict] = {}
-    for lista in ("pre-profesional-de-mecatronica-41.html", "pre-profesional-de-electronica-29.html"):
+    for lista in LISTAS_PRACTICAS_PE:
         try:
             pagina = _fetch("https://www.practicas.pe/" + lista)
         except Exception as e:
@@ -218,12 +294,18 @@ def _extraer_practicas_pe(maximo: int = 12) -> list[dict]:
                 jobs.setdefault(j["url"], j)
     orden = sorted(jobs.values(), key=lambda j: (not re.search(r"Lima|Callao", j["location"]), "Preprof" not in j["cycle"]))
     resultados = []
-    for j in orden[:maximo]:
+    for j in orden:
+        antes = previos.get(j["url"])
+        if antes and antes.get("completa"):
+            resultados.append({**antes, "deadline": j["deadline"]})
+            continue
         try:
             resultados.append(_completar_practica_pe(j))
         except Exception as e:
             avisar(f"Error leyendo {j['url']}: {e}")
         time.sleep(0.35)
+    for j in resultados:
+        j.pop("cierre", None)  # se calcula de nuevo con la fecha de hoy
     return resultados
 
 
@@ -252,8 +334,8 @@ def _leer_convocatoria(pagina: str) -> dict:
     }
 
 
-def _extraer_portales_convocatorias() -> list[dict]:
-    resultados: list[dict] = _extraer_practicas_pe()
+def _extraer_portales_convocatorias(previos: dict[str, dict]) -> list[dict]:
+    resultados: list[dict] = _extraer_practicas_pe(previos)
     base_url = "https://www.convocatoriasdetrabajo.com/"
     keywords = ("mecatr", "automatiz", "robótic", "robotic", "electr", "mantenimiento", "control")
     try:
@@ -288,17 +370,12 @@ def _extraer_portales_convocatorias() -> list[dict]:
         except Exception as e:
             avisar(f"Error leyendo {href}: {e}")
         resultados.append(job)
-        if len(vistos) >= 6:
-            break
     return resultados
 
 
-def _elegido_computrabajo(url: str) -> dict | None:
-    try:
-        pagina = _fetch(url)
-    except Exception as e:
-        avisar(f"Error leyendo {url}: {e}")
-        return None
+def _abrir_computrabajo(url: str) -> dict | None:
+    """None si el aviso ya cerró."""
+    pagina = _fetch(url)
     m = re.search(r"<h1[^>]*>(.*?)</h1>", pagina, re.S)
     title = _clean_text(m[1]) if m else ""
     # Un aviso cerrado lleva a una lista: "230 Ofertas de trabajo de ..."
@@ -307,25 +384,30 @@ def _elegido_computrabajo(url: str) -> dict | None:
     return _leer_computrabajo(url, title, pagina)
 
 
-def _extraer_elegidos(vistos: set[str], hoy: date) -> list[dict]:
-    if not ELEGIDOS.exists():
-        return []
-    datos = json.loads(ELEGIDOS.read_text(encoding="utf-8"))
-    with ThreadPoolExecutor(4) as ex:
-        res = [j for j in ex.map(_elegido_computrabajo, [u for u in datos["computrabajo"] if u not in vistos]) if j]
-    if hoy <= date.fromisoformat(datos["revisado"]) + timedelta(days=DIAS_RESUMIDOS):
-        for j in datos["resumidos"]:
-            partes = [["Datos del puesto", j["summary"].splitlines()], ["Requisitos", j["requisitos"]], ["Funciones", j["funciones"]], ["Qué ofrecen", j["beneficios"]]]
-            partes = [p for p in partes if p[1]]
-            res.append({**j, "secciones": partes, "completa": "\n".join(x for t, l in partes for x in (t + ":", *l))})
+def leer_elegidos() -> dict:
+    return json.loads(ELEGIDOS.read_text(encoding="utf-8")) if ELEGIDOS.exists() else {"computrabajo": [], "resumidos": []}
+
+
+def _resumidos(datos: dict, hoy: date) -> list[dict]:
+    """Bumeran e Indeed: los lee Claude en el navegador; "visto" es la última vez que seguían publicados."""
+    res = []
+    for j in datos["resumidos"]:
+        if hoy > date.fromisoformat(j["visto"]) + timedelta(days=DIAS_RESUMIDOS):
+            continue
+        partes = [["Datos del puesto", j["summary"].splitlines()], ["Requisitos", j["requisitos"]], ["Funciones", j["funciones"]], ["Qué ofrecen", j["beneficios"]]]
+        partes = [p for p in partes if p[1]]
+        res.append({**{k: v for k, v in j.items() if k != "visto"}, "secciones": partes, "completa": "\n".join(x for t, l in partes for x in (t + ":", *l))})
     return res
 
 
-def buscar() -> list[dict]:
-    jobs = _extraer_computrabajo() + _extraer_portales_convocatorias()
+def buscar(previos: list[dict] | None = None) -> list[dict]:
+    """previos: la lista de la última vez, para leer solo lo nuevo."""
+    antes = {j["url"]: j for j in previos or [] if j.get("url")}
+    datos = leer_elegidos()
+    jobs = _extraer_computrabajo(antes, datos["computrabajo"]) + _extraer_portales_convocatorias(antes)
     if not jobs:  # sin internet: que no quede una lista solo con los guardados
         return []
-    jobs += _extraer_elegidos({j["url"] for j in jobs}, date.today())
+    jobs += _resumidos(datos, date.today())
     for j in jobs:
         j["titulo"] = titulo_claro(j)  # solo para mostrar; el CV y el correo usan el nombre del aviso
         j.update(para_quien(j))
