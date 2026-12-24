@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="365 ejercicios oficiales de SOLIDWORKS ordenados por nivel, en español, con enlace a cada PDF.">
+<title>Ejercicios de SolidWorks por nivel</title>
+<style>
+:root{--f:#eef1f4;--c:#fff;--t:#14202b;--s:#536271;--l:#d5dce3;--a:#0a62c4;--at:#fff;--ok:#177a3c;--med:#8f5c00;--dif:#b3261e}
+@media(prefers-color-scheme:dark){:root{--f:#12181e;--c:#1c242c;--t:#e8eef3;--s:#a3b1be;--l:#33404c;--a:#77b4ff;--at:#0b1722;--ok:#1f8a47}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--f);color:var(--t);font:15px/1.4 "Segoe UI",system-ui,sans-serif}
+body.fijo{overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+button,select,input[type=search]{min-height:40px;border:1px solid var(--l);border-radius:8px;background:var(--c);padding:0 12px}
+button,select,label{cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+a{color:var(--a)}
+header{text-align:center;padding:16px 16px 10px}
+h1{margin:0;font-size:26px;line-height:1.2;text-wrap:balance}
+header p{margin:4px 0 0;color:var(--s)}
+.barra{position:sticky;top:0;z-index:5;background:var(--f);border-bottom:1px solid var(--l);padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+#q{flex:1 1 180px;max-width:420px}
+#fn{flex:0 1 260px;min-width:0}
+#cuenta{width:100%;text-align:center;color:var(--s);font-size:14px}
+main{padding:0 16px 24px;max-width:1800px;margin:auto}
+summary{padding:12px 4px;text-align:center;cursor:pointer}
+summary h2{display:inline;font-size:19px;margin:0}
+summary small{color:var(--s);font-size:14px;margin-left:8px;display:inline-block}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
+.tarj{display:flex;gap:10px;align-items:center;text-align:left;width:100%;height:auto;padding:8px;position:relative}
+.tarj:hover,tbody tr:hover{border-color:var(--a);background:color-mix(in srgb,var(--a) 7%,var(--c))}
+.tarj img{width:92px;height:92px;flex:none}
+img{object-fit:contain;background:#fff;border-radius:6px}
+.tarj b{font-size:17px;display:block}
+.tarj span.op{display:block;font-size:13px;color:var(--s)}
+.et{display:inline-block;color:#fff;border-radius:99px;padding:1px 9px;font-size:13px;font-weight:600;background:var(--ok)}
+.et.d1{background:var(--med)}.et.d2{background:var(--dif)}
+.dat{display:flex;flex-wrap:wrap;gap:3px 8px;align-items:center;font-size:13px;margin:3px 0}
+.listo{border-color:var(--ok)}
+.listo b::after{content:" ✓ hecho";color:var(--ok);font-size:13px}
+.tabla{overflow-x:auto;background:var(--c);border:1px solid var(--l);border-radius:8px}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{padding:5px 10px;border-bottom:1px solid var(--l);text-align:center}
+th{color:var(--s);font-size:14px}
+td img{width:46px;height:46px;display:block;margin:auto}
+tbody tr{cursor:pointer}
+#nada{text-align:center;padding:40px 0}
+footer{text-align:center;color:var(--s);font-size:13px;padding:0 16px 24px}
+#ver{position:fixed;inset:0;z-index:10;background:rgb(8 14 20/.72);padding:14px;display:flex}
+#hoja{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--f);border-radius:12px;overflow:hidden;outline:0;animation:zoom .18s ease-out}
+@keyframes zoom{from{transform:scale(.93)}}
+@media(prefers-reduced-motion:reduce){#hoja{animation:none}}
+#lista button[data-id]{scroll-margin:130px 0 24px}
+.cab{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;justify-content:center;padding:8px 12px;background:var(--c);border-bottom:1px solid var(--l)}
+.cab h2{margin:0;font-size:18px;text-align:center;min-width:150px}
+.cab h2 small{display:block;font-size:13px;font-weight:400;color:var(--s)}
+.hecho{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 6px}
+.hecho input{width:20px;height:20px;accent-color:var(--ok)}
+#cuerpo{flex:1;min-height:0;overflow:auto;display:flex}
+.ficha{margin:auto;padding:12px 16px;text-align:center;max-width:760px}
+.ficha img{width:min(560px,86vw);height:min(560px,52vh);padding:8px}
+.ficha .dat{justify-content:center;font-size:15px}
+.ficha p{margin:8px 0}
+.abrir{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:8px 28px;border-radius:10px;background:var(--a);color:var(--at);font-size:18px;font-weight:600;text-decoration:none;margin:6px 0}
+.nota{color:var(--s);font-size:14px}
+@media(max-width:640px){
+ h1{font-size:22px}
+ .barra{padding:8px 10px;gap:6px}
+ #q,#fn{flex:1 1 100%;max-width:none}
+ .barra select:not(#fn),#vista{flex:1 1 30%;min-width:0;padding:0 6px}
+ main{padding:0 10px 20px}
+ .cab{display:grid;grid-template-columns:1fr 1fr;padding:6px 10px}
+ .cab h2{grid-column:1/-1;grid-row:1}
+ #volver,.hecho{grid-row:2}
+ .cab button{padding:0 6px}
+ .hecho{justify-content:center}
+ #ver{padding:0}
+ #hoja{border-radius:0}
+ #lista button[data-id]{scroll-margin-top:200px}
+}
+</style>
+</head>
+<body>
+<header>
+ <h1>Ejercicios de SolidWorks por nivel</h1>
+ <p id="avance"></p>
+</header>
+<div class="barra">
+ <input type="search" id="q" placeholder="Buscar: 4.12, revolución, barrido…" aria-label="Buscar ejercicio">
+ <select id="fn" aria-label="Nivel"></select>
+ <select id="fd" aria-label="Dificultad"><option value="">Dificultad</option><option value="0">Fácil</option><option value="1">Media</option><option value="2">Difícil</option></select>
+ <select id="fh" aria-label="Hechos o pendientes"><option value="">Estado</option><option value="p">Pendientes</option><option value="h">Hechos</option></select>
+ <button id="vista"></button>
+ <div id="cuenta" aria-live="polite"></div>
+</div>
+<main id="lista"></main>
+<footer>Planos, imágenes y datos: SOLIDWORKS / Dassault Systèmes, desde su <a href="https://www.solidworks.com/solution/education/practice-problems">página oficial de ejercicios</a>. Lista tomada el 23/12/2026.<br>Este no es un sitio oficial de SOLIDWORKS: es una guía de estudio en español que enlaza a los archivos originales.</footer>
+
+<section id="ver" role="dialog" aria-modal="true" aria-labelledby="vt" hidden>
+ <div id="hoja" tabindex="-1">
+ <div class="cab">
+  <button id="volver">← Volver a la lista</button>
+  <button id="ant">↑ Anterior</button>
+  <h2 id="vt"></h2>
+  <button id="sig">↓ Siguiente</button>
+  <label class="hecho"><input type="checkbox" id="chk"> Hecho</label>
+ </div>
+ <div id="cuerpo"></div>
+ </div>
+</section>
+
+<script>
+const BASE='https://www.solidworks.com/sites/default/filesapi/practice-problems/';
+const DIF=['Fácil','Media','Difícil'],EXA=['CSWA','CSWP'];
+const NIV=['','Croquis básico y extrusión','Herramientas de croquis y condiciones finales','Variables globales y matrices de croquis','Corte extruido, redondeo y chaflán','Geometría de referencia','Revolución y corte de revolución','Matrices de operaciones','Barrido y corte barrido','Ensamblajes y relaciones de posición','Nivel de examen CSWA','Asistente para taladro','Ángulo de salida','Vaciado','Nervio','Configuraciones, tablas de diseño y suprimir','Variables globales, ecuaciones y valores vinculados','Mover, girar, colisión e interferencia','Nivel de examen CSWP'];
+const OPE=[['Extruir saliente','Extrude Boss'],['Croquis: polígono','Sketch: Polygon'],['Croquis: equidistanciar','Sketch: Offset'],['Croquis: ranura','Sketch: Slot'],['Croquis: recortar','Sketch: Trim'],['Croquis: convertir entidades','Sketch: Convert'],['Croquis: simetría','Sketch: Mirror/Dynamic Mirror'],['Croquis: matriz','Sketch: Pattern'],['Extruir corte','Extrude Cut'],['Redondeo y chaflán','Fillet and Chamfer'],['Plano','Plane'],['Simetría','Mirror Pattern'],['Eje','Axis'],['Revolución','Revolve'],['Matriz circular','Circular Pattern'],['Matriz lineal','Linear Pattern'],['Barrido','Sweep'],['Recubrir','Loft'],['Insertar componentes','Inserting Components'],['Relación: ángulo','Mate: Angle'],['Relación: distancia','Mate: Distance'],['Relación: ancho','Mate: Width'],['Relación de posición','Mate'],['Asistente para taladro','Hole Wizard'],['Matriz','Pattern'],['Ángulo de salida','Draft'],['Vaciado','Shell'],['Nervio','Rib'],['Configuraciones','Configurations'],['Valores vinculados','Linked Values'],['Variables globales','Global Variables'],['Ecuaciones','Equations'],['Detección de colisiones','Collision Detection'],['Detección de interferencias','Interference Detection'],['Mover y girar','Move and Rotate'],['Extruir','Extrude'],['Editar','Editing'],['Configurar cota','Configure Dimension']];
+// orden,dificultad,minutos,examen,unidades,operaciones
+const DATOS={
+1:"1,0,5,0,m,0 2,0,10,0,m,0 3,0,5,0,m,0 4,0,10,0,i,0.1 5,0,10,0,i,0.1 6,0,10,0,m,0 7,1,20,0,m,0 8,0,10,0,m,0 9,1,10,0,m,0 10,1,15,0,m,0 11,0,10,0,m,0 12,0,5,0,m,0 13,1,15,0,m,0 14,0,10,0,m,0 15,1,15,0,m,0 16,0,5,0,m,0 17,0,5,0,m,0 18,1,10,0,m,0 19,0,10,0,m,0 20,1,10,0,m,0",
+2:"1,1,10,0,m,0 2,1,10,0,m,0 3,1,10,0,m,0.2 4,1,15,0,m,0 5,1,15,0,m,0 6,1,20,0,m,0.3 7,0,15,0,m,0 8,0,10,0,m,0.2.4 9,0,10,0,m,0.4 10,0,10,0,m,0.4 11,0,10,0,m,0.4.5.6 12,1,20,0,m,0.2.4 13,0,5,0,m,0.1 14,0,5,0,m,0.1 15,0,5,0,m,0.1 16,1,10,0,m,0.3 17,0,10,0,m,0.3 18,1,15,0,m,0.3 19,0,10,0,m,0.2 20,1,10,0,m,0.1.2",
+3:"1,1,15,0,m,0.7 2,0,10,0,m,0.7 3,1,15,0,m,0.2.7 4,0,10,0,m,0.2.4.7 5,0,10,0,m,0.7 6,0,5,0,m,0.1.7 7,0,10,0,m,0.7 8,1,10,0,m,0.1.7",
+4:"1,1,10,0,m,0.8.9 2,1,15,0,m,0.8 3,1,15,0,m,0.8.9 4,1,15,0,m,0.8.9 5,1,20,0,m,0.8.9 6,2,35,0,m,0.8 7,1,25,0,m,0.8.9 8,0,15,0,m,0.8.9 9,0,15,0,m,0.8 10,0,5,0,m,0.8 11,1,15,0,m,0.8.9 12,1,15,0,m,0.4.5.8.9 13,1,15,0,m,0.2.4.8.9 14,1,20,0,m,0.4.5.8.9 15,0,15,0,m,0.8.9 16,0,15,0,m,0.8.9 17,0,15,0,m,0.3.8.9 18,0,15,0,m,0.8 19,0,15,0,m,0.3.8 20,1,20,0,m,0.3.8.9 21,1,15,0,m,0.3.8 22,1,15,0,m,0.8.9 23,1,15,0,m,0.8.9 24,0,15,0,m,0.8.9 25,0,10,0,m,0.8.9 26,2,25,0,m,0.3.4.8.9 27,2,25,0,m,0.2.3.5.8 28,0,10,0,m,0.8 29,0,5,0,m,0.8 30,0,5,0,m,0.8 31,0,10,0,m,0.4.5.8.9 32,1,15,0,m,0.4.8.9 33,1,15,0,m,0.3.4.8 34,2,30,0,m,0.2.4.5.8.9 35,1,10,0,m,0.8.9 36,1,15,0,m,0.4.8.9 37,0,5,0,m,0.4.8.9 38,0,10,0,m,0.8 39,0,5,0,m,0.8 40,1,10,0,m,0.8.9 41,0,5,0,m,0.3.4.8.9 42,1,10,0,m,0.8 43,0,10,0,m,0.2.4.8 44,0,10,0,m,0.2.4.5.8.9 45,0,10,0,m,0.2.8.9 46,1,15,0,m,0.2.4.5.8.9 47,1,15,0,m,0.4.5.8.9 48,1,10,0,m,0.4.8 49,1,15,0,m,0.4.5.8.9 50,0,10,0,m,0.8 51,1,10,0,m,0.4.8 52,0,10,0,m,0.3.4.8.9 53,0,10,0,m,0.4.5.8.9 54,0,15,0,m,0.6.8 55,1,15,0,m,0.4.5.8 56,0,5,0,m,0.3.8 57,0,10,0,m,0.8.9 58,1,15,0,m,0.8 59,0,10,0,m,0.8 60,1,15,0,m,0.8.9 61,1,15,0,m,0.8.9 62,0,10,0,m,0.8 63,1,10,0,m,0.4.5.8.9 64,0,15,0,m,0.5.8 65,0,10,0,m,0.8 66,1,10,0,m,0.8.9 67,1,10,0,m,0.8.9 68,1,15,0,m,0.8 69,0,5,0,m,0.1.8 70,0,5,0,m,0.1.8",
+5:"1,1,10,0,m,0.7.10 2,1,15,0,m,0.10.11 3,1,10,0,m,0.3.10 4,1,15,0,m,0.10 5,2,35,0,m,0.8.9.10 6,1,20,0,m,0.4.8.10 7,1,15,0,m,0.4.8.10 8,1,15,0,m,0.8.10.12 9,0,10,0,m,0.4.5.8.10 10,0,10,0,m,0.8.10 11,1,15,0,m,0.8.9.10 12,0,5,0,m,0.8.9.10 13,0,10,0,m,0.8.10 14,1,15,0,m,0.8.9.10 15,0,10,0,m,0.2.8.10.12",
+6:"1,0,5,0,m,13 2,1,10,0,m,9.13 3,0,5,0,m,0.1.9.10.13 4,1,10,0,m,0.9.13 5,0,10,0,m,0.8.13 6,0,10,0,m,13 7,1,15,0,m,0.2.3.4.8.9.13 8,1,10,0,m,0.2.4.8.13 9,0,10,0,m,4.8.13 10,1,10,0,m,0.4.8.9.13 11,1,15,0,m,0.4.8.9.13 12,2,25,0,m,4.8.13 13,0,10,0,m,0.8.12.13 14,1,10,0,m,0.1.4.5.10.13 15,0,10,0,m,13 16,0,5,0,m,4.13 17,0,10,0,m,4.5.8.13 18,0,5,0,m,13 19,0,10,0,m,13 20,1,10,0,m,3.8.10.13",
+7:"1,1,10,0,m,8.13.14 2,1,10,0,m,0.9.10.13.15 3,1,10,0,m,0.9.13.15 4,1,10,0,m,13.14 5,0,10,0,m,0.8.10.11.14 6,1,15,0,m,0.3.8.9.15 7,2,30,0,m,0.9.13.14 8,2,25,0,m,0.3.9.11.15 9,2,35,0,m,0.9.11 10,2,45,0,m,0.8.9.11.13 11,1,25,0,m,0.8.10.11 12,1,15,0,m,0.4.8.11.13 13,2,30,0,m,0.3.8.11 14,1,20,0,m,0.4.5.8.9.10.13.14 15,1,15,0,m,0.4.8.11 16,1,15,0,m,0.4.8.9.11.13 17,1,15,0,m,0.3.4.8.15 18,1,20,0,m,0.3.8.9.11 19,1,20,0,m,0.4.8.9.10.11 20,0,5,0,m,0.8.9.11 21,0,10,0,m,0.4.8.11 22,1,10,0,m,0.3.4.8.11 23,0,10,0,m,0.2.4.8.11 24,1,20,0,m,0.4.10.11.13 25,2,25,0,m,0.4.8.10.11.14 26,1,10,0,m,0.8.9.11.13 27,0,10,0,m,0.4.11 28,0,10,0,m,0.2.4.8.9.11 29,0,10,0,m,0.3.8.11 30,1,10,0,m,0.2.4.8.9.11.14 31,0,10,0,m,0.2.8.11 32,1,10,0,m,0.8.10.11 33,1,15,0,m,0.8.9.14.15 34,0,10,0,m,0.8.9.11.14 35,0,5,0,m,0.11 36,1,15,0,m,0.8.9.11 37,1,15,0,m,0.8.9.15 38,1,10,0,m,0.8.9.11 39,2,25,0,m,0.2.4.8.11.15 40,2,20,0,m,0.3.4.8.11.12 41,1,10,0,m,0.2.4.5.8.11 42,0,10,0,m,0.4.8.9.10.11 43,1,15,0,m,0.4.5.8.11 44,1,15,0,m,4.8.13.14 45,2,20,0,m,0.2.5.8.11 46,1,15,0,m,0.10.11 47,0,5,0,m,0.3.4.8.13.14 48,0,5,0,m,0.1.8.12.14",
+8:"1,0,5,0,m,16 2,1,15,0,m,16 3,0,10,0,i,9.13.16 4,1,20,0,i,8.11.16 5,2,40,0,m,0.8.10.14.17 6,0,5,0,m,10.16 7,1,20,0,m,0.3.4.9.11.16 8,0,10,0,m,0.8.10.17 9,1,10,0,m,0.8.10.17 10,0,10,0,m,10.16 11,1,15,0,m,0.16 12,0,10,0,m,16 13,1,20,0,m,9.13.16 14,1,15,0,m,13.14.16",
+9:"1,0,5,0,i,12.18.19 2,0,5,0,i,19 3,1,10,0,i,18.19.20.21 4,0,5,0,i,19.20 5,1,10,0,i,18.19.21 6,0,5,0,i,19 7,2,30,0,i,18.19.20 8,0,5,0,i,19.20 9,1,20,0,m,18.20.22 10,0,5,0,m,20.22 11,0,5,0,m,20.22 12,1,20,0,m,18.19.20 13,1,15,0,m,18.19.21 14,1,20,0,m,18.19.20.21 15,1,15,0,i,12.18.21 16,2,30,0,m,18.21",
+10:"1,0,10,0,m,0.3.8.9.10 2,1,30,0,m,0.7 3,0,10,0,m,0.9.16 4,1,25,0,m,0.8.9.13 5,2,35,0,m,0.8 6,0,5,0,m,0.8.11 7,2,40,0,m,0.8.9 8,1,25,0,m,0.8.9.10.13 9,1,15,0,m,13 10,0,10,0,m,13 11,2,40,0,m,0.8.9 12,1,15,0,m,8 13,0,10,0,m,8 14,2,45,0,m,0.2.8.9 15,1,20,0,m,0 16,0,10,0,m,9 17,1,30,0,m,0.8.9 18,1,10,0,m,2.8 19,0,10,0,m,2.8.9",
+11:"1,0,15,1,i,23 2,0,10,1,m,23.24 3,0,15,1,i,23.24 4,0,10,1,m,23 5,1,20,1,i,23 6,1,30,1,m,23 7,1,30,1,m,23 8,0,10,1,m,23 9,1,20,1,m,23 10,0,10,1,m,23 11,1,20,1,m,23.24 12,1,30,1,m,23.24",
+12:"1,1,20,1,m,11.25 2,1,20,1,m,24.25 3,1,20,1,m,24.25 4,1,20,1,m,10.25 5,1,25,1,m,25 6,1,30,1,m,11.25 7,0,15,1,m,11.25 8,0,10,1,m,25 9,0,15,1,i,25",
+13:"1,0,10,1,m,23.24.26 2,0,15,1,m,26 3,1,20,1,m,25.26 4,1,20,1,m,23.24.26 5,0,10,1,m,26 6,1,20,1,m,26 7,0,20,1,m,26 8,0,10,1,m,17.26 9,1,30,1,m,25.26 10,0,10,1,m,26 11,1,25,1,m,26 12,0,15,1,m,26 13,0,15,1,m,25.26",
+14:"1,0,15,1,m,27 2,0,10,1,m,23.27 3,1,30,1,m,24.27 4,0,10,1,m,27 5,0,20,1,m,23.27 6,1,20,1,m,23.27 7,0,5,1,m,27 8,1,25,1,m,23.27 9,0,10,1,m,27",
+15:"1,0,10,1,m,23.28 2,0,10,1,i,28 3,0,5,1,i,28 4,0,5,1,i,28 5,0,10,1,i,28 6,0,10,1,m,23.28 7,0,10,1,m,23.28 8,0,5,1,m,23.28 9,0,5,1,m,23.28 10,0,5,1,m,23.28 11,0,10,1,m,28 12,0,10,1,m,28 13,1,20,1,m,28 14,1,25,1,m,28 15,0,10,1,m,28 16,0,10,1,m,28",
+16:"1,0,15,1,m,29 2,0,10,1,m,28.30.31 3,0,10,1,m,31 4,0,15,1,m,28.30.31 5,0,10,1,m,28.30.31 6,0,10,1,m,29 7,0,5,1,m,30",
+17:"1,0,5,1,i,32 2,0,20,1,m,33 3,0,10,1,m,34 4,0,5,1,m,32.34 5,0,5,1,m,32.34 6,0,5,1,m,32.34 7,0,5,1,m,32.33.34 8,0,5,1,m,18 9,0,5,1,m,33 10,0,5,1,m,33 11,0,5,1,m,33 12,0,5,1,m,32 13,0,5,1,m,32.34 14,0,5,1,m,32.34",
+18:"1,0,20,1,m,9.23.25.35 2,0,10,1,m,9.23.35 3,0,10,1,m,9.11.23.26.35 4,0,15,1,m,9.10.24.27.35 5,0,15,1,m,9.10.13.24.35 6,0,10,1,m,36 7,0,15,1,m,9.11.23.35 8,0,10,1,m,36 9,0,15,1,m,9.35 10,0,10,1,m,36 11,0,10,1,m,9.26.35 12,0,10,1,m,36 13,0,30,1,m,9.13.23.35 14,0,10,1,m,36 15,0,10,1,m,9.11.35 16,0,30,1,m,9.23.35 17,0,10,1,m,35 18,0,5,1,m,9.36 19,0,20,1,m,10.17.23.24.26.27.35 20,0,25,1,m,10.23.35 21,0,15,1,m,10.23.27.35 22,0,20,1,m,9.23.35 23,0,10,1,m,9.23.31.35.37 24,0,5,1,m,37 25,0,5,1,m,37 26,0,5,1,m,37 27,0,15,1,m,9.25.35 28,0,25,1,m,23.24.35 29,0,10,1,m,9.24.35 30,0,10,1,m,35.36 31,0,10,1,m,11.26.35 32,0,15,1,m,9.10.23.24.26.35 33,0,20,1,m,9.13.26.27.35 34,0,10,1,m,36 35,0,5,1,m,27.36"};
+// Nombre real de cada ejercicio cuando no coincide con su orden. "z" = el sitio lo entrega en ZIP (PDF + piezas)
+const NOM={
+5:"1 2 3 4 6 7 8 9 10 11 12 13 14 15 16",
+7:"1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 38 39 40 41 42 43 44 45 46 47 48 49",
+9:"1Az 1B 2Az 2B 3Az 3B 4Az 4B 5Az 5B 5C 6z 7z 8z 10z 11z",
+10:"1 2 3 4 5A 5B 6 7A 7B 7C 8A 8B 8C 9A 9B 9C 10A 10B 10C",
+11:"1 2 3 4 5 6 7 8 9z 10z 11 12z",
+12:"1 2 3 4 5 6 7 8z 9",
+13:"1 2 3 4 5 6 7 8 9A 9B 10 11 12",
+14:"1 2 3 4z 5 6A 6Bz 7 8z",
+15:"1 2A 2B 2C 2D 3 4A 4B 4C 4D 5 6 7Az 7Bz 7Cz 8",
+16:"1 2 3 4 5 6z 7z",
+17:"1z 2z 3Az 3B 3C 4Az 4B 5Az 5B 5C 6Az 6B 7Az 7B",
+18:"1 2 3 4 5A 5B 6A 6B 7A 7B 8A 8B 9A 9B 10 11 12A 12B 13 14 15 16 17A 17B 17C 17D 18 19 20A 20B 21 22 23 24z 25z"};
+
+const $=id=>document.getElementById(id);
+const plano=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const EJ=[];
+for(let n=1;n<=18;n++){
+ const nom=NOM[n]&&NOM[n].split(' ');
+ DATOS[n].split(' ').forEach((s,i)=>{
+  const [o,d,m,x,u,f]=s.split(','),r=nom?nom[i]:o,zip=r.endsWith('z'),c=zip?r.slice(0,-1):r,ops=f.split('.').map(k=>OPE[k]);
+  const e={id:n+'.'+c,n,d:+d,min:+m,exa:EXA[x],uni:u==='i'?'pulgadas':'milímetros',ops:ops.map(o=>o[0]).join(', '),zip,arch:`PracticeProblems_${n}_${c}_ENG`,img:`${BASE}thumbnails/PracticeProblems_${n}_${c}.jpg`};
+  e.busca=plano([NIV[n],'nivel '+n,DIF[e.d],e.exa,e.uni,ops.flat().join(' ')].join(' '));
+  EJ.push(e);
+ });
+}
+const porId=new Map(EJ.map(e=>[e.id,e]));
+
+const leer=(a,k,v)=>{try{return JSON.parse(a.getItem(k))??v}catch{return v}};
+const guardar=(a,k,v)=>{try{a.setItem(k,JSON.stringify(v))}catch{}};
+const hechos=new Set(leer(localStorage,'sw_hechos',[]));
+let tabla=leer(localStorage,'sw_tabla',false),visibles=[],actual=null;
+const cerrados=new Set(leer(sessionStorage,'sw_cerrados',[]));
+
+$('fn').innerHTML='<option value="">Todos los niveles</option>'+NIV.slice(1).map((t,i)=>`<option value="${i+1}">Nivel ${i+1}: ${t}</option>`).join('');
+const f0=leer(sessionStorage,'sw_filtros',{});
+for(const k of['q','fn','fd','fh'])$(k).value=f0[k]||'';
+
+const datos=e=>`<span class="et d${e.d}">${DIF[e.d]}</span><span>${e.min} min</span><span>${e.exa}</span>${e.zip?"<span>ZIP</span>":""}`;
+const foto=e=>`<img loading="lazy" src="${e.img}" alt="Pieza del ejercicio ${e.id}">`;
+const tarjeta=e=>`<button class="tarj${hechos.has(e.id)?' listo':''}" data-id="${e.id}">${foto(e)}<span><b>Ejercicio ${e.id}</b><span class="dat">${datos(e)}</span><span class="op">${e.ops}</span></span></button>`;
+const fila=e=>`<tr data-id="${e.id}"><td>${foto(e)}</td><td><button data-id="${e.id}">${e.id}</button></td><td>${e.ops}</td><td><span class="et d${e.d}">${DIF[e.d]}</span></td><td>${e.min} min</td><td>${e.exa}</td><td>${hechos.has(e.id)?'✓ Sí':'No'}</td></tr>`;
+
+function pintar(){
+ const q=plano($('q').value.trim()),n=$('fn').value,d=$('fd').value,h=$('fh').value;
+ guardar(sessionStorage,'sw_filtros',{q:$('q').value,fn:n,fd:d,fh:h});
+ const num=/^\d+\.\d*[a-d]?$/.test(q);
+ visibles=EJ.filter(e=>(!n||e.n==n)&&(!d||e.d==d)&&(!h||hechos.has(e.id)===(h==='h'))&&(!q||(num?e.id.toLowerCase().startsWith(q):q.split(/\s+/).every(p=>e.busca.includes(p)))));
+ let s='';
+ for(let k=1;k<=18;k++){
+  const g=visibles.filter(e=>e.n===k);if(!g.length)continue;
+  const t=EJ.filter(e=>e.n===k),c=t.filter(e=>hechos.has(e.id)).length;
+  s+=`<details data-n="${k}"${cerrados.has(k)?'':' open'}><summary><h2>Nivel ${k}: ${NIV[k]}</h2><small>${g.length===t.length?t.length:g.length+' de '+t.length} ejercicios · hechos: ${c}</small></summary>`+
+   (tabla?`<div class="tabla"><table><thead><tr><th>Pieza</th><th>Ejercicio</th><th>Operaciones</th><th>Dificultad</th><th>Tiempo</th><th>Examen</th><th>Hecho</th></tr></thead><tbody>${g.map(fila).join('')}</tbody></table></div>`:`<div class="rejilla">${g.map(tarjeta).join('')}</div>`)+'</details>';
+ }
+ $('lista').innerHTML=s||'<p id="nada">No hay ejercicios con esos filtros. <button id="limpiar">Quitar filtros</button></p>';
+ $('cuenta').textContent=`Se muestran ${visibles.length} de ${EJ.length} ejercicios`;
+ $('avance').textContent=`${EJ.length} ejercicios en 18 niveles · hechos: ${hechos.size}`;
+ $('vista').textContent=tabla?'Ver tarjetas':'Ver tabla';
+}
+
+// El sitio oficial no deja incrustar sus PDFs: se abren en una ventana flotante, siempre la misma
+let ventana=null,sitio=null;
+const ventanaAbierta=()=>!!ventana&&!ventana.closed;
+const cerrarVentana=()=>{if(ventanaAbierta())ventana.close();ventana=null};
+const esCelular=()=>matchMedia('(pointer:coarse),(max-width:640px)').matches;
+function ponerPdf(e){
+ const url=`${BASE}resources/${e.arch}.pdf`;
+ if(ventanaAbierta())ventana.location.replace(url);
+ else{
+  const w=Math.min(1100,Math.round(screen.availWidth*.7)),h=Math.round(screen.availHeight*.9);
+  sitio={x:(screen.availLeft||0)+screen.availWidth-w-10,y:(screen.availTop||0)+Math.round((screen.availHeight-h)/3),w};
+  ventana=window.open('','pdf_solidworks',`popup,width=${w},height=${h},left=${sitio.x},top=${sitio.y}`);
+  if(!ventana)return false;
+  try{ventana.resizeTo(w,h);ventana.moveTo(sitio.x,sitio.y)}catch{} // algunos navegadores no respetan el tamaño pedido
+  ventana.location.replace(url);
+ }
+ // Si la página la taparía, la ventana pasa adelante; si están lado a lado, las flechas siguen en la página
+ if(screenX<sitio.x+sitio.w&&screenX+outerWidth>sitio.x+20)ventana.focus();
+ return true;
+}
+function avisar(){
+ const a=$('aviso');if(!a)return;
+ a.textContent=esCelular()?'Se abre el PDF oficial. Con Atrás regresas a este ejercicio.'
+  :ventanaAbierta()?'El PDF está en la ventana flotante. Para usar las flechas, pulsa primero esta página.'
+  :'Se abre en una ventana flotante y esta página se queda aquí. También puedes pulsar Enter.';
+}
+addEventListener('focus',avisar);
+$('cuerpo').addEventListener('click',ev=>{
+ if(!ev.target.closest('.abrir')||actual.zip||esCelular()||ev.ctrlKey||ev.metaKey||ev.shiftKey)return;
+ if(ponerPdf(actual)){ev.preventDefault();avisar()} // si el navegador la bloquea, el enlace oficial se abre normal
+});
+
+function mostrar(id,modo){
+ const e=porId.get(id);if(!e)return;
+ actual=e;
+ if(modo==='push')guardar(sessionStorage,'sw_y',scrollY);
+ if(modo)history[modo+'State'](modo==='push'?{ej:1}:history.state,'','#'+id);
+ if(!visibles.includes(e))visibles=EJ;
+ const i=visibles.indexOf(e);
+ $('ant').disabled=i<=0;$('sig').disabled=i>=visibles.length-1;
+ $('vt').innerHTML=`Ejercicio ${e.id}<small>Nivel ${e.n} · ${i+1} de ${visibles.length}</small>`;
+ $('chk').checked=hechos.has(e.id);
+ $('ver').hidden=false;document.body.classList.add('fijo');
+ $('cuerpo').innerHTML=`<div class="ficha"><img src="${e.img}" alt="Pieza del ejercicio ${e.id}"><div class="dat">${datos(e)}<span>${e.uni}</span></div><p>${e.ops}</p>`+
+  (e.zip?`<p><b>Este ejercicio viene en ZIP</b></p><a class="abrir" href="${BASE}resources/${e.arch}.zip">Bajar ZIP oficial</a><p class="nota">Trae el PDF y las piezas para empezar. SOLIDWORKS no ofrece el PDF suelto.</p>`
+  :`<a class="abrir" href="${BASE}resources/${e.arch}.pdf">Ver PDF</a><p class="nota" id="aviso" aria-live="polite"></p>`)+'</div>';
+ $('cuerpo').querySelector('.abrir').focus({preventScroll:true});
+ if(ventanaAbierta())e.zip?cerrarVentana():ponerPdf(e);
+ avisar();
+}
+function cerrar(){
+ const id=actual&&actual.id;actual=null;
+ cerrarVentana();
+ $('ver').hidden=true;$('cuerpo').innerHTML='';document.body.classList.remove('fijo');
+ pintar();
+ scrollTo(0,leer(sessionStorage,'sw_y',0));
+ const b=id&&document.querySelector(`button[data-id="${id}"]`);
+ if(b){b.focus({preventScroll:true});b.scrollIntoView({block:'nearest'})} // solo se mueve si pasaste a otro ejercicio lejano
+}
+// Si se abrió desde la lista, volver es lo mismo que el botón Atrás del navegador
+const volver=()=>{if(history.state?.ej)history.back();else{history.replaceState(null,'',location.pathname+location.search);cerrar()}};
+const mover=p=>{const e=actual&&visibles[visibles.indexOf(actual)+p];if(e)mostrar(e.id,'replace')};
+
+$('lista').addEventListener('click',ev=>{
+ if(ev.target.id==='limpiar'){for(const k of['q','fn','fd','fh'])$(k).value='';return pintar()}
+ const c=ev.target.closest('[data-id]');if(c)mostrar(c.dataset.id,'push');
+});
+$('lista').addEventListener('toggle',ev=>{
+ const n=+ev.target.dataset.n;ev.target.open?cerrados.delete(n):cerrados.add(n);
+ guardar(sessionStorage,'sw_cerrados',[...cerrados]);
+},true);
+for(const k of['q','fn','fd','fh'])$(k).addEventListener('input',pintar);
+$('vista').onclick=()=>{tabla=!tabla;guardar(localStorage,'sw_tabla',tabla);pintar()};
+$('volver').onclick=volver;
+$('ver').onclick=ev=>{if(ev.target===$('ver'))volver()};
+$('ant').onclick=()=>mover(-1);
+$('sig').onclick=()=>mover(1);
+$('chk').onchange=()=>{$('chk').checked?hechos.add(actual.id):hechos.delete(actual.id);guardar(localStorage,'sw_hechos',[...hechos])};
+// Como en el Radar. Lista: flechas o WASD mueven y Enter abre. Ejercicio: ← o Esc vuelve; ↑ y ↓ cambian de ejercicio
+const TECLAS={ArrowLeft:'izq',a:'izq',ArrowRight:'der',d:'der',ArrowUp:'sube',w:'sube',ArrowDown:'baja',s:'baja'};
+let saliendo=false;
+function mueveLista(va){
+ const l=[...document.querySelectorAll('#lista button[data-id]')].filter(b=>b.checkVisibility());
+ if(!l.length)return;
+ const caja=b=>b.getBoundingClientRect(),act=document.activeElement,i=l.indexOf(act);
+ let sig;
+ if(i<0)sig=l.find(b=>caja(b).top>=document.querySelector('.barra').getBoundingClientRect().bottom)||l[0];
+ else if(va==='izq'||va==='der')sig=l[i+(va==='der'?1:-1)];
+ else{ // la tarjeta más cercana de la fila de arriba o de abajo, aunque sea de otro nivel
+  const y=caja(act).top,x=caja(act).left,p=va==='baja'?1:-1;
+  let j=i;while(l[j]&&Math.abs(caja(l[j]).top-y)<5)j+=p;
+  if(l[j]){const f=caja(l[j]).top;sig=l.filter(b=>Math.abs(caja(b).top-f)<5).reduce((m,b)=>Math.abs(caja(b).left-x)<Math.abs(caja(m).left-x)?b:m)}
+ }
+ if(sig){sig.focus({preventScroll:true});sig.scrollIntoView({block:'nearest'})}
+}
+addEventListener('keydown',ev=>{
+ if(ev.ctrlKey||ev.altKey||ev.metaKey)return;
+ const escribe=ev.target.closest?.('input:not([type=checkbox]),select'),va=escribe?'':TECLAS[ev.key.length>1?ev.key:ev.key.toLowerCase()];
+ if(ev.repeat&&(saliendo||(actual&&ev.key==='Enter')))return ev.preventDefault(); // tecla que sigue apretada al entrar o salir
+ saliendo=false;
+ if(actual){
+  if(ev.key==='Escape'||va==='izq'){ev.preventDefault();saliendo=true;volver()}
+  else if(va==='sube'||va==='baja'){ev.preventDefault();mover(va==='baja'?1:-1)}
+ }else if(va){ev.preventDefault();mueveLista(va)}
+},true);
+history.scrollRestoration='manual';
+addEventListener('pagehide',()=>{if(!actual)guardar(sessionStorage,'sw_y',scrollY)});
+addEventListener('popstate',()=>{const id=location.hash.slice(1);if(porId.has(id))mostrar(id);else if(actual)cerrar()});
+pintar();
+if(porId.has(location.hash.slice(1)))mostrar(location.hash.slice(1));
+else scrollTo(0,leer(sessionStorage,'sw_y',0));
+</script>
+</body>
+</html>
