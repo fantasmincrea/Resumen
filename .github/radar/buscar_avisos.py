@@ -1,8 +1,12 @@
 """Busca vacantes de prácticas en los portales. Lo usan la PC (actualizar_practicas_diario.py) y GitHub (nube_practicas.py)."""
 import html
+import json
 import re
 import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, timedelta
+from pathlib import Path
 
 from leer_avisos import a_lineas, cierre, empresa_real, ficha, para_quien, secciones, separar, titulo_claro
 
@@ -24,6 +28,10 @@ COMPUTRABAJO_URLS = [
     "https://pe.computrabajo.com/trabajo-de-practicante-automatizacion-en-lima",
 ]
 
+# Avisos que elegiste tú: se agregan a los que la búsqueda encuentra cada día
+ELEGIDOS = Path(__file__).resolve().parent / "avisos_elegidos.json"
+DIAS_BUMERAN = 30  # Bumeran no deja comprobar si un aviso sigue abierto: sale a los 30 días de haberlo revisado
+
 EMAIL_RE = re.compile(r"\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b")
 PHONE_RE = re.compile(r"(?:\+?51[\s-]?)?9\d{2}[\s-]?\d{3}[\s-]?\d{3}\b")
 DEADLINE_RE = re.compile(
@@ -44,6 +52,77 @@ def _clean_text(fragment: str) -> str:
     txt = re.sub(r"<[^>]+>", " ", txt)
     txt = html.unescape(txt)
     return re.sub(r"\s+", " ", txt).strip()
+
+
+def _leer_computrabajo(url: str, title: str, det_html: str) -> dict:
+    """Los datos de un aviso de Computrabajo ya descargado."""
+    # Empresa y ubicación
+    m_comp = re.search(
+        r'<div[^>]+class="[^"]*container[^"]*"[^>]*>.*?<h1[^>]*>.*?</h1>\s*<p[^>]*>(.*?)</p>',
+        det_html,
+        re.S,
+    )
+    comp_loc = _clean_text(m_comp.group(1)) if m_comp else ""
+    parts = [p.strip() for p in re.split(r"\s*[-–]\s*", comp_loc) if p.strip()]
+    company = parts[0] if parts else "Empresa en Computrabajo"
+    location = parts[1] if len(parts) > 1 else "Lima, Perú"
+
+    # Descripción completa: la ficha para buscadores o, si falta, el cuerpo del aviso
+    desc_html = ficha(det_html).get("description") or ""
+    if not desc_html:
+        m_desc = re.search(r'<p[^>]+class="[^"]*mbB[^"]*"[^>]*>(.*?)</p>', det_html, re.S)
+        desc_html = m_desc.group(1) if m_desc else ""
+    if not desc_html:
+        m_meta = re.search(r'<meta[^>]+name="description"[^>]+content="([^"]+)"', det_html, re.I)
+        desc_html = m_meta.group(1) if m_meta else ""
+    detalle = separar(desc_html)
+    desc_txt = _clean_text(re.split(r"Palabras clave:", desc_html)[0])
+    company = empresa_real(company, detalle["intro"])
+
+    # Fecha límite escrita por la empresa
+    m_dl = DEADLINE_RE.search(desc_txt)
+    deadline = f"Cierre: {m_dl.group(1)}" if m_dl else "Sin fecha de cierre publicada"
+
+    # Ciclo / perfil
+    m_ciclo = re.search(
+        r"((?:desde\s+)?(?:\d+[°º]?\s*(?:a|-|y)\s*\d+[°º]?|\b(?:5to|6to|7mo|8vo|9no|10mo|[uú]ltimos)\b)[^.]{0,75}ciclo[^.]{0,50})",
+        desc_txt,
+        re.I,
+    )
+    cycle = m_ciclo.group(1).strip() if m_ciclo else ""
+    if len(cycle) > 58:
+        cycle = cycle[:55] + "..."
+
+    # Contacto si aparece correo o celular
+    emails = [e for e in EMAIL_RE.findall(desc_txt) if "computrabajo" not in e.lower()]
+    phones = PHONE_RE.findall(desc_txt)
+    contact_parts = []
+    if emails:
+        contact_parts.append(f"Correo: {emails[0]}")
+    if phones:
+        contact_parts.append(f"Tel/WhatsApp: {phones[0]}")
+    contact = " | ".join(contact_parts) if contact_parts else "Botón 'Postularme' directo en Computrabajo."
+
+    completa = "\n".join(x for x in a_lineas(desc_html.replace("-Requerimientos-", "<br>")) if not x.startswith("Palabras clave") and x != "años de experiencia")
+    summary = detalle.pop("intro")
+    if not summary and not any(detalle.values()):
+        summary = "Vacante vigente en Computrabajo Perú. Revisa el detalle completo en el enlace."
+
+    return {
+        "portal": "Computrabajo",
+        "title": title,
+        "company": company,
+        "location": location,
+        "cycle": cycle,
+        "deadline": deadline,
+        **cierre({"deadline": deadline, "portal": "Computrabajo"}, det_html),
+        "summary": summary,
+        **detalle,
+        "completa": completa,
+        "secciones": secciones(desc_html),
+        "contact": contact,
+        "url": url,
+    }
 
 
 def _extraer_computrabajo() -> list[dict]:
@@ -86,75 +165,7 @@ def _extraer_computrabajo() -> list[dict]:
             except Exception:
                 continue
 
-            # Empresa y ubicación
-            m_comp = re.search(
-                r'<div[^>]+class="[^"]*container[^"]*"[^>]*>.*?<h1[^>]*>.*?</h1>\s*<p[^>]*>(.*?)</p>',
-                det_html,
-                re.S,
-            )
-            comp_loc = _clean_text(m_comp.group(1)) if m_comp else ""
-            parts = [p.strip() for p in re.split(r"\s*[-–]\s*", comp_loc) if p.strip()]
-            company = parts[0] if parts else "Empresa en Computrabajo"
-            location = parts[1] if len(parts) > 1 else "Lima, Perú"
-
-            # Descripción completa: la ficha para buscadores o, si falta, el cuerpo del aviso
-            desc_html = ficha(det_html).get("description") or ""
-            if not desc_html:
-                m_desc = re.search(r'<p[^>]+class="[^"]*mbB[^"]*"[^>]*>(.*?)</p>', det_html, re.S)
-                desc_html = m_desc.group(1) if m_desc else ""
-            if not desc_html:
-                m_meta = re.search(r'<meta[^>]+name="description"[^>]+content="([^"]+)"', det_html, re.I)
-                desc_html = m_meta.group(1) if m_meta else ""
-            detalle = separar(desc_html)
-            desc_txt = _clean_text(re.split(r"Palabras clave:", desc_html)[0])
-            company = empresa_real(company, detalle["intro"])
-
-            # Fecha límite escrita por la empresa
-            m_dl = DEADLINE_RE.search(desc_txt)
-            deadline = f"Cierre: {m_dl.group(1)}" if m_dl else "Sin fecha de cierre publicada"
-
-            # Ciclo / perfil
-            m_ciclo = re.search(
-                r"((?:desde\s+)?(?:\d+[°º]?\s*(?:a|-|y)\s*\d+[°º]?|\b(?:5to|6to|7mo|8vo|9no|10mo|[uú]ltimos)\b)[^.]{0,75}ciclo[^.]{0,50})",
-                desc_txt,
-                re.I,
-            )
-            cycle = m_ciclo.group(1).strip() if m_ciclo else ""
-            if len(cycle) > 58:
-                cycle = cycle[:55] + "..."
-
-            # Contacto si aparece correo o celular
-            emails = [e for e in EMAIL_RE.findall(desc_txt) if "computrabajo" not in e.lower()]
-            phones = PHONE_RE.findall(desc_txt)
-            contact_parts = []
-            if emails:
-                contact_parts.append(f"Correo: {emails[0]}")
-            if phones:
-                contact_parts.append(f"Tel/WhatsApp: {phones[0]}")
-            contact = " | ".join(contact_parts) if contact_parts else "Botón 'Postularme' directo en Computrabajo."
-
-            completa = "\n".join(x for x in a_lineas(desc_html.replace("-Requerimientos-", "<br>")) if not x.startswith("Palabras clave") and x != "años de experiencia")
-            summary = detalle.pop("intro")
-            if not summary and not any(detalle.values()):
-                summary = "Vacante vigente en Computrabajo Perú. Revisa el detalle completo en el enlace."
-
-            resultados.append(
-                {
-                    "portal": "Computrabajo",
-                    "title": title,
-                    "company": company,
-                    "location": location,
-                    "cycle": cycle,
-                    "deadline": deadline,
-                    **cierre({"deadline": deadline, "portal": "Computrabajo"}, det_html),
-                    "summary": summary,
-                    **detalle,
-                    "completa": completa,
-                    "secciones": secciones(desc_html),
-                    "contact": contact,
-                    "url": full_url,
-                }
-            )
+            resultados.append(_leer_computrabajo(full_url, title, det_html))
             time.sleep(0.35)
 
     return resultados
@@ -282,8 +293,39 @@ def _extraer_portales_convocatorias() -> list[dict]:
     return resultados
 
 
+def _elegido_computrabajo(url: str) -> dict | None:
+    try:
+        pagina = _fetch(url)
+    except Exception as e:
+        avisar(f"Error leyendo {url}: {e}")
+        return None
+    m = re.search(r"<h1[^>]*>(.*?)</h1>", pagina, re.S)
+    title = _clean_text(m[1]) if m else ""
+    # Un aviso cerrado lleva a una lista: "230 Ofertas de trabajo de ..."
+    if not title or re.match(r"[\d.,]*\s*Ofertas? de (?:trabajo|empleo)", title, re.I):
+        return None
+    return _leer_computrabajo(url, title, pagina)
+
+
+def _extraer_elegidos(vistos: set[str], hoy: date) -> list[dict]:
+    if not ELEGIDOS.exists():
+        return []
+    datos = json.loads(ELEGIDOS.read_text(encoding="utf-8"))
+    with ThreadPoolExecutor(4) as ex:
+        res = [j for j in ex.map(_elegido_computrabajo, [u for u in datos["computrabajo"] if u not in vistos]) if j]
+    if hoy <= date.fromisoformat(datos["revisado"]) + timedelta(days=DIAS_BUMERAN):
+        for j in datos["bumeran"]:
+            partes = [["Datos del puesto", j["summary"].splitlines()], ["Requisitos", j["requisitos"]], ["Funciones", j["funciones"]], ["Qué ofrecen", j["beneficios"]]]
+            partes = [p for p in partes if p[1]]
+            res.append({**j, "secciones": partes, "completa": "\n".join(x for t, l in partes for x in (t + ":", *l))})
+    return res
+
+
 def buscar() -> list[dict]:
     jobs = _extraer_computrabajo() + _extraer_portales_convocatorias()
+    if not jobs:  # sin internet: que no quede una lista solo con los guardados
+        return []
+    jobs += _extraer_elegidos({j["url"] for j in jobs}, date.today())
     for j in jobs:
         j["titulo"] = titulo_claro(j)  # solo para mostrar; el CV y el correo usan el nombre del aviso
         j.update(para_quien(j))

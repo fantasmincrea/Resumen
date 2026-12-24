@@ -1,0 +1,852 @@
+{
+ "revisado": "2026-12-23",
+ "computrabajo": [
+  "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-tecnico-junior-de-mantenimiento-electronico-plc-y-automatizacion-sede-lurin-en-lurin-41917E868D78083061373E686DCF3405",
+  "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-mecanico-de-mantenimiento-en-villa-el-salvador-F14BB4B57908C5F161373E686DCF3405",
+  "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-recien-egresado-sin-experiencia-tecnico-de-mantenimiento-en-villa-el-salvador-BF30A5734A01D95261373E686DCF3405",
+  "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-preprofesional-de-excelencia-operativa-en-santiago-de-surco-4A483706EA7B340261373E686DCF3405",
+  "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-tecnico-de-electronicamecatronica-en-lima-B6A8A2870342965761373E686DCF3405",
+  "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-de-mecatronica-turno-manana-planta-industrial-torno-cnc-diseno-y-desarrollo-en-ate-5AE68198A27D636561373E686DCF3405",
+  "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-de-servicio-tecnico-en-lima-7C4C5246ACF08A7F61373E686DCF3405",
+  "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-preprofesional-de-produccion-en-lima-42776038E294CBDB61373E686DCF3405",
+  "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-profesional-de-seguridad-electronica-san-isidro-en-san-isidro-911FA39CD619EAC661373E686DCF3405",
+  "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-de-gestion-de-mantenimiento-en-lima-842F52907221275861373E686DCF3405",
+  "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-tecnico-mecanico-de-mantenimiento-en-ate-27426B57EDA7E69F61373E686DCF3405",
+  "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-de-mecanica-de-mantenimiento-soldadura-estructuras-metalicas-en-lima-1A176001143D4A9061373E686DCF3405",
+  "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-tecnicoa-de-mantenimiento-mecanico-en-ate-AA257413517EA2B761373E686DCF3405",
+  "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-profesional-de-dibujo-de-mecanica-y-tuberias-sede-ate-en-ate-F72D2EAFCADCC21361373E686DCF3405",
+  "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-profesionallurin-en-lurin-046F788EEE841CCE61373E686DCF3405",
+  "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-tecnico-de-ensamblaje-egresado-de-mecanica-electrotecnia-electronica-o-afines-en-san-juan-de-lurigancho-3C8B86835D7DB8EF61373E686DCF3405",
+  "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-profesional-de-produccion-villa-el-salvador-en-san-juan-de-miraflores-A61A02B90BFBAB9D61373E686DCF3405",
+  "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-de-produccion-052-practicas-preprofesional-o-profesional-en-lurigancho-3CED1C8457EDCD7261373E686DCF3405",
+  "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-tecnico-montajista-electrico-junior-ptar-en-chorrillos-6BED25A7CEC8597F61373E686DCF3405",
+  "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-egresado-tecnico-de-mecanica-electrotecnia-electronica-o-afines-en-san-juan-de-lurigancho-66A67C180CBA16E261373E686DCF3405",
+  "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-tecnico-electronico-junior-reparacion-de-pos-en-san-isidro-F0404BAD1E02D18061373E686DCF3405",
+  "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicantes-de-ingenieria-mecanica-en-lima-C4CA585A21182A5361373E686DCF3405",
+  "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-profesional-tecnico-electricista--rivera-diesel-ate-sede-ate-calle-2-en-ate-01B94AF0031C1B2D61373E686DCF3405",
+  "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-operador-de-maquina-laser-cnc-metales-con-sin-experiencia-en-ate-5AB02E2EA886A49A61373E686DCF3405",
+  "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-profesional-de-ingenieria-en-villa-el-salvador-F04BD2FDFE2BC71A61373E686DCF3405",
+  "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-pre-profesional-de-ingenieria-clinica-en-miraflores-2F060B9C52BDBEF561373E686DCF3405",
+  "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-de-mecanica-taller-en-san-juan-de-miraflores-5027AB781ACC3E0361373E686DCF3405",
+  "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-de-ingenieria-metalmencanica-en-lima-74D149A898B61E8861373E686DCF3405",
+  "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicantes-en-mecanica-de-produccion-metalmecanica-cilindros-hidraulicos-en-san-juan-de-lurigancho-7B86207F37E5EC1D61373E686DCF3405",
+  "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-personal-tecnico-aire-acondicionado-y-refrigeracion-en-villa-el-salvador-C6BE5423406722A761373E686DCF3405"
+ ],
+ "bumeran": [
+  {
+   "portal": "Bumeran",
+   "title": "Practicante Pre Profesional de Mecánica Industrial",
+   "company": "Empresa confidencial",
+   "location": "Callao, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: el aviso no lo dice\nModalidad: Presencial, lunes a sábado de 7:00 a 13:00\nPublicado: 27/10/2026",
+   "funciones": [
+    "Apoyar en el mantenimiento de equipos industriales",
+    "Ayudar a revisar y diagnosticar fallas mecánicas",
+    "Montar y desmontar componentes",
+    "Registrar el trabajo hecho en reportes"
+   ],
+   "requisitos": [
+    "Estudiante técnico de Mecánica de Mantenimiento, Mecánica Industrial o afines",
+    "Mantenimiento preventivo y correctivo de máquinas",
+    "Bases de sistemas mecánicos, hidráulicos y neumáticos",
+    "Uso de herramientas e instrumentos de medición"
+   ],
+   "beneficios": [
+    "Capacitación y aprendizaje en planta"
+   ],
+   "contact": "Botón 'Postularme' en Bumeran.",
+   "url": "https://www.bumeran.com.pe/empleos/aviso-1118499147.html"
+  },
+  {
+   "portal": "Bumeran",
+   "title": "Practicante de Mantenimiento e Instalaciones",
+   "company": "Pysmisac",
+   "location": "Ventanilla, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: S/ 1,500 a 1,600 al mes\nModalidad: Presencial, tiempo completo\nPublicado: 26/10/2026",
+   "funciones": [
+    "Apoyar en tableros, circuitos y pozos a tierra",
+    "Apoyar en instalaciones sanitarias y fugas",
+    "Soldar y armar estructuras metálicas sencillas",
+    "Controlar materiales y hacer reportes"
+   ],
+   "requisitos": [
+    "Estudiante de últimos ciclos o egresado de Electricidad, Mecánica, Mantenimiento, Soldadura, Construcción o Seguridad Industrial",
+    "Conocer lo básico de al menos dos: electricidad, sanitarias o soldadura",
+    "Disponibilidad inmediata",
+    "De preferencia vivir en Lima Norte, Callao o Ventanilla"
+   ],
+   "beneficios": [],
+   "contact": "Botón 'Postularme' en Bumeran.",
+   "url": "https://www.bumeran.com.pe/empleos/aviso-1118495744.html"
+  },
+  {
+   "portal": "Bumeran",
+   "title": "Practicante Pre Profesional de Producción / Mantenimiento",
+   "company": "Metalpren",
+   "location": "Cercado de Lima, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: el aviso no lo dice\nModalidad: Presencial, medio tiempo\nPublicado: 16/10/2026",
+   "funciones": [
+    "Aprender el proceso del área de preparación de producto y apoyar en sus actividades"
+   ],
+   "requisitos": [
+    "Estudiante de Mecánica de Producción o Mantenimiento, desde el 4.º semestre",
+    "Disponibilidad para prácticas preprofesionales"
+   ],
+   "beneficios": [
+    "Comedor subvencionado al 70 %",
+    "Seguro privado",
+    "Línea de carrera"
+   ],
+   "contact": "Botón 'Postularme' en Bumeran.",
+   "url": "https://www.bumeran.com.pe/empleos/aviso-1118484947.html"
+  },
+  {
+   "portal": "Bumeran",
+   "title": "Practicante de Ingeniería de Proyectos y Calidad",
+   "company": "ACIS Process",
+   "location": "Villa El Salvador, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: S/ 1,300 a 1,600 al mes\nModalidad: Presencial, lunes a viernes de 8:00 a 15:00 (30 horas para preprofesional, 48 para profesional)\nPublicado: 28/10/2026",
+   "funciones": [
+    "Revisar la calidad de la materia prima",
+    "Verificar medidas y acabado de los productos",
+    "Dar seguimiento a los productos con fallas",
+    "Hacer pruebas de laboratorio e informes técnicos"
+   ],
+   "requisitos": [
+    "Estudiante de últimos ciclos de Ingeniería Química o Mecánica",
+    "Control de calidad de producción o control de proyectos",
+    "Excel intermedio",
+    "Deseable: experiencia en empresas industriales"
+   ],
+   "beneficios": [
+    "Convenio de prácticas",
+    "Alimentación cubierta",
+    "Seguro FOLA",
+    "Línea de carrera"
+   ],
+   "contact": "Botón 'Postularme' en Bumeran.",
+   "url": "https://www.bumeran.com.pe/empleos/aviso-1118498727.html"
+  },
+  {
+   "portal": "Bumeran",
+   "title": "Practicante de Mecatrónica o Electrónica - Reparación de Drones",
+   "company": "Aerocrop Perú",
+   "location": "Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: S/ 1,230 al mes\nModalidad: Presencial, tiempo completo\nPublicado: 16/11/2026",
+   "funciones": [
+    "Revisar drones con fallas y aprender a repararlos",
+    "Cambiar hélices, motores, baterías y cámaras",
+    "Actualizar el software y calibrar sensores",
+    "Atender casos de garantía y hacer informes técnicos"
+   ],
+   "requisitos": [
+    "El aviso no detalla requisitos: el puesto es para el área mecatrónica o electrónica"
+   ],
+   "beneficios": [],
+   "contact": "Botón 'Postularme' en Bumeran.",
+   "url": "https://www.bumeran.com.pe/empleos/aviso-1118634704.html"
+  },
+  {
+   "portal": "Bumeran",
+   "title": "Auxiliar de Ingeniería - Equipos Biomédicos",
+   "company": "Saint Industry",
+   "location": "Santiago de Surco, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: S/ 1,200 a 1,800 al mes\nModalidad: Presencial, tiempo completo (2 vacantes)\nPublicado: 04/11/2026",
+   "funciones": [
+    "Preparar propuestas e informes técnicos",
+    "Revisar manuales y especificaciones",
+    "Acompañar visitas, instalaciones y capacitaciones",
+    "Apoyar en proyectos de equipamiento médico"
+   ],
+   "requisitos": [
+    "Egresado de Ingeniería Electrónica, Biomédica, Mecatrónica o afines",
+    "Bases de equipos biomédicos",
+    "Office intermedio",
+    "Inglés para leer manuales",
+    "Disponibilidad inmediata y para viajar dentro del país"
+   ],
+   "beneficios": [
+    "No pide experiencia"
+   ],
+   "contact": "Botón 'Postularme' en Bumeran.",
+   "url": "https://www.bumeran.com.pe/empleos/aviso-1118508726.html"
+  },
+  {
+   "portal": "Bumeran",
+   "title": "Ingeniero de Soporte Robótica / Mecatrónica",
+   "company": "Zoluxiones SAC",
+   "location": "San Isidro, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: el aviso no lo dice\nModalidad: Presencial, tiempo completo\nPublicado: 15/12/2026",
+   "funciones": [
+    "Atender incidencias de proyectos en Perú y Estados Unidos",
+    "Dar soporte técnico de segundo nivel a robots y equipos mecatrónicos",
+    "Mantener equipos informáticos e industriales",
+    "Atender clientes y documentar los casos"
+   ],
+   "requisitos": [
+    "Egresado o bachiller de Ingeniería Mecatrónica, Electrónica o afines",
+    "Inglés avanzado",
+    "Contar con visa",
+    "Deseable: mantenimiento de equipos industriales o automatización"
+   ],
+   "beneficios": [],
+   "contact": "Botón 'Postularme' en Bumeran.",
+   "url": "https://www.bumeran.com.pe/empleos/aviso-1118700905.html"
+  },
+  {
+   "portal": "Bumeran",
+   "title": "Practicantes de Ingeniería Mecánica",
+   "company": "Cobra Perú",
+   "location": "Cercado de Lima, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: el aviso no lo dice\nModalidad: Presencial, tiempo completo (2 vacantes)\nPublicado: 05/12/2026",
+   "funciones": [
+    "Dar seguimiento a cronogramas, entregables y avances",
+    "Preparar informes y presentaciones",
+    "Revisar especificaciones, planos y presupuestos",
+    "Apoyar en normas, auditorías, seguridad y calidad"
+   ],
+   "requisitos": [
+    "Estudiante de 9.º o 10.º ciclo de Ingeniería Mecánica o Mecánica Eléctrica"
+   ],
+   "beneficios": [
+    "Subvención mensual",
+    "Línea de carrera según desempeño"
+   ],
+   "contact": "Botón 'Postularme' en Bumeran.",
+   "url": "https://www.bumeran.com.pe/empleos/aviso-1118690347.html"
+  },
+  {
+   "portal": "Bumeran",
+   "title": "Practicante Pre Profesional de Área Comercial - Ingeniería Eléctrica o Mecánica",
+   "company": "Leveris",
+   "location": "Ate, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: el aviso no lo dice\nModalidad: Presencial en Surco y Ate, lunes a viernes\nPublicado: 13/11/2026",
+   "funciones": [
+    "Hacer cotizaciones",
+    "Ingresar órdenes de compra y de servicio",
+    "Apoyar al área comercial"
+   ],
+   "requisitos": [
+    "Estudiante de 7.º a 9.º ciclo de Ingeniería Eléctrica, Mecánica Eléctrica o Mecánica",
+    "Office intermedio o avanzado",
+    "Deseable: tercio superior e interés por el área comercial eléctrica"
+   ],
+   "beneficios": [
+    "Línea de carrera",
+    "Beneficios de ley"
+   ],
+   "contact": "Botón 'Postularme' en Bumeran.",
+   "url": "https://www.bumeran.com.pe/empleos/aviso-1118589088.html"
+  },
+  {
+   "portal": "Bumeran",
+   "title": "Practicante Técnico de Mecánica / Mantenimiento",
+   "company": "Adecco Perú (para un cliente)",
+   "location": "Lurín, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: el aviso no lo dice\nModalidad: Presencial, lunes a viernes de 8:00 a 17:00\nPublicado: 22/12/2026",
+   "funciones": [
+    "Limpiar y atender equipos sopladores",
+    "Armar y reparar equipos industriales",
+    "Ayudar a diagnosticar fallas",
+    "Mantener sopladores y compresores"
+   ],
+   "requisitos": [
+    "Estudiante de 9.º o 10.º ciclo o egresado de la carrera técnica de Mecánica General",
+    "Excel e inglés básicos",
+    "Deseable: 3 meses de prácticas reparando equipos",
+    "De preferencia vivir en Chorrillos, Pachacámac o Villa"
+   ],
+   "beneficios": [
+    "Subvención económica",
+    "Régimen general"
+   ],
+   "contact": "Botón 'Postularme' en Bumeran.",
+   "url": "https://www.bumeran.com.pe/empleos/aviso-1118707476.html"
+  },
+  {
+   "portal": "Bumeran",
+   "title": "Practicante de Ingeniería Electrónica (tarjetas y microcontroladores)",
+   "company": "Isaac Mendoza",
+   "location": "Santiago de Surco, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: S/ 700 a 1,500 al mes según rendimiento y horario\nModalidad: Mitad presencial y mitad virtual\nPublicado: 15/12/2026",
+   "funciones": [
+    "Diseñar circuitos impresos en KiCad, Eagle o Altium",
+    "Programar Arduino, ESP32, Raspberry Pi y similares",
+    "Probar prototipos con osciloscopio y multímetro"
+   ],
+   "requisitos": [
+    "Recién egresado de Ingeniería Electrónica",
+    "Interés en hardware y software con microcontroladores",
+    "Inglés básico o intermedio"
+   ],
+   "beneficios": [],
+   "contact": "Botón 'Postularme' en Bumeran.",
+   "url": "https://www.bumeran.com.pe/empleos/aviso-1118699136.html"
+  },
+  {
+   "portal": "Bumeran",
+   "title": "Practicante Profesional de Ingeniería",
+   "company": "T&T Ingeniería y Construcción S.A.",
+   "location": "Villa El Salvador, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: el aviso no lo dice\nModalidad: Presencial, lunes a viernes de 8:00 a 17:30 y sábados de 8:00 a 13:30\nPublicado: 17/12/2026",
+   "funciones": [
+    "Dar seguimiento a las actividades de ingeniería y fabricación",
+    "Actualizar documentos técnicos",
+    "Buscar mejoras en los procesos",
+    "Hacer informes e indicadores"
+   ],
+   "requisitos": [
+    "Egresado universitario de Ingeniería Mecánica o Ingeniería Mecatrónica (indispensable)",
+    "Bases de procesos industriales y manufactura",
+    "Office básico"
+   ],
+   "beneficios": [
+    "Convenio de prácticas",
+    "Alimentación cubierta",
+    "Seguro FOLA",
+    "Pagos quincenales"
+   ],
+   "contact": "Botón 'Postularme' en Bumeran.",
+   "url": "https://www.bumeran.com.pe/empleos/aviso-1118702859.html"
+  },
+  {
+   "portal": "Bumeran",
+   "title": "Practicante de Ingeniería Electrónica / Telecomunicaciones (Proyecto 5G)",
+   "company": "ISAT Perú SAC",
+   "location": "Villa El Salvador, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: S/ 1,000 a 1,300 al mes\nModalidad: Presencial, tiempo completo\nPublicado: 11/12/2026",
+   "funciones": [
+    "Apoyar en el diseño e instalación de una red 5G",
+    "Configurar y probar equipos de telecomunicaciones",
+    "Analizar datos de la red",
+    "Documentar lo realizado"
+   ],
+   "requisitos": [
+    "Estudiante de Ingeniería Electrónica, Telecomunicaciones o afines, desde el 7.º ciclo",
+    "Bases de redes móviles (5G, 4G, 3G)"
+   ],
+   "beneficios": [],
+   "contact": "Botón 'Postularme' en Bumeran.",
+   "url": "https://www.bumeran.com.pe/empleos/aviso-1118696339.html"
+  },
+  {
+   "portal": "Bumeran",
+   "title": "Practicante Profesional de Ingeniería GOA - Atocongo",
+   "company": "UNACEM (por Trust Consulting)",
+   "location": "Villa María del Triunfo, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: el aviso no lo dice\nModalidad: Presencial, lunes a viernes de 7:00 a 16:00; empieza el 4 de enero de 2027\nPublicado: 22/12/2026",
+   "funciones": [
+    "Dar seguimiento al mantenimiento de infraestructura",
+    "Hacer planos, diseños y cálculos preliminares",
+    "Actualizar metrados, costos y presupuestos",
+    "Levantar información en campo y proponer mejoras"
+   ],
+   "requisitos": [
+    "Egresado o bachiller de Ingeniería Mecánica o Ingeniería Mecatrónica",
+    "AutoCAD avanzado (indispensable)",
+    "Deseable: Excel avanzado, Power BI y nociones de SAP",
+    "No haber hecho antes prácticas profesionales",
+    "Carta de presentación de la universidad"
+   ],
+   "beneficios": [
+    "Convenio de prácticas profesionales de unos 12 meses"
+   ],
+   "contact": "Botón 'Postularme' en Bumeran.",
+   "url": "https://www.bumeran.com.pe/empleos/aviso-1118708521.html"
+  },
+  {
+   "portal": "Bumeran",
+   "title": "Practicante Pre Profesional de Ingeniería Industrial o Civil",
+   "company": "Corporación Primax S.A.",
+   "location": "Santiago de Surco, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: el aviso no lo dice\nModalidad: Híbrido\nPublicado: 05/11/2026",
+   "funciones": [
+    "Gestionar pedidos y órdenes de compra en SAP",
+    "Armar bases de datos y reportes en Power BI y Excel",
+    "Ordenar documentos técnicos",
+    "Automatizar procesos manuales"
+   ],
+   "requisitos": [
+    "Estudiante desde 8.º ciclo de Ingeniería Industrial, Arquitectura, Ingeniería Civil o afines",
+    "Excel intermedio o avanzado",
+    "SAP y AutoCAD"
+   ],
+   "beneficios": [],
+   "contact": "Botón 'Postularme' en Bumeran.",
+   "url": "https://www.bumeran.com.pe/empleos/aviso-1118510772.html"
+  },
+  {
+   "portal": "Bumeran",
+   "title": "Practicante de Ingeniería - Tableros Eléctricos",
+   "company": "Grupo Trianon",
+   "location": "Villa El Salvador, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: el aviso no lo dice\nModalidad: Presencial, por horas\nPublicado: 30/10/2026",
+   "funciones": [
+    "Crear códigos y órdenes de fabricación en SAP",
+    "Avisar a Abastecimiento para la compra de materiales",
+    "Actualizar planos de disposición",
+    "Reunir los documentos de calidad"
+   ],
+   "requisitos": [
+    "Estudiante de Ingeniería Eléctrica, Mecánica, Electrónica o Mecánica Eléctrica",
+    "AutoCAD y SAP",
+    "Lectura de planos eléctricos"
+   ],
+   "beneficios": [
+    "Subvención",
+    "Seguro FOLA y SCTR",
+    "Capacitaciones"
+   ],
+   "contact": "Botón 'Postularme' en Bumeran.",
+   "url": "https://www.bumeran.com.pe/empleos/aviso-1118503203.html"
+  },
+  {
+   "portal": "Bumeran",
+   "title": "Practicante Profesional de Mantenimiento de Plantas",
+   "company": "Solgas S.A.",
+   "location": "Ventanilla, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: el aviso no lo dice\nModalidad: Presencial, lunes a viernes de 8:00 a 17:30\nPublicado: 17/12/2026",
+   "funciones": [
+    "Actualizar documentos técnicos de equipos",
+    "Ordenar repuestos por importancia y registrarlos en SAP",
+    "Preparar procedimientos de mantenimiento",
+    "Dar seguimiento a indicadores"
+   ],
+   "requisitos": [
+    "Egresado de Ingeniería Mecánica, Mecánica Eléctrica o Mecatrónica",
+    "Gestión de mantenimiento e indicadores",
+    "Excel y AutoCAD intermedios",
+    "SAP e inglés básicos"
+   ],
+   "beneficios": [
+    "Convenio de prácticas profesionales"
+   ],
+   "contact": "Botón 'Postularme' en Bumeran.",
+   "url": "https://www.bumeran.com.pe/empleos/aviso-1118702926.html"
+  },
+  {
+   "portal": "Bumeran",
+   "title": "Practicante Profesional de Mantenimiento",
+   "company": "Empresa transnacional (por Trust Consulting)",
+   "location": "Santa Anita, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: el aviso no lo dice\nModalidad: Presencial, tiempo completo\nPublicado: 15/12/2026",
+   "funciones": [
+    "Programar cada semana el mantenimiento preventivo",
+    "Actualizar órdenes de trabajo",
+    "Reunir datos de fallas y paradas para reportes",
+    "Participar en el análisis de fallas repetidas"
+   ],
+   "requisitos": [
+    "Egresado de Ingeniería Eléctrica, Mecánica, Mecánica Eléctrica, Mecatrónica o Industrial",
+    "Excel intermedio",
+    "Deseable: Power BI básico y metodología TPM"
+   ],
+   "beneficios": [],
+   "contact": "Botón 'Postularme' en Bumeran.",
+   "url": "https://www.bumeran.com.pe/empleos/aviso-1118700987.html"
+  },
+  {
+   "portal": "Bumeran",
+   "title": "Practicante de Mantenimiento Industrial, Refrigeración y Electricidad",
+   "company": "Hi Tech Group SAC",
+   "location": "Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: S/ 1,130 a 1,230 al mes\nModalidad: Presencial, tiempo completo\nPublicado: 04/11/2026",
+   "funciones": [
+    "Mantener equipos de aire acondicionado",
+    "Instalar y reparar sistemas eléctricos industriales",
+    "Ayudar a diagnosticar fallas"
+   ],
+   "requisitos": [
+    "Estudiante de últimos ciclos, de carrera técnica o universitaria, de Electricidad Industrial, Electromecánica, Mantenimiento o Refrigeración",
+    "Bases de aire acondicionado o electricidad industrial",
+    "No pide experiencia"
+   ],
+   "beneficios": [],
+   "contact": "Botón 'Postularme' en Bumeran.",
+   "url": "https://www.bumeran.com.pe/empleos/aviso-1118507737.html"
+  },
+  {
+   "portal": "Bumeran",
+   "title": "Practicante de Mantenimiento",
+   "company": "MASZ - Grupo Vivargo",
+   "location": "Chorrillos, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: S/ 1,230 al mes\nModalidad: Presencial, tiempo completo\nPublicado: 24/11/2026",
+   "funciones": [
+    "Apoyar en el mantenimiento de equipos y maquinaria pesada",
+    "Revisar fallas mecánicas, eléctricas e hidráulicas",
+    "Participar en órdenes de trabajo",
+    "Controlar herramientas y repuestos"
+   ],
+   "requisitos": [
+    "Estudiante de últimos ciclos o egresado, de carrera técnica o universitaria, de Mecánica, Electricidad Industrial, Electromecánica, Mecatrónica o Maquinaria Pesada"
+   ],
+   "beneficios": [],
+   "contact": "Botón 'Postularme' en Bumeran.",
+   "url": "https://www.bumeran.com.pe/empleos/aviso-1118673120.html"
+  },
+  {
+   "portal": "Bumeran",
+   "title": "Practicante de Procesos y Automatización",
+   "company": "Consultora FM",
+   "location": "Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: S/ 1,230 a 1,730 al mes\nModalidad: Presencial, tiempo completo\nPublicado: 17/12/2026",
+   "funciones": [
+    "Participar en proyectos de consultoría",
+    "Mejorar y automatizar procesos de oficina",
+    "Analizar y documentar flujos de trabajo"
+   ],
+   "requisitos": [
+    "Estudiante de últimos ciclos o recién egresado de Ingeniería Industrial o afines",
+    "Excel intermedio o avanzado",
+    "Deseable: BPMN, Bizagi o Power Automate"
+   ],
+   "beneficios": [],
+   "contact": "Botón 'Postularme' en Bumeran.",
+   "url": "https://www.bumeran.com.pe/empleos/aviso-1118703008.html"
+  },
+  {
+   "portal": "Bumeran",
+   "title": "Practicante Profesional de Instrumentación y Automatización",
+   "company": "BERMAD Perú SAC",
+   "location": "Ate, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: S/ 1,300 a 1,400 al mes\nModalidad: Presencial, tiempo completo\nPublicado: 02/11/2026",
+   "funciones": [
+    "Resolver consultas técnicas sobre flujómetros, controladores y automatización",
+    "Diagnosticar fallas de equipos",
+    "Viajar a campo para dar soporte y capacitar clientes",
+    "Preparar informes, manuales y procedimientos"
+   ],
+   "requisitos": [
+    "Egresado de 2025 o 2026, o bachiller, de Ingeniería de Instrumentación y Automatización, Electrónica, Mecatrónica o afines",
+    "Instrumentación y control de procesos",
+    "Programación de controladores y redes industriales",
+    "Telemetría e IoT"
+   ],
+   "beneficios": [],
+   "contact": "Botón 'Postularme' en Bumeran.",
+   "url": "https://www.bumeran.com.pe/empleos/aviso-1118503727.html"
+  },
+  {
+   "portal": "Bumeran",
+   "title": "Practicante Profesional de Producción",
+   "company": "Fundición Ríos S.A.C.",
+   "location": "Comas, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: el aviso no lo dice\nModalidad: Presencial, tiempo completo\nPublicado: 18/11/2026",
+   "funciones": [
+    "Recorrer la planta y registrar avances, tiempos y consumos",
+    "Actualizar el sistema ERP cada día",
+    "Enviar reportes de producción",
+    "Avisar de retrasos y apoyar con los indicadores"
+   ],
+   "requisitos": [
+    "Estudiante de últimos ciclos o egresado de Ingeniería Industrial o Administración Industrial",
+    "Excel básico o intermedio",
+    "Deseable: 6 meses de experiencia (también aceptan sin experiencia)"
+   ],
+   "beneficios": [
+    "Aprendizaje dentro del área de Ingeniería"
+   ],
+   "contact": "Botón 'Postularme' en Bumeran.",
+   "url": "https://www.bumeran.com.pe/empleos/aviso-1118669083.html"
+  },
+  {
+   "portal": "Bumeran",
+   "title": "Practicante de Mecánica, Electricidad o Mecatrónica - Escuela de Maquinistas",
+   "company": "Laboratorios SMASAC",
+   "location": "Ate, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: el aviso no lo dice\nModalidad: Presencial, tiempo completo (8 vacantes)\nPublicado: 24/11/2026",
+   "funciones": [
+    "Aprender a operar distintas máquinas industriales",
+    "Calibrar y preparar equipos",
+    "Limpiar y desinfectar maquinaria",
+    "Detectar fallas y apoyar en su solución"
+   ],
+   "requisitos": [
+    "Estudiante de carrera técnica desde 4.º ciclo o universitaria desde 9.º ciclo de Mecánica, Electricidad, Electrónica, Mecatrónica, Mantenimiento o afines",
+    "No pide experiencia"
+   ],
+   "beneficios": [
+    "Subvención y bono de movilidad",
+    "Alimentación subvencionada",
+    "Posible ascenso a Maquinista",
+    "Convenios con SENATI y TECSUP"
+   ],
+   "contact": "Botón 'Postularme' en Bumeran.",
+   "url": "https://www.bumeran.com.pe/empleos/aviso-1118676683.html"
+  },
+  {
+   "portal": "Bumeran",
+   "title": "Practicante de Ingeniería Comercial IAT",
+   "company": "Atlas Copco Perú",
+   "location": "Ate, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: el aviso no lo dice\nModalidad: Presencial, tiempo completo\nPublicado: 16/12/2026",
+   "funciones": [
+    "Preparar documentos de cotizaciones y proyectos",
+    "Dar seguimiento a facturación y cobranzas",
+    "Revisar el stock con Logística",
+    "Acompañar visitas técnicas y comerciales en Lima"
+   ],
+   "requisitos": [
+    "Estudiante, egresado o bachiller de Administración, Ingeniería Industrial, Mecatrónica, Electrónica o afines",
+    "6 meses de experiencia en atención de pedidos, servicio al cliente o logística comercial",
+    "Deseable: inglés, Excel intermedio y SAP"
+   ],
+   "beneficios": [],
+   "contact": "Botón 'Postularme' en Bumeran.",
+   "url": "https://www.bumeran.com.pe/empleos/aviso-1118702322.html"
+  },
+  {
+   "portal": "Bumeran",
+   "title": "Practicante de Automatización de Procesos y Planificación (Producción)",
+   "company": "Mexichem Perú S.A. (Pavco Wavin)",
+   "location": "El Agustino, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: el aviso no lo dice\nModalidad: Presencial, tiempo completo\nPublicado: 02/12/2026",
+   "funciones": [
+    "Crear y mejorar aplicaciones para manufactura",
+    "Proponer proyectos de automatización",
+    "Hacer tableros e indicadores en Power BI",
+    "Preparar manuales y apoyar en planificación de producción"
+   ],
+   "requisitos": [
+    "Estudiante desde 9.º ciclo o recién egresado de Ingeniería Mecatrónica, Sistemas, Informática, Industrial o afines",
+    "Dominio de Power Automate, Power Apps, Power Query y Power BI",
+    "Microsoft 365",
+    "Deseable: automatización de procesos productivos y metodologías ágiles"
+   ],
+   "beneficios": [
+    "Almuerzo cubierto",
+    "Seguro FOLA cubierto",
+    "Bonos y descuentos"
+   ],
+   "contact": "Botón 'Postularme' en Bumeran.",
+   "url": "https://www.bumeran.com.pe/empleos/aviso-1118686754.html"
+  },
+  {
+   "portal": "Bumeran",
+   "title": "Practicante de Producción, Mantenimiento y Calidad",
+   "company": "Grupo JLB S.A.",
+   "location": "Chaclacayo (Ñaña), Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: el aviso no lo dice\nModalidad: Presencial, lunes a viernes\nPublicado: 03/11/2026",
+   "funciones": [
+    "Rotar por Producción, Mantenimiento y Calidad",
+    "Medir tiempos, rendimientos y consumos",
+    "Analizar problemas y proponer mejoras",
+    "Hacer reportes y actualizar indicadores"
+   ],
+   "requisitos": [
+    "Estudiante de últimos ciclos o egresado de Ingeniería Industrial, Mecánica, Mecatrónica, Química o afines",
+    "Excel intermedio",
+    "No pide experiencia"
+   ],
+   "beneficios": [
+    "Planilla de practicante",
+    "Seguro FOLA"
+   ],
+   "contact": "Botón 'Postularme' en Bumeran.",
+   "url": "https://www.bumeran.com.pe/empleos/aviso-1118506966.html"
+  },
+  {
+   "portal": "Bumeran",
+   "title": "Practicante de Automatización e IA",
+   "company": "CRP Radios",
+   "location": "Chorrillos, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: el aviso no lo dice\nModalidad: Presencial, por horas\nPublicado: 14/12/2026",
+   "funciones": [
+    "Desarrollar y probar automatizaciones con IA",
+    "Reunir necesidades y analizar procesos",
+    "Documentar flujos e instrucciones",
+    "Capacitar usuarios y medir resultados"
+   ],
+   "requisitos": [
+    "Estudiante de 7.º u 8.º ciclo de Ingeniería de Sistemas, Software, Informática, Electrónica o Telecomunicaciones",
+    "Python básico para procesar datos",
+    "Power Automate, n8n, Make o similar",
+    "Uso de herramientas de IA generativa",
+    "Excel intermedio o avanzado"
+   ],
+   "beneficios": [],
+   "contact": "Botón 'Postularme' en Bumeran.",
+   "url": "https://www.bumeran.com.pe/empleos/aviso-1118698030.html"
+  },
+  {
+   "portal": "Bumeran",
+   "title": "Practicante de Producción",
+   "company": "Jahnos",
+   "location": "Los Olivos, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: S/ 1,230 al mes\nModalidad: Presencial, lunes a viernes\nPublicado: 17/11/2026",
+   "funciones": [
+    "Apoyar en las operaciones diarias de producción",
+    "Ayudar a mejorar procesos",
+    "Gestionar recursos y materiales",
+    "Preparar reportes"
+   ],
+   "requisitos": [
+    "Estudiante de últimos ciclos o egresado de Ingeniería Industrial o afines",
+    "1 año de experiencia en entornos industriales",
+    "Manejo de herramientas informáticas"
+   ],
+   "beneficios": [
+    "Convenio con subvención",
+    "Seguro contra accidentes"
+   ],
+   "contact": "Botón 'Postularme' en Bumeran.",
+   "url": "https://www.bumeran.com.pe/empleos/aviso-1118666994.html"
+  },
+  {
+   "portal": "Bumeran",
+   "title": "Practicante de Producción",
+   "company": "Ares Group",
+   "location": "Pachacámac, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: S/ 1,230 al mes\nModalidad: Presencial, lunes a viernes\nPublicado: 12/11/2026",
+   "funciones": [
+    "Medir tiempos y movimientos",
+    "Hacer reportes de producción y eficiencia",
+    "Analizar indicadores y mermas",
+    "Actualizar procedimientos"
+   ],
+   "requisitos": [
+    "Estudiante desde 8.º ciclo de Ingeniería Industrial o afines",
+    "Excel intermedio o avanzado"
+   ],
+   "beneficios": [
+    "Seguro FOLA"
+   ],
+   "contact": "Botón 'Postularme' en Bumeran.",
+   "url": "https://www.bumeran.com.pe/empleos/aviso-1118519001.html"
+  },
+  {
+   "portal": "Bumeran",
+   "title": "Practicante Pre Profesional de Proyectos",
+   "company": "Empresa multinacional (por Manpower Perú)",
+   "location": "San Isidro, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: el aviso no lo dice\nModalidad: Presencial, medio tiempo\nPublicado: 10/11/2026",
+   "funciones": [
+    "Dar seguimiento a indicadores",
+    "Participar en proyectos de mejora",
+    "Analizar información y hacer reportes",
+    "Preparar presentaciones de proyectos"
+   ],
+   "requisitos": [
+    "Estudiante de últimos ciclos de Ingeniería Industrial, Mecánica, Química o afines",
+    "Excel avanzado",
+    "Inglés intermedio",
+    "Deseable: herramientas de inteligencia artificial"
+   ],
+   "beneficios": [
+    "Subvención económica",
+    "Seguro FOLA"
+   ],
+   "contact": "Botón 'Postularme' en Bumeran.",
+   "url": "https://www.bumeran.com.pe/empleos/aviso-1118516673.html"
+  },
+  {
+   "portal": "Bumeran",
+   "title": "Practicante de Ingeniería - Sistemas de Bombeo",
+   "company": "La Llave S.A.",
+   "location": "San Isidro, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: el aviso no lo dice\nModalidad: Híbrido, tiempo completo\nPublicado: 26/11/2026",
+   "funciones": [
+    "Revisar pedidos técnicos y comerciales",
+    "Calcular la altura dinámica total de sistemas de bombeo",
+    "Elegir equipos, componentes y repuestos",
+    "Pedir cotizaciones y preparar costos"
+   ],
+   "requisitos": [
+    "Estudiante de últimos ciclos de Ingeniería Mecánica, Mecatrónica, Industrial o afines",
+    "Mecánica de fluidos e hidráulica",
+    "Excel intermedio",
+    "Deseable: selección de bombas, fichas técnicas y AutoCAD"
+   ],
+   "beneficios": [],
+   "contact": "Botón 'Postularme' en Bumeran.",
+   "url": "https://www.bumeran.com.pe/empleos/aviso-1118679718.html"
+  },
+  {
+   "portal": "Bumeran",
+   "title": "Practicante de Ingeniería - Gestión Comercial Industrial",
+   "company": "La Llave S.A.",
+   "location": "San Isidro, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: el aviso no lo dice\nModalidad: Híbrido, medio tiempo\nPublicado: 14/12/2026",
+   "funciones": [
+    "Dar seguimiento a los indicadores de ventas",
+    "Preparar cotizaciones y proyectos",
+    "Coordinar la importación de repuestos",
+    "Coordinar entre Ventas, Operaciones y Finanzas"
+   ],
+   "requisitos": [
+    "Estudiante universitario de 7.º a 9.º ciclo de Ingeniería Mecatrónica, Mecánica, Electromecánica o afines",
+    "Excel intermedio o avanzado (indispensable)",
+    "Deseable: Power BI e inglés intermedio"
+   ],
+   "beneficios": [],
+   "contact": "Botón 'Postularme' en Bumeran.",
+   "url": "https://www.bumeran.com.pe/empleos/aviso-1118698190.html"
+  }
+ ]
+}

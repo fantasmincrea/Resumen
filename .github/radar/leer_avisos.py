@@ -147,9 +147,10 @@ def titulo_claro(job: dict) -> str:
         tema = re.sub(a, b, tema, flags=re.I)
     req = "\n".join(job.get("requisitos") or [])
     todo = "\n".join([job.get("summary", ""), req, *(job.get("funciones") or [])])
-    if _llano(tema) == "ingenieria":
-        ramas = list(dict.fromkeys(re.findall(r"Ingenier[ií]a (?!y |de )(\w+)", req)))[:2]
-        tema = "Ingeniería " + " o ".join(ramas) if ramas else tema
+    solo_lugar = tema.startswith("/")  # "Practicante Profesional/Lurin"
+    if solo_lugar or _llano(tema) == "ingenieria":
+        ramas = list(dict.fromkeys(re.findall(r"[Ii]ngenier[ií]a (?!y |de )(\w+)", req)))[:2]
+        tema = "" if solo_lugar and not ramas else "Ingeniería " + " o ".join(ramas) if ramas else tema
     elif _llano(tema) == "mecanica" and re.search(r"mec[aá]nica automotriz", req, re.I):
         tema = "Mecánica Automotriz"
     elif not tema:
