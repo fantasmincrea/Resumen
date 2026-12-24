@@ -227,7 +227,7 @@
   [data-theme="dark"] .quiz-why.ok { background: #0c2415; }
   .quiz-why b.t { display: block; margin-bottom: 4px; }
   .quiz-why p { margin: 4px 0; }
-  .quiz-otras { margin-top: 12px; font-size: 14px; } .quiz-otras summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
+  .quiz-otras { margin-top: 12px; font-size: 14px; } .quiz-otras > .t { display: block; padding: 6px 0; }
   .quiz-otras > div { padding: 10px 0; border-top: 1px solid var(--border); }
   .quiz-sel { max-width: 100%; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: inherit; font: inherit; font-size: 13px; }
   .quiz-final { text-align: center; padding: 20px 0; font-size: 17px; }
@@ -767,7 +767,7 @@
             caja("quiz-why", "❌ Por qué no es la que elegiste:", p.o[i], p.x[i], res);
             caja("quiz-why ok", "✅ La correcta es esta, y por qué:", p.o[0], p.x[0], res);
           }
-          const det = nuevo("details", "quiz-otras", res); nuevo("summary", "", det).textContent = "Ver por qué las otras tampoco son";
+          const det = nuevo("div", "quiz-otras", res); nuevo("b", "t", det).textContent = "Por qué las otras tampoco son:";
           [1, 2, 3].filter(k => k !== i).forEach(k => caja("", "Tampoco es:", p.o[k], p.x[k], det));
           sig.classList.add("primary");
         };
