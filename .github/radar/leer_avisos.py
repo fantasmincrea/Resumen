@@ -129,7 +129,7 @@ def secciones(fragmento: str) -> list[list]:
 
 _GENERICO = r"(?:t[eé]cnic[oa]|(?:pre\s*-?\s*)?profesional|preprofesional|universitari[oa])"
 _SIGLAS = ((r"\bNOC\b(?= \w)", "Monitoreo de Red (NOC):"), (r"\bNOC$", "Monitoreo de Red (NOC)"), (r"\bTec\.", "Técnicas"), (r"^Entrenamiento$", "Entrenamiento y Capacitación"),
-           (r"^afines (?:de |a )?(\S+)$", r"\1 y afines"), (r"^Mec[aá]nico\b", "Mecánica"), (r"^Electr[oó]nico\b", "Electrónica"), (r"^(?:El[eé]ctrico|Electricista)\b", "Electricidad"))
+           (r"^afines (?:de |a )?(\S+)$", r"\1 y afines"), (r"^Mec[aá]nic[oa](?:/[oa]|\([oa]\))?(?!\w)", "Mecánica"), (r"^Electr[oó]nico(?:/a|\(a\))?(?!\w)", "Electrónica"), (r"^(?:El[eé]ctrico|Electricista)(?:/a|\(a\))?(?!\w)", "Electricidad"))
 
 
 def titulo_claro(job: dict) -> str:
@@ -141,8 +141,10 @@ def titulo_claro(job: dict) -> str:
         return "Técnico " + m[2]
     m = re.match(rf"(Practicante|Pasante)\b((?:\s+{_GENERICO})*)\s*(?:(?:de|en|para)\s+)?(.*)$", t, re.I)
     if not m:
-        return original
-    tema = re.sub(r"\s+egresad[oa]s?\b.*$", "", m[3], flags=re.I).strip()
+        return original[:1].upper() + original[1:]
+    # "Practicante egresado de X": que sea para egresados ya sale en su etiqueta; el título dice de qué es
+    tema = re.sub(r"^egresad[oa]s?(?:/[oa]s?|\([oa]s?\))?\s+(?:(?:de|en)\s+)?(?=\w)", "", m[3], flags=re.I)
+    tema = re.sub(r"\s+egresad[oa]s?\b.*$", "", tema, flags=re.I).strip()
     for a, b in _SIGLAS:
         tema = re.sub(a, b, tema, flags=re.I)
     req = "\n".join(job.get("requisitos") or [])
@@ -167,7 +169,8 @@ def titulo_claro(job: dict) -> str:
         w = m[0] if not (m[0].isupper() and len(m[0]) > 4) else m[0].capitalize()
         c = tildes.get(w.lower())
         return (c.capitalize() if w[0].isupper() else c.lower()) if c else w
-    tema = re.sub(r"\w{3,}", tilde, tema)
+    tema = re.sub(r"\bY\b", "y", re.sub(r"\w{3,}", tilde, tema))
+    tema = re.sub(r"- d[ií]a$", "- Turno día", tema, flags=re.I)
     return f"{m[1].capitalize()} de {tema[0].upper()}{tema[1:]}"
 
 
