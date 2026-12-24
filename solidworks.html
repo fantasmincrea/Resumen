@@ -95,10 +95,10 @@ body.fijo{overflow:hidden}
 <section id="ver" role="dialog" aria-modal="true" aria-labelledby="vt" hidden>
  <div id="hoja" tabindex="-1">
  <div class="cab">
-  <button id="volver">← Volver a la lista</button>
-  <button id="ant">↑ Anterior</button>
+  <button id="volver" title="También con ← dos veces seguidas, o Esc">← ← Volver a la lista</button>
+  <button id="ant">← Anterior</button>
   <h2 id="vt"></h2>
-  <button id="sig">↓ Siguiente</button>
+  <button id="sig">Siguiente →</button>
   <label class="hecho"><input type="checkbox" id="chk"> Hecho</label>
   <span id="extra"></span>
  </div>
@@ -245,22 +245,23 @@ function mostrar(id,modo){
  $('extra').innerHTML=e.zip?`<a href="${BASE}resources/${e.arch}.zip">Bajar piezas (ZIP)</a>`:'';
  $('ver').hidden=false;document.body.classList.add('fijo');
  $('nota').innerHTML=`Cargando el PDF desde tu Drive… Si no aparece, <a href="https://drive.google.com/file/d/${DRIVE[id]}/view" target="_blank" rel="noopener">ábrelo en Drive</a> para revisar tu cuenta.`;
- // Drive tarda: mientras miras uno, se va cargando el siguiente. Solo se guardan el anterior, el actual y el siguiente
+ // Drive tarda: mientras miras uno, se van cargando los de al lado. Solo se guardan el anterior, el actual y el siguiente
  const cerca=[visibles[i-1],e,visibles[i+1]].filter(x=>x&&DRIVE[x.id]).map(x=>x.id);
  for(const[k,f]of marcos)if(!cerca.includes(k)){f.remove();marcos.delete(k)}
  for(const[k,f]of marcos)f.className=k===id?'':'oculto';
- const sigue=()=>{if(actual===e&&DRIVE[visibles[i+1]?.id])marco(visibles[i+1].id,'oculto')};
+ const sigue=()=>{if(actual===e)for(const x of[visibles[i+1],visibles[i-1]])if(DRIVE[x?.id])marco(x.id,'oculto')};
  const f=marco(id,'');f.listo?sigue():f.addEventListener('load',sigue,{once:true});
  $('hoja').focus({preventScroll:true});
 }
 function cerrar(){
- const id=actual.id;actual=null;
+ const id=actual.id;actual=null;saliendo=false;
  $('ver').hidden=true;for(const f of marcos.values())f.remove();marcos.clear();document.body.classList.remove('fijo');
  pintar();
  const b=document.querySelector(`a[data-id="${id}"]`);
  if(b){b.focus({preventScroll:true});b.scrollIntoView({block:'nearest'})}
 }
-const volver=()=>history.back();
+let saliendo=false;
+const volver=()=>{if(!saliendo){saliendo=true;history.back()}};
 const mover=p=>{const e=visibles[visibles.indexOf(actual)+p];if(e&&DRIVE[e.id])mostrar(e.id,'replace')};
 $('volver').onclick=volver;
 $('ant').onclick=()=>mover(-1);
@@ -286,12 +287,18 @@ function mueveLista(va){
  }
  if(sig){sig.focus({preventScroll:true});sig.scrollIntoView({block:'nearest'})}
 }
+// Con un PDF abierto: → siguiente, ← anterior, ← dos veces (o Esc) sale a la lista
+let espera=0;
 addEventListener('keydown',ev=>{
  if(ev.ctrlKey||ev.altKey||ev.metaKey)return;
  const escribe=ev.target.closest?.('input:not([type=checkbox]),select'),va=escribe?'':TECLAS[ev.key.length>1?ev.key:ev.key.toLowerCase()];
  if(actual){
-  if(ev.key==='Escape'||va==='izq'){ev.preventDefault();if(!ev.repeat)volver()}
-  else if(va==='sube'||va==='baja'){ev.preventDefault();if(!ev.repeat)mover(va==='baja'?1:-1)}
+  if(!va&&ev.key!=='Escape')return;
+  ev.preventDefault();if(ev.repeat||saliendo)return;
+  const doble=va==='izq'&&espera;clearTimeout(espera);espera=0;
+  if(doble||ev.key==='Escape')volver();
+  else if(va==='izq')espera=setTimeout(()=>{espera=0;if(actual)mover(-1)},300); // espera por si es doble
+  else mover(va==='sube'?-1:1);
  }else if(va){ev.preventDefault();mueveLista(va)}
 },true);
 history.scrollRestoration='manual';
