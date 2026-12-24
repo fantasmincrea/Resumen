@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- El navegador solo deja leer la lista de vacantes: el CV no puede salir de esta página -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://fantasmincrea.github.io; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src blob:; connect-src https://fantasmincrea.github.io; form-action 'none'; base-uri 'none'">
 <title>Radar de Prácticas</title>
 <style>
   :root {
@@ -160,8 +160,19 @@
   .datos .input, .datos select { width: 100%; }
   .ancho { grid-column: 1 / -1; }
   .top-acc { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  #mVista .modal-card { max-width: 900px; width: 100%; }
+  .hoja { position: relative; isolation: isolate; box-sizing: border-box; background: #fff; color: #000; font-variant-ligatures: none; margin: 0 auto 14px; box-shadow: 0 1px 6px rgba(0,0,0,.35); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  @media print {
+    html, body { display: block !important; height: auto !important; overflow: visible !important; background: #fff !important; margin: 0 !important; padding: 0 !important; }
+    body > *:not(#mVista), #mVista .modal-card > *:not(#hojas) { display: none !important; }
+    #mVista, #mVista .modal-card { display: block !important; position: static !important; max-width: none !important; max-height: none !important; width: auto !important; padding: 0 !important; margin: 0 !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; overflow: visible !important; background: #fff !important; transform: none !important; }
+    #hojas { zoom: 1 !important; }
+    .hoja { margin: 0; box-shadow: none; break-after: page; break-inside: avoid; }
+    .hoja:last-child { break-after: auto; }
+  }
   .privado { background: var(--ok-soft); border-left: 4px solid var(--ok); padding: 10px 12px; border-radius: 0 8px 8px 0; font-size: 13px; line-height: 1.5; }
 </style>
+<style id="pagina"></style>
 </head>
 <body>
   <aside class="sidebar">
@@ -203,12 +214,20 @@
     <div class="card-actions"><button class="btn primary" id="guardar">Guardar</button><button class="btn" id="borrar">Borrar mis datos de este navegador</button></div>
   </div></div>
 
-  <div class="modal-backdrop" id="mPuesto"><div class="modal-card" role="dialog" aria-label="CV para el puesto">
-    <div class="modal-head"><h3>Mi CV para este puesto</h3><button class="btn" data-cerrar>Cerrar</button></div>
+  <div class="modal-backdrop" id="mPuesto"><div class="modal-card" role="dialog" aria-label="Personalizar texto">
+    <div class="modal-head"><h3>Personalizar texto</h3><button class="btn" data-cerrar>Cerrar</button></div>
     <div class="meta" id="pSub"></div>
-    <div><label class="field-label" for="pPerfil">Perfil adaptado (puedes editarlo)</label><textarea class="input" id="pPerfil" style="min-height:150px"></textarea></div>
+    <div><label class="field-label" for="pPerfil">Tu perfil para este puesto (puedes editarlo)</label><textarea class="input" id="pPerfil" style="min-height:170px"></textarea></div>
     <div class="meta" id="pMsg" role="status"></div>
-    <div class="card-actions"><button class="btn primary" id="pBajar"></button><button class="btn" data-copia="pPerfil">Copiar perfil</button></div>
+    <div class="card-actions"><button class="btn primary" id="pGuardar">Guardar y ver CV</button><button class="btn" id="pAuto">Volver al texto automático</button><button class="btn" data-copia="pPerfil">Copiar</button></div>
+  </div></div>
+
+  <div class="modal-backdrop" id="mVista"><div class="modal-card" role="dialog" aria-label="Vista previa del CV">
+    <div class="modal-head"><h3>Vista previa de tu CV</h3><button class="btn" data-cerrar>Cerrar</button></div>
+    <div class="meta" id="vSub"></div>
+    <div class="card-actions"><button class="btn ok" id="vPdf">⬇ Descargar PDF</button><button class="btn" id="vWord">✏ Editar en Word</button><button class="btn" id="vTexto">Personalizar texto</button></div>
+    <div class="meta" id="vMsg" role="status"></div>
+    <div id="hojas"></div>
   </div></div>
 
   <div class="modal-backdrop" id="mCorreo"><div class="modal-card" role="dialog" aria-label="Correo de postulación">
@@ -223,7 +242,7 @@
 
 <script>
 "use strict";
-let VACANTES = {"fecha": "23/12/2026 19:46", "jobs": [{"portal": "Computrabajo", "title": "Practicante Profesional de Mantenimiento de Montacargas Eléctricos", "company": "Esmeralda Corp S.A.C.", "location": "Chorrillos, Lima", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Publicado: ayer", "summary": "Esmeralda Corp , empresa líder en productos alimenticios y operaciones logísticas, se encuentra en la búsqueda del mejor talento para integrarse como Practicante Profesional de Mantenimiento de Montacargas en el área de Equipos Autopropulsados. Requisitos: Egresado técnico o universitario de Ingeniería Mecáni...", "contact": "Botón 'Postularme' directo en Computrabajo.", "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-profesional-de-mantenimiento-de-montacargas-electricos-electronica-automotriz-mantenimiento-preventivo-mecatronica-en-chorrillos-51139ADDE77B549861373E686DCF3405"}, {"portal": "Computrabajo", "title": "Practicante de Mantenimiento egresado en ingeniería Mecatrónica, Mecánica, Electricidad o afines", "company": "IQ Farma", "location": "Ate, Lima", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Publicado: ayer", "summary": "IQFARMA, Laboratorio farmacéutico nacional con más de 62 años al servicio de la salud, dedicado a la fabricación y comercialización de productos de marca de diferentes especialidades farmacéuticas y genéricos de calidad que se distribuyen con gran éxito en el mercado privado e institucional. Nos encontramos e...", "contact": "Botón 'Postularme' directo en Computrabajo.", "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-de-mantenimiento-egresado-en-ingenieria-mecatronica-mecanica-electricidad-o-afines-disponibilidad-para-trabajar-en-ate-en-ate-84AE5C5A276622F061373E686DCF3405"}, {"portal": "Computrabajo", "title": "Practicante Técnico de Electrónica/Mecatrónica", "company": "Importante empresa del sector", "location": "Lima, Lima", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Publicado: ayer", "summary": "En Antalis S.A. estamos buscando egresados técnicos comprometidos con los desafios futuros, dispuestos a desarrollar al máximo su talento junto a nosotros. Si tú eres uno de ellos, te invitamos a formar parte de nuestra empresa dentro del área técnica. Requisitos: Egresado(a) de las carreras técnicas de Elect...", "contact": "Botón 'Postularme' directo en Computrabajo.", "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-tecnico-de-electronicamecatronica-en-lima-B6A8A2870342965761373E686DCF3405"}, {"portal": "Computrabajo", "title": "Practicante de Mecatrónica / Turno mañana / Planta Industrial", "company": "Importante empresa del sector", "location": "Ate, Lima", "cycle": "últimos ciclos de la carrera de Mecánica de Producción ...", "deadline": "Publicado: ayer", "summary": "Somos una importante empresa industrial del sector metalmecánico, fabricante y comercializador de retenes y filtros para uso automotriz e industrial. Por ello, nos encontramos en la búsqueda de personal para las áreas de Torno, CNC, Diseño y Desarrollo ¿QUÉ NECESITAS? - Egresados ó estudiantes de los últimos...", "contact": "Botón 'Postularme' directo en Computrabajo.", "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-de-mecatronica-turno-manana-planta-industrial-torno-cnc-diseno-y-desarrollo-en-ate-5AE68198A27D636561373E686DCF3405"}, {"portal": "Computrabajo", "title": "Practicante tecnico profesional / Senati", "company": "Concyssa Industrial S.A.C", "location": "Lima, Lima", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Publicado: ayer", "summary": "Somos Concyssa Industrial!! Empresa peruana dedicada al diseño, fabricación y comercialización de accesorios utilizados en las conexiones domiciliarias de agua potable Actualmente nos encontramos en búsqueda del MEJOR TALENTO para ocupar el cargo de PRACTICANTE PROFESIONAL para nuestra área de MATRICERIA. REQ...", "contact": "Botón 'Postularme' directo en Computrabajo.", "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-tecnico-profesional-senati-mecanica-de-produccion-mecatronica-de-fabricacion-metalmecanica-en-lima-C1B88201FC86FE8961373E686DCF3405"}, {"portal": "Computrabajo", "title": "Practicante de servicio técnico", "company": "SOLDAMUNDO PERU", "location": "Lima, Lima", "cycle": "últimos ciclos de Electrónica Industrial, Electricidad ...", "deadline": "Publicado: ayer", "summary": "En Grupo Soldamundo buscamos un(a) Practicante de Servicio Técnico para apoyar al equipo de Postventa en la revisión, el mantenimiento y las pruebas de funcionamiento de equipos de soldadura y corte. Funciones principales - Apoyar en la recepción de equipos y en el registro de su estado de ingreso, accesorios...", "contact": "Botón 'Postularme' directo en Computrabajo.", "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-de-servicio-tecnico-en-lima-7C4C5246ACF08A7F61373E686DCF3405"}, {"portal": "Computrabajo", "title": "Practicante Técnico Mecánico / Villa el Salvador", "company": "ZAPLER", "location": "Lima, Lima", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Publicado: ayer", "summary": "ESTAMOS BUSCANDO TALENTO! ¿Estás listo para tu próximo reto profesional? Somos Zapler una empresa sólida y estable en el rubro Maquinaria Pesada, dedicados a la comercialización de maquinaria pesada a nivel nacional. Nos encontramos en búsqueda de un Practicante Técnico Mecánico - Villa el Salvador dispuesto...", "contact": "Botón 'Postularme' directo en Computrabajo.", "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-tecnico-mecanico-villa-el-salvador-villa-el-salvador-en-lima-1006C453AC2C33A761373E686DCF3405"}, {"portal": "Computrabajo", "title": "Practicante Preprofesional de Producción", "company": "Siom Perú SAC", "location": "Lima, Lima", "cycle": "últimos ciclos de una carrera técnica, preferentemente ...", "deadline": "Publicado: ayer", "summary": "¡Somos SIOM PERÚ SAC! Empresa dedicada a la fabricación de insumos y materiales para proyectos mineros. Actualmente, nos encontramos en búsqueda de un Practicante Preprofesional de Producción: ¿Cuáles serán tus principales responsabilidades? Apoyar en la fabricación de productos, realizando actividades de pre...", "contact": "Botón 'Postularme' directo en Computrabajo.", "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-preprofesional-de-produccion-en-lima-42776038E294CBDB61373E686DCF3405"}, {"portal": "Computrabajo", "title": "Practicante Profesional De Seguridad Electronica / San Isidro", "company": "G4S Peru SAC", "location": "San Isidro, Lima", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Publicado: ayer", "summary": "G4S es la corporación más grande del mundo en soluciones de seguridad con presencia en 125 países, 100 años de trayectoria y más de 700 mil colaboradores alrededor del mundo. Nos encontramos en la búsqueda de un Practicante Profesional de Seguridad Electrónica / San Isidro, que desee incorporarse a nuestra gr...", "contact": "Botón 'Postularme' directo en Computrabajo.", "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-profesional-de-seguridad-electronica-san-isidro-en-san-isidro-911FA39CD619EAC661373E686DCF3405"}, {"portal": "Computrabajo", "title": "Practicante Técnico Mecánico", "company": "MITSUI AUTOMOTRIZ S A", "location": "La Molina, Lima", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Publicado: ayer", "summary": "Mitsui Automotriz S.A. el más grande concesionario de la marca Toyota en el Perú, que ofrece una cadena de productos y servicios completa, dentro del rubro automotriz. Con altos estándares alcanzados en todos nuestros procesos nos han llevado ser considerados modelo de concesionaria en el mundo, estamos en bú...", "contact": "Botón 'Postularme' directo en Computrabajo.", "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-tecnico-mecanico-la-molina-en-la-molina-3609D054892CA7A261373E686DCF3405"}, {"portal": "Computrabajo", "title": "Practicante profesional de Ingenieria", "company": "T&T Ingeniería y Construcción S.A.", "location": "Villa El Salvador, Lima", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Publicado: ayer", "summary": "Empresa manufacturera con más de 27 años de experiencia ofreciendo productos y servicios para las industrias minera, pesquera, construcción, entre otras, en el Perú. Especialistas en HDPE, tanto en fabricación como en instalación de tuberías y geosintéticos, se encuentra en búsqueda para su planta ubicada en...", "contact": "Botón 'Postularme' directo en Computrabajo.", "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-profesional-de-ingenieria-en-villa-el-salvador-F04BD2FDFE2BC71A61373E686DCF3405"}, {"portal": "Computrabajo", "title": "Practicante pre profesional de ingeniería clínica", "company": "Grupo AUNA", "location": "Miraflores, Lima", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Publicado: ayer", "summary": "Con tu talento podremos seguir llevando salud de calidad a más personas, y convertirnos en los referentes de la salud en Latinoamérica. Súmate a nuestro propósito y postula al cargo de: Practicante Pre Profesional de Ingeniería Clínica Principales funciones: Apoyar en la gestión de inventarios de equipos médi...", "contact": "Botón 'Postularme' directo en Computrabajo.", "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-pre-profesional-de-ingenieria-clinica-en-miraflores-2F060B9C52BDBEF561373E686DCF3405"}, {"portal": "Prácticas.pe", "title": "INGENIERIA ELECTRÓNICA", "company": "Convocatoria publicada en portal", "location": "Perú", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Ver fecha límite en convocatoria", "summary": "Convocatoria detectada automáticamente en Prácticas.pe. Ingresa al enlace para ver requisitos de ciclo, bases y correo/link de postulación.", "contact": "Revisar bases / enlace en Prácticas.pe.", "url": "https://www.practicas.pe/pre-profesional-de-electronica-29.html"}, {"portal": "Prácticas.pe", "title": "INGENIERÍA MECATRÓNICA", "company": "Convocatoria publicada en portal", "location": "Perú", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Ver fecha límite en convocatoria", "summary": "Convocatoria detectada automáticamente en Prácticas.pe. Ingresa al enlace para ver requisitos de ciclo, bases y correo/link de postulación.", "contact": "Revisar bases / enlace en Prácticas.pe.", "url": "https://www.practicas.pe/pre-profesional-de-mecatronica-41.html"}, {"portal": "ConvocatoriasDeTrabajo", "title": "BCRP requiere 2 Técnicos de Ingeniería y Mantenimiento - Rol eléctrico - Convocatoria diciembre 2026", "company": "Convocatoria publicada en portal", "location": "Perú", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Ver fecha límite en convocatoria", "summary": "Convocatoria detectada automáticamente en ConvocatoriasDeTrabajo. Ingresa al enlace para ver requisitos de ciclo, bases y correo/link de postulación.", "contact": "Revisar bases / enlace en ConvocatoriasDeTrabajo.", "url": "https://www.convocatoriasdetrabajo.com/oferta-de-empleo-bcrp-requiere-tecnico-ingenieria-mantenimiento-rol-electrico-convocatoria-diciembre-2026-91989.html"}, {"portal": "ConvocatoriasDeTrabajo", "title": "• INGENIEROS ELECTRÓNICOS", "company": "Convocatoria publicada en portal", "location": "Perú", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Ver fecha límite en convocatoria", "summary": "Convocatoria detectada automáticamente en ConvocatoriasDeTrabajo. Ingresa al enlace para ver requisitos de ciclo, bases y correo/link de postulación.", "contact": "Revisar bases / enlace en ConvocatoriasDeTrabajo.", "url": "https://www.convocatoriasdetrabajo.com/ofertas-de-empleo-para-INGENIEROS-ELECTRONICOS-38.html"}, {"portal": "ConvocatoriasDeTrabajo", "title": "• INGENIERÍA ELECTRICA", "company": "Convocatoria publicada en portal", "location": "Perú", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Ver fecha límite en convocatoria", "summary": "Convocatoria detectada automáticamente en ConvocatoriasDeTrabajo. Ingresa al enlace para ver requisitos de ciclo, bases y correo/link de postulación.", "contact": "Revisar bases / enlace en ConvocatoriasDeTrabajo.", "url": "https://www.convocatoriasdetrabajo.com/ofertas-de-empleo-en-INGENIERIA-ELECTRICA-111.html"}, {"portal": "ConvocatoriasDeTrabajo", "title": "• INGENIERÍA ELECTRÓNICA", "company": "Convocatoria publicada en portal", "location": "Perú", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Ver fecha límite en convocatoria", "summary": "Convocatoria detectada automáticamente en ConvocatoriasDeTrabajo. Ingresa al enlace para ver requisitos de ciclo, bases y correo/link de postulación.", "contact": "Revisar bases / enlace en ConvocatoriasDeTrabajo.", "url": "https://www.convocatoriasdetrabajo.com/ofertas-de-empleo-en-ELECTRONICA-29.html"}]};
+let VACANTES = {"fecha": "23/12/2026 19:59", "jobs": [{"portal": "Computrabajo", "title": "Practicante Profesional de Mantenimiento de Montacargas Eléctricos", "company": "Esmeralda Corp S.A.C.", "location": "Chorrillos, Lima", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Publicado: ayer", "summary": "Esmeralda Corp , empresa líder en productos alimenticios y operaciones logísticas, se encuentra en la búsqueda del mejor talento para integrarse como Practicante Profesional de Mantenimiento de Montacargas en el área de Equipos Autopropulsados. Requisitos: Egresado técnico o universitario de Ingeniería Mecáni...", "contact": "Botón 'Postularme' directo en Computrabajo.", "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-profesional-de-mantenimiento-de-montacargas-electricos-electronica-automotriz-mantenimiento-preventivo-mecatronica-en-chorrillos-51139ADDE77B549861373E686DCF3405"}, {"portal": "Computrabajo", "title": "Practicante de Mantenimiento egresado en ingeniería Mecatrónica, Mecánica, Electricidad o afines", "company": "IQ Farma", "location": "Ate, Lima", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Publicado: ayer", "summary": "IQFARMA, Laboratorio farmacéutico nacional con más de 62 años al servicio de la salud, dedicado a la fabricación y comercialización de productos de marca de diferentes especialidades farmacéuticas y genéricos de calidad que se distribuyen con gran éxito en el mercado privado e institucional. Nos encontramos e...", "contact": "Botón 'Postularme' directo en Computrabajo.", "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-de-mantenimiento-egresado-en-ingenieria-mecatronica-mecanica-electricidad-o-afines-disponibilidad-para-trabajar-en-ate-en-ate-84AE5C5A276622F061373E686DCF3405"}, {"portal": "Computrabajo", "title": "Practicante Técnico de Electrónica/Mecatrónica", "company": "Importante empresa del sector", "location": "Lima, Lima", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Publicado: ayer", "summary": "En Antalis S.A. estamos buscando egresados técnicos comprometidos con los desafios futuros, dispuestos a desarrollar al máximo su talento junto a nosotros. Si tú eres uno de ellos, te invitamos a formar parte de nuestra empresa dentro del área técnica. Requisitos: Egresado(a) de las carreras técnicas de Elect...", "contact": "Botón 'Postularme' directo en Computrabajo.", "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-tecnico-de-electronicamecatronica-en-lima-B6A8A2870342965761373E686DCF3405"}, {"portal": "Computrabajo", "title": "Practicante de Mecatrónica / Turno mañana / Planta Industrial", "company": "Importante empresa del sector", "location": "Ate, Lima", "cycle": "últimos ciclos de la carrera de Mecánica de Producción ...", "deadline": "Publicado: ayer", "summary": "Somos una importante empresa industrial del sector metalmecánico, fabricante y comercializador de retenes y filtros para uso automotriz e industrial. Por ello, nos encontramos en la búsqueda de personal para las áreas de Torno, CNC, Diseño y Desarrollo ¿QUÉ NECESITAS? - Egresados ó estudiantes de los últimos...", "contact": "Botón 'Postularme' directo en Computrabajo.", "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-de-mecatronica-turno-manana-planta-industrial-torno-cnc-diseno-y-desarrollo-en-ate-5AE68198A27D636561373E686DCF3405"}, {"portal": "Computrabajo", "title": "Practicante tecnico profesional / Senati", "company": "Concyssa Industrial S.A.C", "location": "Lima, Lima", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Publicado: ayer", "summary": "Somos Concyssa Industrial!! Empresa peruana dedicada al diseño, fabricación y comercialización de accesorios utilizados en las conexiones domiciliarias de agua potable Actualmente nos encontramos en búsqueda del MEJOR TALENTO para ocupar el cargo de PRACTICANTE PROFESIONAL para nuestra área de MATRICERIA. REQ...", "contact": "Botón 'Postularme' directo en Computrabajo.", "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-tecnico-profesional-senati-mecanica-de-produccion-mecatronica-de-fabricacion-metalmecanica-en-lima-C1B88201FC86FE8961373E686DCF3405"}, {"portal": "Computrabajo", "title": "Practicante de servicio técnico", "company": "SOLDAMUNDO PERU", "location": "Lima, Lima", "cycle": "últimos ciclos de Electrónica Industrial, Electricidad ...", "deadline": "Publicado: ayer", "summary": "En Grupo Soldamundo buscamos un(a) Practicante de Servicio Técnico para apoyar al equipo de Postventa en la revisión, el mantenimiento y las pruebas de funcionamiento de equipos de soldadura y corte. Funciones principales - Apoyar en la recepción de equipos y en el registro de su estado de ingreso, accesorios...", "contact": "Botón 'Postularme' directo en Computrabajo.", "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-de-servicio-tecnico-en-lima-7C4C5246ACF08A7F61373E686DCF3405"}, {"portal": "Computrabajo", "title": "Practicante Técnico Mecánico / Villa el Salvador", "company": "ZAPLER", "location": "Lima, Lima", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Publicado: ayer", "summary": "ESTAMOS BUSCANDO TALENTO! ¿Estás listo para tu próximo reto profesional? Somos Zapler una empresa sólida y estable en el rubro Maquinaria Pesada, dedicados a la comercialización de maquinaria pesada a nivel nacional. Nos encontramos en búsqueda de un Practicante Técnico Mecánico - Villa el Salvador dispuesto...", "contact": "Botón 'Postularme' directo en Computrabajo.", "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-tecnico-mecanico-villa-el-salvador-villa-el-salvador-en-lima-1006C453AC2C33A761373E686DCF3405"}, {"portal": "Computrabajo", "title": "Practicante Preprofesional de Producción", "company": "Siom Perú SAC", "location": "Lima, Lima", "cycle": "últimos ciclos de una carrera técnica, preferentemente ...", "deadline": "Publicado: ayer", "summary": "¡Somos SIOM PERÚ SAC! Empresa dedicada a la fabricación de insumos y materiales para proyectos mineros. Actualmente, nos encontramos en búsqueda de un Practicante Preprofesional de Producción: ¿Cuáles serán tus principales responsabilidades? Apoyar en la fabricación de productos, realizando actividades de pre...", "contact": "Botón 'Postularme' directo en Computrabajo.", "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-preprofesional-de-produccion-en-lima-42776038E294CBDB61373E686DCF3405"}, {"portal": "Computrabajo", "title": "Practicante Profesional De Seguridad Electronica / San Isidro", "company": "G4S Peru SAC", "location": "San Isidro, Lima", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Publicado: ayer", "summary": "G4S es la corporación más grande del mundo en soluciones de seguridad con presencia en 125 países, 100 años de trayectoria y más de 700 mil colaboradores alrededor del mundo. Nos encontramos en la búsqueda de un Practicante Profesional de Seguridad Electrónica / San Isidro, que desee incorporarse a nuestra gr...", "contact": "Botón 'Postularme' directo en Computrabajo.", "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-profesional-de-seguridad-electronica-san-isidro-en-san-isidro-911FA39CD619EAC661373E686DCF3405"}, {"portal": "Computrabajo", "title": "Practicante Técnico Mecánico", "company": "MITSUI AUTOMOTRIZ S A", "location": "La Molina, Lima", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Publicado: ayer", "summary": "Mitsui Automotriz S.A. el más grande concesionario de la marca Toyota en el Perú, que ofrece una cadena de productos y servicios completa, dentro del rubro automotriz. Con altos estándares alcanzados en todos nuestros procesos nos han llevado ser considerados modelo de concesionaria en el mundo, estamos en bú...", "contact": "Botón 'Postularme' directo en Computrabajo.", "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-tecnico-mecanico-la-molina-en-la-molina-3609D054892CA7A261373E686DCF3405"}, {"portal": "Computrabajo", "title": "Practicante profesional de Ingenieria", "company": "T&T Ingeniería y Construcción S.A.", "location": "Villa El Salvador, Lima", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Publicado: ayer", "summary": "Empresa manufacturera con más de 27 años de experiencia ofreciendo productos y servicios para las industrias minera, pesquera, construcción, entre otras, en el Perú. Especialistas en HDPE, tanto en fabricación como en instalación de tuberías y geosintéticos, se encuentra en búsqueda para su planta ubicada en...", "contact": "Botón 'Postularme' directo en Computrabajo.", "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-profesional-de-ingenieria-en-villa-el-salvador-F04BD2FDFE2BC71A61373E686DCF3405"}, {"portal": "Computrabajo", "title": "Practicante pre profesional de ingeniería clínica", "company": "Grupo AUNA", "location": "Miraflores, Lima", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Publicado: ayer", "summary": "Con tu talento podremos seguir llevando salud de calidad a más personas, y convertirnos en los referentes de la salud en Latinoamérica. Súmate a nuestro propósito y postula al cargo de: Practicante Pre Profesional de Ingeniería Clínica Principales funciones: Apoyar en la gestión de inventarios de equipos médi...", "contact": "Botón 'Postularme' directo en Computrabajo.", "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-pre-profesional-de-ingenieria-clinica-en-miraflores-2F060B9C52BDBEF561373E686DCF3405"}, {"portal": "Prácticas.pe", "title": "INGENIERIA ELECTRÓNICA", "company": "Convocatoria publicada en portal", "location": "Perú", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Ver fecha límite en convocatoria", "summary": "Convocatoria detectada automáticamente en Prácticas.pe. Ingresa al enlace para ver requisitos de ciclo, bases y correo/link de postulación.", "contact": "Revisar bases / enlace en Prácticas.pe.", "url": "https://www.practicas.pe/pre-profesional-de-electronica-29.html"}, {"portal": "Prácticas.pe", "title": "INGENIERÍA MECATRÓNICA", "company": "Convocatoria publicada en portal", "location": "Perú", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Ver fecha límite en convocatoria", "summary": "Convocatoria detectada automáticamente en Prácticas.pe. Ingresa al enlace para ver requisitos de ciclo, bases y correo/link de postulación.", "contact": "Revisar bases / enlace en Prácticas.pe.", "url": "https://www.practicas.pe/pre-profesional-de-mecatronica-41.html"}, {"portal": "ConvocatoriasDeTrabajo", "title": "BCRP requiere 2 Técnicos de Ingeniería y Mantenimiento - Rol eléctrico - Convocatoria diciembre 2026", "company": "Convocatoria publicada en portal", "location": "Perú", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Ver fecha límite en convocatoria", "summary": "Convocatoria detectada automáticamente en ConvocatoriasDeTrabajo. Ingresa al enlace para ver requisitos de ciclo, bases y correo/link de postulación.", "contact": "Revisar bases / enlace en ConvocatoriasDeTrabajo.", "url": "https://www.convocatoriasdetrabajo.com/oferta-de-empleo-bcrp-requiere-tecnico-ingenieria-mantenimiento-rol-electrico-convocatoria-diciembre-2026-91989.html"}, {"portal": "ConvocatoriasDeTrabajo", "title": "• INGENIEROS ELECTRÓNICOS", "company": "Convocatoria publicada en portal", "location": "Perú", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Ver fecha límite en convocatoria", "summary": "Convocatoria detectada automáticamente en ConvocatoriasDeTrabajo. Ingresa al enlace para ver requisitos de ciclo, bases y correo/link de postulación.", "contact": "Revisar bases / enlace en ConvocatoriasDeTrabajo.", "url": "https://www.convocatoriasdetrabajo.com/ofertas-de-empleo-para-INGENIEROS-ELECTRONICOS-38.html"}, {"portal": "ConvocatoriasDeTrabajo", "title": "• INGENIERÍA ELECTRICA", "company": "Convocatoria publicada en portal", "location": "Perú", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Ver fecha límite en convocatoria", "summary": "Convocatoria detectada automáticamente en ConvocatoriasDeTrabajo. Ingresa al enlace para ver requisitos de ciclo, bases y correo/link de postulación.", "contact": "Revisar bases / enlace en ConvocatoriasDeTrabajo.", "url": "https://www.convocatoriasdetrabajo.com/ofertas-de-empleo-en-INGENIERIA-ELECTRICA-111.html"}, {"portal": "ConvocatoriasDeTrabajo", "title": "• INGENIERÍA ELECTRÓNICA", "company": "Convocatoria publicada en portal", "location": "Perú", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Ver fecha límite en convocatoria", "summary": "Convocatoria detectada automáticamente en ConvocatoriasDeTrabajo. Ingresa al enlace para ver requisitos de ciclo, bases y correo/link de postulación.", "contact": "Revisar bases / enlace en ConvocatoriasDeTrabajo.", "url": "https://www.convocatoriasdetrabajo.com/ofertas-de-empleo-en-ELECTRONICA-29.html"}]};
 const FUENTE = "https://fantasmincrea.github.io/Resumen/vacantes.json";
 const PORTALES = [
     {
@@ -336,7 +355,7 @@ const correoDe = x => (String(x.contact || "").match(/[\w.%+-]+@[\w.-]+\.[a-z]{2
 // ---------- Guardado en este navegador ----------
 const leer = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (_) { return d; } };
 const poner = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (_) { return false; } };
-let datos = leer("radar_datos", {}), guardadas = leer("radar_guardadas", []), cv = null;
+let datos = leer("radar_datos", {}), guardadas = leer("radar_guardadas", []), textos = leer("radar_textos", {}), cv = null;
 const base = modo => new Promise((ok, mal) => {
   const r = indexedDB.open("radar_cv", 1);
   r.onupgradeneeded = () => r.result.createObjectStore("cv");
@@ -888,6 +907,356 @@ async function pdfAWord(buf) {
   return { datos: await cerrarZip(zip).arrayBuffer(), perdidas };
 }
 
+// ---------- Word: dibujarlo en hojas para verlo y guardarlo en PDF ----------
+// Usa abrirZip() y pasar() de practicas_compartir.html. Todo se arma con createElement: nada del CV se ejecuta.
+const hijo = (n, t) => n ? [...n.children].find(c => c.localName === t) : undefined;
+const hijos = (n, t) => n ? [...n.children].filter(c => c.localName === t) : [];
+const dentro = (n, ...ts) => ts.reduce((x, t) => hijo(x, t), n);
+const at = (n, a) => n ? n.getAttributeNS(W, a) ?? n.getAttribute("w:" + a) ?? n.getAttribute(a) : null;
+const RID = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+const si = n => !!n && !/^(0|false|off|none)$/.test(at(n, "val") ?? "1");
+const num = (n, a) => { const v = parseFloat(at(n, a)); return isNaN(v) ? undefined : v; };
+const PX = 96 / 72;
+
+function propsP(n, base = {}) {
+  const o = { ...base };
+  if (!n) return o;
+  for (const c of n.children) switch (c.localName) {
+    case "jc": o.jc = at(c, "val"); break;
+    case "ind": {
+      const izq = num(c, "left") ?? num(c, "start"), der = num(c, "right") ?? num(c, "end"), f = num(c, "firstLine"), h = num(c, "hanging");
+      if (izq !== undefined) o.izq = izq / 20;
+      if (der !== undefined) o.der = der / 20;
+      if (h !== undefined) o.prim = -h / 20; else if (f !== undefined) o.prim = f / 20;
+      break;
+    }
+    case "spacing":
+      for (const [a, k] of [["before", "antes"], ["after", "desp"]]) { const v = num(c, a); if (v !== undefined) o[k] = v / 20; if (/^(1|true)$/.test(at(c, a + "Autospacing") || "")) o[k] = 14; }
+      if (num(c, "line") !== undefined) { o.linea = num(c, "line"); o.regla = at(c, "lineRule") || "auto"; }
+      break;
+    case "contextualSpacing": o.junto = si(c); break;
+    case "tabs": o.tabs = [...(o.tabs || []), ...hijos(c, "tab").map(t => ({ tipo: at(t, "val"), pos: num(t, "pos") / 20 }))]; break;
+    case "numPr": o.num = { id: at(hijo(c, "numId"), "val") ?? (o.num || {}).id, nivel: at(hijo(c, "ilvl"), "val") ?? (o.num || {}).nivel ?? "0" }; break;
+    case "pBdr": o.bordes = c; break;
+    case "shd": o.fondo = c; break;
+    case "keepNext": o.sigue = si(c); break;
+    case "pageBreakBefore": o.salto = si(c); break;
+  }
+  return o;
+}
+function propsR(n, tema, base = {}) {
+  const o = { ...base };
+  if (!n) return o;
+  for (const c of n.children) switch (c.localName) {
+    case "rFonts": { const t = at(c, "asciiTheme") || at(c, "hAnsiTheme"), f = t ? tema[/^major/.test(t) ? "mayor" : "menor"] : at(c, "ascii") || at(c, "hAnsi"); if (f) o.letra = f; break; }
+    case "sz": o.tam = num(c, "val") / 2; break;
+    case "b": o.b = si(c); break;
+    case "i": o.i = si(c); break;
+    case "u": o.u = si(c); break;
+    case "strike": o.tacha = si(c); break;
+    case "caps": o.caps = si(c); break;
+    case "smallCaps": o.chicas = si(c); break;
+    case "vanish": o.oculto = si(c); break;
+    case "vertAlign": o.vert = at(c, "val"); break;
+    case "spacing": o.esp = num(c, "val") / 20; break;
+    case "color": { const v = at(c, "val"); if (v) o.color = v === "auto" ? "#000" : "#" + v; break; }
+    case "highlight": o.marca = at(c, "val"); break;
+    case "shd": o.fondo = at(c, "fill"); break;
+  }
+  return o;
+}
+const relleno = n => { const f = at(n, "fill"); return f && f !== "auto" && /^[0-9a-f]{6}$/i.test(f) ? "#" + f : ""; };
+const borde = n => {
+  if (!n || /^(nil|none)$/.test(at(n, "val") || "nil")) return "";
+  const c = at(n, "color"), t = at(n, "val");
+  return `${Math.max(0.5, (num(n, "sz") || 4) / 8)}pt ${/dash/i.test(t) ? "dashed" : /dot/i.test(t) ? "dotted" : t === "double" ? "double" : "solid"} ${c && c !== "auto" ? "#" + c : "#000"}`;
+};
+
+const ALTOS = {};
+function altoNatural(letra) {  // alto de línea propio de cada letra, como lo usa Word
+  if (!(letra in ALTOS)) {
+    const s = document.createElement("div");
+    s.style.cssText = "position:absolute;visibility:hidden;font-size:200px;line-height:normal;white-space:nowrap";
+    s.style.fontFamily = familia(letra); s.textContent = "Xg";
+    document.body.append(s); ALTOS[letra] = s.offsetHeight / 200; s.remove();
+  }
+  return ALTOS[letra];
+}
+const familia = l => `"${String(l).replace(/["\\]/g, "")}", ${/times|georgia|garamond|cambria|serif|roman|book|palatino/i.test(l) && !/sans/i.test(l) ? '"Times New Roman", serif' : /courier|consol|mono/i.test(l) ? "monospace" : "Arial, sans-serif"}`;
+
+async function dibujarWord(buf) {
+  const zip = abrirZip(buf), dec = new TextDecoder(), avisos = new Set(), urls = [];
+  const bytes = async id => { const e = zip.find(x => x.id === id); return e && (e.metodo ? await pasar(e.datos, DecompressionStream) : e.datos); };
+  const xml = async id => { const b = await bytes(id); return b ? new DOMParser().parseFromString(dec.decode(b), "application/xml").documentElement : null; };
+  const doc = await xml("word/document.xml"), est = await xml("word/styles.xml"), nume = await xml("word/numbering.xml");
+  const idTema = (zip.find(x => /^word\/theme\/theme\d*\.xml$/.test(x.id)) || {}).id, temaX = idTema && await xml(idTema), tema = { colores: {} };
+  if (temaX) {
+    const fs = dentro(temaX, "themeElements", "fontScheme"), latin = k => (dentro(fs, k, "latin") || { getAttribute: () => "" }).getAttribute("typeface");
+    tema.mayor = latin("majorFont"); tema.menor = latin("minorFont");
+    for (const c of (dentro(temaX, "themeElements", "clrScheme") || { children: [] }).children) { const v = c.firstElementChild; tema.colores[c.localName] = v.getAttribute("lastClr") || v.getAttribute("val"); }
+    Object.assign(tema.colores, { tx1: tema.colores.dk1, bg1: tema.colores.lt1, tx2: tema.colores.dk2, bg2: tema.colores.lt2 });
+  }
+  // Fotos y enlaces de cada parte
+  async function relaciones(parte) {
+    const r = await xml(`word/_rels/${parte}.rels`), o = {};
+    for (const n of r ? r.children : []) {
+      const t = n.getAttribute("Target"), tipo = n.getAttribute("Type");
+      if (/\/image$/.test(tipo) && n.getAttribute("TargetMode") !== "External") {
+        const ext = (/\.(\w+)$/.exec(t) || [])[1], mime = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", bmp: "image/bmp", webp: "image/webp" }[String(ext).toLowerCase()], b = mime && await bytes(t[0] === "/" ? t.slice(1) : "word/" + t);
+        if (b) { const u = URL.createObjectURL(new Blob([b], { type: mime })); urls.push(u); o[n.getAttribute("Id")] = u; }
+      } else o[n.getAttribute("Id")] = t;
+    }
+    return o;
+  }
+  // Estilos
+  const estilos = {}, listos = {};
+  let porDefecto = null;
+  for (const s of hijos(est, "style")) { const id = at(s, "styleId"); estilos[id] = s; if (at(s, "type") === "paragraph" && at(s, "default") === "1") porDefecto = id; }
+  const dd = hijo(est, "docDefaults"), base = { p: propsP(dentro(dd, "pPrDefault", "pPr")), r: propsR(dentro(dd, "rPrDefault", "rPr"), tema, { letra: "Times New Roman", tam: 10, color: "#000" }) };
+  function estilo(id, raiz) {
+    const s = estilos[id];
+    if (!s) return raiz;
+    const k = id + "|" + (raiz.id || "");
+    if (listos[k]) return listos[k];
+    listos[k] = raiz;  // corta estilos que se llaman en círculo
+    const b = estilo(at(hijo(s, "basedOn"), "val"), raiz);
+    return listos[k] = { p: propsP(hijo(s, "pPr"), b.p), r: propsR(hijo(s, "rPr"), tema, b.r) };
+  }
+  // Listas
+  const cuenta = {};
+  function lista(n) {
+    const nn = n && n.id !== "0" && hijos(nume, "num").find(x => at(x, "numId") === n.id);
+    const ab = nn && hijos(nume, "abstractNum").find(x => at(x, "abstractNumId") === at(hijo(nn, "abstractNumId"), "val")), l = hijos(ab, "lvl").find(x => at(x, "ilvl") === n.nivel);
+    return l && { l, ab, n };
+  }
+  function etiqueta({ l, ab, n }) {
+    const c = cuenta[n.id] ||= {}, i = +n.nivel, ini = k => num(hijo(hijos(ab, "lvl").find(x => at(x, "ilvl") === String(k)), "start"), "val") ?? 1;
+    c[i] = (c[i] ?? ini(i) - 1) + 1;
+    for (const k of Object.keys(c)) if (+k > i) delete c[k];
+    const f = at(hijo(l, "numFmt"), "val"), t = at(hijo(l, "lvlText"), "val") || "";
+    if (f === "none") return "";
+    if (f === "bullet") return t.replace(/[\uf000-\uf0ff]/g, x => ({ "\uf0a7": "▪", "\uf0d8": "➢", "\uf0fc": "✓", "\uf076": "❖", "\uf0a8": "▫" }[x] || "•"));
+    const rom = x => [[10, "x"], [9, "ix"], [5, "v"], [4, "iv"], [1, "i"]].reduce((s, [v, r]) => { while (x >= v) { s += r; x -= v; } return s; }, "");
+    const ver = x => ({ lowerLetter: String.fromCharCode(96 + x), upperLetter: String.fromCharCode(64 + x), lowerRoman: rom(x), upperRoman: rom(x).toUpperCase() }[f] || String(x));
+    return t.replace(/%(\d)/g, (_, k) => ver(c[k - 1] ?? ini(k - 1)));
+  }
+
+  const sec = [...doc.getElementsByTagNameNS(W, "sectPr")].pop(), tamH = hijo(sec, "pgSz"), mar = hijo(sec, "pgMar");
+  const H = { ancho: (num(tamH, "w") || 11906) / 20, alto: (num(tamH, "h") || 16838) / 20 };
+  for (const [k, a, d] of [["ar", "top", 1440], ["ab", "bottom", 1440], ["iz", "left", 1440], ["de", "right", 1440], ["cab", "header", 708]]) H[k] = Math.abs(num(mar, a) ?? d) / 20;
+  if (+(at(hijo(sec, "cols"), "num") || 1) > 1) avisos.add("columnas");
+
+  const el = (t, css) => { const e = document.createElement(t); if (css) Object.assign(e.style, css); return e; };
+  const pt = x => x + "pt";
+  function pintarR(e, r, mult) {
+    Object.assign(e.style, { fontFamily: familia(r.letra), fontSize: pt(r.vert && r.vert !== "baseline" ? r.tam * 0.65 : r.tam), fontWeight: r.b ? "700" : "400", fontStyle: r.i ? "italic" : "normal", color: r.color, textDecoration: [r.u && "underline", r.tacha && "line-through"].filter(Boolean).join(" ") || "none" });
+    if (r.caps) e.style.textTransform = "uppercase";
+    if (r.chicas) e.style.fontVariant = "small-caps";
+    if (r.vert === "superscript") e.style.verticalAlign = "super"; else if (r.vert === "subscript") e.style.verticalAlign = "sub";
+    if (r.esp) e.style.letterSpacing = pt(r.esp);
+    if (r.marca && r.marca !== "none") e.style.background = r.marca; else if (/^[0-9a-f]{6}$/i.test(r.fondo || "")) e.style.background = "#" + r.fondo;
+    if (mult) e.style.lineHeight = altoNatural(r.letra) * mult;
+  }
+  const colorDib = n => {
+    const f = n && n.firstElementChild;
+    if (!f) return "";
+    let c = f.localName === "srgbClr" ? f.getAttribute("val") : tema.colores[f.getAttribute("val")];
+    if (!c) return "";
+    const v = k => { const m = hijo(f, k); return m ? m.getAttribute("val") / 1e5 : null; }, mod = v("lumMod"), off = v("lumOff");
+    if (mod !== null) c = c.replace(/../g, x => Math.round(Math.min(255, parseInt(x, 16) * mod + 255 * (off || 0))).toString(16).padStart(2, "0"));
+    return "#" + c;
+  };
+  function dibujo(d, ctx, flot) {
+    const a = d.firstElementChild, inl = a.localName === "inline", ex = hijo(a, "extent"), w = ex.getAttribute("cx") / 12700, h = ex.getAttribute("cy") / 12700;
+    const gd = dentro(a, "graphic", "graphicData"), pic = hijo(gd, "pic"), wsp = hijo(gd, "wsp");
+    let e;
+    if (pic) {
+      const u = ctx.rel[dentro(pic, "blipFill", "blip")?.getAttributeNS(RID, "embed")], rc = dentro(pic, "blipFill", "srcRect"), forma = dentro(pic, "spPr", "prstGeom")?.getAttribute("prst");
+      if (!/^blob:/.test(u || "")) { avisos.add("imagen"); return null; }
+      const c = k => (rc?.getAttribute(k) || 0) / 1e5, cw = 1 - c("l") - c("r"), ch = 1 - c("t") - c("b"), img = el("img", { position: "absolute", width: 100 / cw + "%", height: 100 / ch + "%", left: -100 * c("l") / cw + "%", top: -100 * c("t") / ch + "%", maxWidth: "none" });
+      img.src = u; img.alt = "";
+      e = el("span", { display: "inline-block", overflow: "hidden", position: "relative", borderRadius: forma === "ellipse" ? "50%" : "0" }); e.append(img);
+    } else if (wsp) {
+      const sp = hijo(wsp, "spPr"), forma = hijo(sp, "prstGeom")?.getAttribute("prst"), ln = hijo(sp, "ln"), tx = dentro(wsp, "txbx", "txbxContent");
+      const cl = ln && colorDib(hijo(ln, "solidFill")), g = (ln?.getAttribute("w") || 9525) / 12700, raya = /^(line|straightConnector1)$/.test(forma);
+      e = el("div", { boxSizing: "border-box", background: colorDib(hijo(sp, "solidFill")) || "none", borderRadius: forma === "ellipse" ? "50%" : forma === "roundRect" ? pt(Math.min(w, h) * 0.17) : "0" });
+      if (cl) e.style[raya ? (h < w ? "borderTop" : "borderLeft") : "border"] = `${pt(g)} solid ${cl}`;
+      if (tx) { e.style.padding = "3.6pt 7.2pt"; e.append(...bloques(tx, ctx)); }
+    } else { avisos.add("adorno"); return null; }
+    Object.assign(e.style, { width: pt(w), height: pt(h) });
+    if (inl) { e.style.display = "inline-block"; e.style.verticalAlign = "bottom"; return e; }
+    const ph = hijo(a, "positionH"), pv = hijo(a, "positionV"), rh = ph?.getAttribute("relativeFrom"), rv = pv?.getAttribute("relativeFrom"), off = p => (parseFloat(hijo(p, "posOffset")?.textContent) || 0) / 12700, al = p => hijo(p, "align")?.textContent;
+    const enHoja = /page|margin$|Margin/.test(rv || "") && !ctx.celda, deHoja = /^page$|^leftMargin$/.test(rh || ""), an = deHoja ? H.ancho : H.ancho - H.iz - H.de;
+    let x = off(ph) + (rh === "rightMargin" ? H.ancho - H.iz - H.de : 0), y = off(pv);
+    if (al(ph)) x = { center: (an - w) / 2, right: an - w }[al(ph)] || 0;
+    if (deHoja) x -= H.iz;
+    if (enHoja) {
+      const m = rv !== "page" && rv !== "topMargin", av = m ? H.alto - H.ar - H.ab : H.alto;
+      if (al(pv)) y = { center: (av - h) / 2, bottom: av - h }[al(pv)] || 0;
+      if (m) y += H.ar;
+      x += H.iz;
+    }
+    Object.assign(e.style, { position: "absolute", left: pt(x), top: pt(y), zIndex: a.getAttribute("behindDoc") === "1" ? "-1" : "1", textIndent: "0", display: "block" });
+    if (enHoja) { flot.push(e); return null; }
+    return e;
+  }
+  function parrafo(p, ctx) {
+    const raiz = ctx.raiz || base, ppr = hijo(p, "pPr"), es = estilo(at(hijo(ppr, "pStyle"), "val") || porDefecto, raiz), prev = propsP(ppr, es.p), li = lista(prev.num);
+    const P = li ? propsP(ppr, propsP(hijo(li.l, "pPr"), es.p)) : prev, mult = P.linea && P.regla === "auto" ? P.linea / 240 : 1, exacto = P.linea && P.regla === "exact";
+    const e = el("div", { position: "relative", textAlign: { both: "justify", distribute: "justify", center: "center", right: "right", end: "right" }[P.jc] || "left", marginTop: pt(P.antes || 0), marginBottom: pt(P.desp || 0), paddingLeft: pt(P.izq || 0), paddingRight: pt(P.der || 0), textIndent: pt(P.prim || 0), whiteSpace: "pre-wrap", overflowWrap: "break-word", minWidth: "0" });
+    const f = P.fondo && relleno(P.fondo), flot = [];
+    if (f) e.style.background = f;
+    for (const [k, c] of [["top", "Top"], ["bottom", "Bottom"], ["left", "Left"], ["right", "Right"]]) {
+      const b = hijo(P.bordes, k), v = borde(b);
+      if (v) { e.style["border" + c] = v; if (k === "top" || k === "bottom") e.style["padding" + c] = pt(num(b, "space") || 0); }
+    }
+    let primero = null, hayTexto = false;
+    const poner = (caja, r, x) => { if (r.oculto) return; const s = el("span"); s.textContent = x; pintarR(s, r, exacto ? 0 : mult); primero ||= r; if (x.trim()) hayTexto = true; caja.append(s); };
+    const tab = caja => { const s = el("span", { display: "inline-block", width: "0", textIndent: "0" }); s.className = "tab"; caja.append(s); };
+    function correr(n, caja) {
+      for (const c of n.children) switch (c.localName) {
+        case "hyperlink": {
+          const u = ctx.rel[c.getAttributeNS(RID, "id")], a = el("a", { color: "inherit", textDecoration: "none" });
+          if (/^(https?:|mailto:|tel:)/i.test(u || "")) { a.href = u; a.target = "_blank"; a.rel = "noopener"; }
+          caja.append(a); correr(c, a); break;
+        }
+        case "ins": case "smartTag": case "fldSimple": case "sdtContent": correr(c, caja); break;
+        case "sdt": correr(c, caja); break;
+        case "r": {
+          const rp = hijo(c, "rPr"), rs = at(hijo(rp, "rStyle"), "val");
+          let r = es.r;
+          for (let s = estilos[rs], cad = []; s || cad.length;) { if (s) { cad.unshift(s); s = cad.length < 9 ? estilos[at(hijo(s, "basedOn"), "val")] : null; if (!s) { cad.forEach(q => { r = propsR(hijo(q, "rPr"), tema, r); }); break; } } }
+          r = propsR(rp, tema, r);
+          const trozos = x => { for (const t of x.children) switch (t.localName) {
+            case "t": poner(caja, r, t.textContent); break;
+            case "tab": primero ||= r; tab(caja); break;
+            case "noBreakHyphen": poner(caja, r, "‑"); break;
+            case "sym": poner(caja, r, "•"); break;
+            case "br": case "cr": if (at(t, "type") === "page") e.saltoDespues = true; else caja.append(el("br")); break;
+            case "AlternateContent": { const ch = hijo(t, "Choice"); trozos(ch && hijo(ch, "drawing") ? ch : hijo(t, "Fallback") || ch); break; }
+            case "drawing": { const d = dibujo(t, ctx, flot); if (d) { caja.append(d); e.hayDibujo = true; } break; }
+            case "pict": avisos.add("adorno"); break;
+          } };
+          trozos(c);
+        }
+      }
+    }
+    if (li) {
+      const t = etiqueta(li), r = propsR(hijo(li.l, "rPr"), tema, propsR(hijo(ppr, "rPr"), tema, es.r));
+      if (t) {
+        const s = el("span", { display: "inline-block", textIndent: "0", minWidth: pt(Math.max(0, -(P.prim || 0))), whiteSpace: "pre", textAlign: "left" });
+        s.textContent = t; pintarR(s, { ...r, u: false, letra: /symbol|wingdings|courier/i.test(r.letra) ? "Arial" : r.letra }, exacto ? 0 : mult);
+        if (at(hijo(li.l, "suff"), "val") !== "nothing" && !(P.prim < 0)) s.style.paddingRight = "6pt";
+        e.append(s);
+      }
+    }
+    correr(p, e);
+    const marca = propsR(hijo(ppr, "rPr"), tema, es.r), pr = primero || marca;
+    e.style.fontFamily = familia(pr.letra); e.style.fontSize = pt(pr.tam);
+    e.style.lineHeight = exacto ? pt(P.linea / 20) : P.regla === "atLeast" ? `max(${pt(P.linea / 20)}, ${altoNatural(pr.letra)}em)` : altoNatural(pr.letra) * mult;
+    if (!e.textContent && !e.querySelector("img,br")) e.append("\u200b");
+    Object.assign(e, { P, est: at(hijo(ppr, "pStyle"), "val") || porDefecto, flot, vacio: !hayTexto && !e.hayDibujo, salto: P.salto, sigue: P.sigue });
+    return e;
+  }
+  function tabla(t, ctx) {
+    const pr = hijo(t, "tblPr"), grid = hijos(hijo(t, "tblGrid"), "gridCol").map(c => num(c, "w") / 20), s = estilos[at(hijo(pr, "tblStyle"), "val")], spr = hijo(s, "tblPr");
+    const bs = hijo(pr, "tblBorders") || hijo(spr, "tblBorders"), cm = hijo(pr, "tblCellMar") || hijo(spr, "tblCellMar"), m = (n, k, d) => (num(hijo(n, k), "w") ?? d * 20) / 20;
+    const e = el("table", { borderCollapse: "collapse", tableLayout: "fixed", width: pt(grid.reduce((a, b) => a + b, 0)), marginLeft: pt((num(hijo(pr, "tblInd"), "w") || 0) / 20 - (hijo(pr, "tblInd") ? 0 : m(cm, "left", 5.4))), alignSelf: { center: "center", right: "flex-end" }[at(hijo(pr, "jc"), "val")] || "flex-start", flexShrink: "0" });
+    const cg = el("colgroup"); grid.forEach(w => cg.append(el("col", { width: pt(w) }))); e.append(cg);
+    const ts = estilo(at(hijo(pr, "tblStyle"), "val"), base), raiz = { ...ts, id: at(hijo(pr, "tblStyle"), "val") };  // el estilo de la tabla manda sobre los valores generales
+    const filas = hijos(t, "tr"), abiertas = {}, flot = [];
+    filas.forEach((tr, i) => {
+      const f = el("tr"), alto = num(dentro(tr, "trPr", "trHeight"), "val");
+      if (alto) f.style.height = pt(alto / 20);
+      let col = 0;
+      for (const tc of hijos(tr, "tc")) {
+        const tp = hijo(tc, "tcPr"), sp = num(hijo(tp, "gridSpan"), "val") || 1, vm = hijo(tp, "vMerge");
+        if (vm && at(vm, "val") !== "restart" && abiertas[col]) { abiertas[col].rowSpan++; col += sp; continue; }
+        const tm = hijo(tp, "tcMar"), tb = hijo(tp, "tcBorders"), c = el("td", { verticalAlign: { center: "middle", bottom: "bottom" }[at(hijo(tp, "vAlign"), "val")] || "top", background: relleno(hijo(tp, "shd")) || "none", padding: ["top", "right", "bottom", "left"].map(k => pt(m(hijo(tm, k) ? tm : cm, k, k === "left" || k === "right" ? 5.4 : 0))).join(" ") });
+        c.colSpan = sp;
+        for (const [k, K, ext] of [["top", "Top", i === 0], ["bottom", "Bottom", i === filas.length - 1], ["left", "Left", col === 0], ["right", "Right", col + sp >= grid.length]]) c.style["border" + K] = borde(hijo(tb, k) || hijo(bs, ext ? k : /top|bottom/.test(k) ? "insideH" : "insideV")) || "0";
+        if (vm) abiertas[col] = c; else delete abiertas[col];
+        const caja = el("div", { display: "flex", flexDirection: "column" }), bl = bloques(tc, { ...ctx, celda: true, raiz });
+        bl.forEach(b => flot.push(...(b.flot || [])));
+        caja.append(...bl); c.append(caja); f.append(c); col += sp;
+      }
+      e.append(f);
+    });
+    return Object.assign(e, { flot });
+  }
+  function bloques(n, ctx) {
+    const o = [];
+    for (const c of n.children) {
+      if (c.localName === "p") o.push(parrafo(c, ctx));
+      else if (c.localName === "tbl") o.push(tabla(c, ctx));
+      else if (c.localName === "sdt") o.push(...bloques(hijo(c, "sdtContent") || c, ctx));
+      else if (c.localName === "ins") o.push(...bloques(c, ctx));
+    }
+    o.forEach((b, i) => { const a = o[i - 1]; if (a && a.P && b.P && a.est === b.est) { if (a.P.junto) a.style.marginBottom = "0"; if (b.P.junto) b.style.marginTop = "0"; } });
+    // Entre dos párrafos Word usa el espacio mayor, no la suma
+    o.forEach((b, i) => { const a = o[i - 1]; if (a) b.style.marginTop = pt(Math.max(0, (parseFloat(b.style.marginTop) || 0) - (parseFloat(a.style.marginBottom) || 0))); });
+    return o;
+  }
+
+  function acomodarTabs(raiz) {
+    for (const t of raiz.querySelectorAll(".tab")) {
+      let p = t.parentElement;
+      while (!p.P) p = p.parentElement;
+      const cero = p.getBoundingClientRect().left + (parseFloat(getComputedStyle(p).borderLeftWidth) || 0), x = (t.getBoundingClientRect().left - cero) / PX, ancho = p.clientWidth / PX;
+      const quita = (p.P.tabs || []).filter(s => s.tipo === "clear").map(s => s.pos), fijos = (p.P.tabs || []).filter(s => !/clear|bar|num/.test(s.tipo) && !quita.includes(s.pos));
+      if (p.P.prim < 0 && p.P.izq) fijos.push({ tipo: "left", pos: p.P.izq });
+      const s = fijos.sort((a, b) => a.pos - b.pos).find(q => q.pos > x + 0.3) || { tipo: "left", pos: (Math.floor((x + 0.3) / 36) + 1) * 36 };
+      let w = Math.min(s.pos, Math.max(ancho, x)) - x;
+      if (s.tipo !== "left" && s.tipo !== "start") {
+        const r = document.createRange(), ts = [...p.querySelectorAll(".tab,br")], sig = ts[ts.indexOf(t) + 1];
+        r.setStartAfter(t); if (sig) r.setEndBefore(sig); else r.setEnd(p, p.childNodes.length);
+        const c = [...r.getClientRects()].reduce((m, q) => [Math.min(m[0], q.left), Math.max(m[1], q.right)], [Infinity, -Infinity]), largo = c[1] > c[0] ? (c[1] - c[0]) / PX : 0;
+        w = Math.max(3, w - (s.tipo === "center" ? largo / 2 : largo) - 0.6);
+      }
+      t.style.width = pt(w);
+    }
+  }
+
+  // Repartir en hojas
+  const ctx = { rel: await relaciones("document.xml") }, cuerpo = bloques(hijo(doc, "body"), ctx), hojas = [];
+  let cab = null;
+  const hr = hijos(sec, "headerReference").find(h => at(h, "type") === "default");
+  if (hr) { const t = ctx.rel[hr.getAttributeNS(RID, "id")], x = t && await xml("word/" + t); if (x) cab = async () => bloques(x, { rel: await relaciones(t), celda: true }); }
+  const nueva = async () => {
+    const h = el("div", { width: pt(H.ancho), height: pt(H.alto), paddingTop: pt(H.ar), paddingLeft: pt(H.iz), paddingRight: pt(H.de) });
+    h.className = "hoja";
+    if (cab) { const c = el("div", { position: "absolute", left: pt(H.iz), right: pt(H.de), top: pt(H.cab), display: "flex", flexDirection: "column" }); c.append(...await cab()); h.append(c); h.cab = c; }
+    const dentroH = el("div", { display: "flex", flexDirection: "column" });
+    h.append(dentroH); h.texto = dentroH; hojas.push(h);
+    return h;
+  };
+  // Un título no se queda solo al final de la hoja
+  const titulo = b => b.P && !b.vacio && b.textContent.length < 120 && [...b.querySelectorAll("span:not(.tab)")].every(s => !s.textContent.trim() || s.style.fontWeight === "700");
+  async function montar(caja) {
+    caja.replaceChildren();
+    let h = await nueva();
+    caja.append(h); h.texto.append(...cuerpo);
+    acomodarTabs(h);
+    if (h.cab) h.style.paddingTop = pt(Math.max(H.ar, H.cab + h.cab.offsetHeight / PX));
+    const arriba = parseFloat(h.style.paddingTop), alto = H.alto - arriba - H.ab, y0 = h.texto.getBoundingClientRect().top, med = cuerpo.map(b => { const r = b.getBoundingClientRect(); return [(r.top - y0) / PX, (r.bottom - y0) / PX]; });
+    let ini = 0, desde = 0;
+    for (let i = 0; i < cuerpo.length; i++) {
+      const b = cuerpo[i], [a, z] = med[i], forzado = i && (b.salto || cuerpo[i - 1].saltoDespues);
+      let corte = forzado ? i : -1;
+      if (!forzado && i > desde && z - ini > alto + 1 && !b.vacio && !(b.tagName === "TABLE" && a - ini < 0.15 * alto)) { corte = i; while (corte - 1 > desde && i - corte < 3 && (cuerpo[corte - 1].sigue || titulo(cuerpo[corte - 1]))) corte--; }
+      if (corte > 0 && cuerpo.slice(corte).some(x => !x.vacio || (x.flot || []).length)) {
+        h = await nueva(); h.style.paddingTop = pt(arriba); caja.append(h);
+        h.texto.append(...cuerpo.slice(corte));
+        if (!forzado) cuerpo[corte].style.marginTop = "0";
+        ini = med[corte][0]; desde = corte;
+      }
+      if (b.flot) h.append(...b.flot);
+    }
+    await Promise.all([...caja.querySelectorAll("img")].map(i => i.decode().catch(() => {})));
+  }
+  return { montar, hojas, ancho: H.ancho, alto: H.alto, avisos, cerrar: () => urls.forEach(u => URL.revokeObjectURL(u)) };
+}
+
 // ---------- Leer datos del CV ----------
 const SABERES = ["PLC", "TIA Portal", "SCADA", "HMI", "AutoCAD", "Inventor", "SolidWorks", "Fusion 360", "Revit", "EPLAN", "CADe SIMU", "MATLAB", "Simulink", "LabVIEW", "Python", "C++", "Java", "JavaScript", "SQL", "Power BI", "Excel", "Office", "Arduino", "ESP32", "Raspberry Pi", "ROS", "OpenCV", "Proteus", "Altium", "KiCad", "Variadores de frecuencia", "Tableros eléctricos", "Neumática", "Hidráulica", "Instrumentación", "Mantenimiento", "Soldadura", "SAP", "Git", "Linux", "Inglés"];
 const tiene = (texto, s) => new RegExp("(^|[^a-z0-9])" + norm(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "($|[^a-z0-9+#])").test(norm(texto));
@@ -918,8 +1287,15 @@ function puesto(x) {
   const afines = todos.filter(s => tiene(x.title + " " + x.summary, s));
   return { nombre, empresa, afines, saberes: [...afines, ...todos.filter(s => !afines.includes(s))] };
 }
+// Si el CV ya estaba adaptado a una vacante de la lista ("... interés en PUESTO en EMPRESA"), se cambia por la nueva
+function marcaDe(t) {
+  const j = VACANTES.jobs.find(j => j.company && !SIN_NOMBRE.test(j.company) && String(t || "").includes(j.title.trim() + " en " + j.company.trim()));
+  return j ? { puesto: j.title.trim(), empresa: j.company.trim() } : null;
+}
 function perfilPara(x) {
-  const p = puesto(x), en = p.empresa ? " en " + p.empresa : "";
+  const p = puesto(x), m = datos.marca || marcaDe(datos.perfil);
+  if (m && datos.perfil.includes(m.puesto + " en " + m.empresa)) return datos.perfil.replace(m.puesto + " en " + m.empresa, () => p.nombre + (p.empresa ? " en " + p.empresa : "")).replace(/\.\.(?=\s|$)/g, ".").trim();
+  const en = p.empresa ? " en " + p.empresa : "";
   const inicio = datos.perfil ? punto(datos.perfil.trim()) : [datos.soy ? punto(datos.soy[0].toUpperCase() + datos.soy.slice(1)) : "", p.saberes.length ? `Tengo conocimientos en ${juntar(p.saberes.slice(0, 7))}.` : ""].join(" ").trim();
   const uso = datos.perfil && p.afines.length ? `, donde puedo aplicar mis conocimientos en ${juntar(p.afines.slice(0, 4))}` : "";
   return `${inicio} Busco aportar${en} en el puesto de ${p.nombre}${uso}.`.trim();
@@ -982,7 +1358,8 @@ $("archivo").addEventListener("change", async e => {
 $("d_parrafo").addEventListener("change", e => { if (e.target.value) $("d_perfil").value = e.target.value; });
 $("guardar").addEventListener("click", async () => {
   CAMPOS.forEach(k => { datos[k] = $("d_" + k).value.trim(); });
-  if (nuevo) cv = nuevo;
+  if (nuevo) { cv = nuevo; textos = {}; poner("radar_textos", textos); }  // los textos eran del CV anterior
+  datos.marca = marcaDe(datos.perfil);
   datos.parrafo = cv && cv.word ? $("d_parrafo").value : "";
   let ok = poner("radar_datos", datos);
   if (nuevo) try { await pedir((await base("readwrite")).put(cv, "cv")); } catch (_) { ok = false; }
@@ -992,31 +1369,74 @@ $("guardar").addEventListener("click", async () => {
 });
 $("borrar").addEventListener("click", async () => {
   if (!confirm("¿Borrar tu CV, tus datos y tus ofertas guardadas de este navegador?")) return;
-  datos = {}; guardadas = []; cv = null;
-  try { localStorage.removeItem("radar_datos"); localStorage.removeItem("radar_guardadas"); await pedir((await base("readwrite")).clear()); } catch (_) {}
+  datos = {}; guardadas = []; textos = {}; cv = null;
+  try { localStorage.removeItem("radar_datos"); localStorage.removeItem("radar_guardadas"); localStorage.removeItem("radar_textos"); await pedir((await base("readwrite")).clear()); } catch (_) {}
   pintar(); abrirMiCv("Datos borrados.");
 });
-function abrirPuesto(x) {
-  if (!cv && !datos.soy && !datos.perfil) return abrirMiCv("Primero sube tu CV.");
+const clave = x => x.url || x.title + "|" + x.company;
+const perfilDe = x => textos[clave(x)] || perfilPara(x);
+const nombreArchivo = () => ("CV " + (datos.nombre || "") + " - " + (puesto(actual).empresa || puesto(actual).nombre)).replace(/[^\p{L}\p{N} .-]+/gu, " ").replace(/\s+/g, " ").trim().slice(0, 90);
+function bajar(b, ext) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(b); a.download = nombreArchivo() + ext;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+}
+function hayCv(x) {
+  if (!cv) { abrirMiCv("Primero sube tu CV."); return false; }
   actual = x;
+  return true;
+}
+const SOLO_PDF = "Tu CV es un PDF que no se puede editar. Súbelo en Word para adaptarlo a cada vacante.";
+let vista = null;
+async function verCv(x) {
+  if (!hayCv(x)) return false;
+  if (!cv.word) { abrirMiCv(SOLO_PDF); return false; }
+  cerrar(); abrir("mVista");
+  $("vSub").textContent = x.title + " · " + x.company;
+  $("vMsg").textContent = "Preparando tu CV...";
+  const caja = $("hojas");
+  caja.replaceChildren(); caja.style.zoom = 1;
+  try {
+    const v = await dibujarWord(await (await wordAdaptado(perfilDe(x))).arrayBuffer());
+    if (vista) vista.cerrar();
+    vista = v;
+    await v.montar(caja);
+    caja.style.zoom = Math.min(1, ($("mVista").querySelector(".modal-card").clientWidth - 44) / (v.ancho * PX));
+    $("pagina").textContent = `@page { size: ${v.ancho}pt ${v.alto}pt; margin: 0; }`;
+    $("vMsg").textContent = (datos.parrafo ? "" : "No elegiste qué párrafo es tu perfil, así que el CV está sin adaptar: elígelo en Mi CV. ") + (v.avisos.size ? "Tu CV tiene algún adorno o imagen que aquí no se ve. Para no perderlo, usa Editar en Word y guárdalo como PDF desde ahí." : "");
+    return true;
+  } catch (err) { $("vMsg").textContent = "No se pudo mostrar. Usa Editar en Word."; console.error(err); return false; }
+}
+function guardarPdf() {
+  const t = document.title;
+  document.title = nombreArchivo();  // el navegador lo propone como nombre del archivo
+  $("vMsg").textContent = "En la ventana que se abre, elige «Guardar como PDF» y pulsa Guardar.";
+  setTimeout(() => { window.print(); document.title = t; }, 150);
+}
+async function pdfCv(x) {
+  if (!hayCv(x)) return;
+  if (!cv.word) return bajar(new Blob([cv.datos], { type: "application/pdf" }), ".pdf");
+  if (await verCv(x)) guardarPdf();
+}
+async function wordCv(x) {
+  if (!hayCv(x)) return;
+  if (!cv.word) return abrirMiCv(SOLO_PDF);
+  try { bajar(await wordAdaptado(perfilDe(x)), ".docx"); } catch (err) { alert("No se pudo crear el Word: " + err.message); }
+}
+function abrirPuesto(x) {
+  if (!hayCv(x)) return;
   $("pSub").textContent = x.title + " · " + x.company;
-  $("pPerfil").value = perfilPara(x);
-  $("pBajar").hidden = !cv;
-  const adapta = cv && cv.word && datos.parrafo;
-  $("pBajar").textContent = adapta ? "⬇ Descargar mi CV adaptado (Word)" : "⬇ Descargar mi CV original";
-  $("pMsg").textContent = adapta ? (cv.dePdf ? "Es un Word hecho a partir de tu PDF, con su mismo formato y el perfil adaptado. Dale una mirada antes de enviarlo." : "Conserva el diseño de tu Word y solo cambia el perfil.") + " Para enviarlo en PDF, ábrelo y usa Guardar como PDF." : "Tu CV no se modifica. Puedes copiar este perfil y pegarlo tú.";
+  $("pPerfil").value = perfilDe(x);
+  $("pMsg").textContent = "";
   abrir("mPuesto");
 }
-$("pBajar").addEventListener("click", async () => {
-  try {
-    const b = cv.word ? await wordAdaptado($("pPerfil").value.trim()) : new Blob([cv.datos], { type: "application/pdf" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(b);
-    a.download = ("CV " + (datos.nombre || "") + " - " + (puesto(actual).empresa || puesto(actual).nombre)).replace(/[^\p{L}\p{N} .-]+/gu, " ").replace(/\s+/g, " ").trim().slice(0, 90) + (cv.word ? ".docx" : ".pdf");
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-  } catch (err) { $("pMsg").textContent = "No se pudo crear: " + err.message; }
-});
+function guardarTexto(t) { if (t) textos[clave(actual)] = t; else delete textos[clave(actual)]; poner("radar_textos", textos); }
+$("pGuardar").addEventListener("click", () => { guardarTexto($("pPerfil").value.trim()); verCv(actual); });
+$("pAuto").addEventListener("click", () => { guardarTexto(""); $("pPerfil").value = perfilPara(actual); $("pMsg").textContent = "Volviste al texto automático."; });
+$("vPdf").addEventListener("click", guardarPdf);
+$("vWord").addEventListener("click", () => wordCv(actual));
+$("vTexto").addEventListener("click", () => { cerrar(); abrirPuesto(actual); });
 function abrirCorreo(x) {
   if (!datos.nombre) return abrirMiCv("Primero completa tus datos: van en el correo.");
   const c = correoPara(x);
@@ -1043,7 +1463,7 @@ const tarjeta = (x, i, propia) => `<article class="card"><div>
   <h3>${esc(x.title)}</h3><div class="meta">${esc([x.company, x.location || x.area].filter(Boolean).join(" · "))}</div><p class="desc">${esc(x.summary)}</p></div>
   <div><div class="contact-box"><strong>Contacto:</strong> ${esc(x.contact || "En el enlace del aviso")}</div>
   <div class="card-actions" style="margin-top:10px">${enlace(x.url) ? `<a class="btn primary" href="${enlace(x.url)}" target="_blank" rel="noopener">Abrir aviso ↗</a>` : ""}
-  ${x.area ? "" : `<button class="btn ok" data-cv="${i}">📄 Mi CV para este puesto</button><button class="btn" data-correo="${i}">✉ Correo</button>`}
+  ${x.area ? "" : `<button class="btn" data-correo="${i}">✉ Correo para postular</button><button class="btn" data-ver="${i}">👁 Vista previa CV</button><button class="btn ok" data-pdf="${i}">⬇ Descargar PDF</button><button class="btn" data-word="${i}">✏ Editar en Word</button><button class="btn" data-cv="${i}">Personalizar texto</button>`}
   ${propia ? `<button class="btn" data-quitar="${i}">Eliminar</button>` : ""}</div></div></article>`;
 const FORMULARIO = `<form class="form-card" id="nueva"><strong>+ Agregar una oferta que encontraste</strong><div class="form-grid">
   <input class="input" name="title" placeholder="Puesto" required><input class="input" name="company" placeholder="Empresa" required>
@@ -1064,6 +1484,9 @@ $("nav").addEventListener("click", e => { const b = e.target.closest("[data-sec]
 $("area").addEventListener("click", e => {
   const d = e.target.dataset, l = seccion === "guardadas" ? guardadas : VACANTES.jobs;
   if (d.cv) abrirPuesto(l[d.cv]);
+  else if (d.ver) verCv(l[d.ver]);
+  else if (d.pdf) pdfCv(l[d.pdf]);
+  else if (d.word) wordCv(l[d.word]);
   else if (d.correo) abrirCorreo(l[d.correo]);
   else if (d.quitar) { guardadas.splice(d.quitar, 1); poner("radar_guardadas", guardadas); pintar(); }
 });
