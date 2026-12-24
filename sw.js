@@ -21,3 +21,7 @@ self.addEventListener("fetch", e => {
     e.waitUntil(nueva.catch(() => {}));
   }
 });
+// Con la app instalada, Android trae las vacantes por detrás aunque no la abras (él decide la hora)
+self.addEventListener("periodicsync", e => {
+  if (e.tag.startsWith("vacantes ")) e.waitUntil(Promise.all(e.tag.split(" ").slice(1).map(u => fetch(u, { cache: "no-store" }).then(r => guardar(u, r)))));
+});
