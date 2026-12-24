@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- El navegador solo deja leer la lista de vacantes: el CV no puede salir de esta página -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src https://fantasmincrea.github.io; form-action 'none'; base-uri 'none'">
+<title>Radar de Prácticas</title>
+<style>
+  :root {
+    --bg: #f6f8fc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --accent-text: #1d4ed8;
+    --ok: #16a34a;
+    --ok-soft: #dcfce7;
+    --warn: #d97706;
+    --warn-soft: #fef3c7;
+    --danger: #dc2626;
+    --danger-soft: #fee2e2;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+  }
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-2: #1e293b;
+    --border: #334155;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --accent: #3b82f6;
+    --accent-soft: #172554;
+    --accent-text: #93c5fd;
+    --ok: #22c55e;
+    --ok-soft: #14532d;
+    --warn: #f59e0b;
+    --warn-soft: #451a03;
+    --danger: #f87171;
+    --danger-soft: #450a0a;
+    --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    height: 100vh;
+    overflow: hidden;
+  }
+  .sidebar {
+    width: 295px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+  .sidebar-header { padding: 18px 16px 14px; border-bottom: 1px solid var(--border); }
+  .brand { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .brand h1 { font-size: 16px; margin: 0; font-weight: 700; }
+  .brand-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 3px; }
+  .theme-btn {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    padding: 5px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; font-weight: 600;
+  }
+  .nav-list { padding: 10px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+  .nav-btn {
+    width: 100%; text-align: left; border: 1px solid transparent; background: transparent;
+    color: var(--text); padding: 10px 12px; border-radius: 10px; cursor: pointer;
+    font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; align-items: center;
+  }
+  .nav-btn:hover { background: var(--surface-2); }
+  .nav-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
+  .badge { font-size: 11px; padding: 2px 7px; border-radius: 99px; background: var(--surface-2); color: var(--text-muted); font-weight: 700; }
+  .nav-btn.active .badge { background: var(--accent); color: #fff; }
+  .profile-box {
+    margin: 10px; padding: 12px; border-radius: 10px; background: var(--surface-2);
+    border: 1px solid var(--border); font-size: 12px; line-height: 1.5;
+  }
+  .main { flex: 1; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+  .topbar {
+    background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 24px;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .topbar h2 { margin: 0; font-size: 18px; }
+  .topbar-sub { font-size: 12.5px; color: var(--text-muted); }
+  .input {
+    padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); font-size: 13px; outline: none;
+  }
+  .input:focus { border-color: var(--accent); }
+  .btn {
+    padding: 8px 13px; border-radius: 8px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); font-size: 12.5px; font-weight: 600;
+    cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .content { flex: 1; overflow-y: auto; padding: 22px 26px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 18px; box-shadow: var(--shadow); display: flex; flex-direction: column;
+    justify-content: space-between; gap: 12px;
+  }
+  .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+  .pill { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 99px; background: var(--accent-soft); color: var(--accent-text); }
+  .pill.warn { background: var(--warn-soft); color: var(--warn); }
+  .pill.ok { background: var(--ok-soft); color: var(--ok); }
+  .pill.danger { background: var(--danger-soft); color: var(--danger); }
+  .card h3 { margin: 4px 0 2px; font-size: 15.5px; }
+  .meta { font-size: 12.5px; color: var(--text-muted); }
+  .desc { font-size: 13.5px; line-height: 1.5; color: var(--text); }
+  .contact-box {
+    background: var(--surface-2); border-left: 3px solid var(--accent);
+    padding: 8px 10px; border-radius: 0 8px 8px 0; font-size: 12.5px; line-height: 1.45;
+  }
+  .card-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .form-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 18px; margin-bottom: 18px; box-shadow: var(--shadow);
+  }
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 10px; }
+  textarea.input { min-height: 70px; resize: vertical; grid-column: 1 / -1; }
+  .notice {
+    background: var(--warn-soft); border-left: 4px solid var(--warn); padding: 12px 14px;
+    border-radius: 0 10px 10px 0; font-size: 13px; line-height: 1.5; margin-bottom: 18px;
+  }
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58); z-index: 999;
+    display: none; align-items: center; justify-content: center; padding: 18px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    width: min(760px, 100%); max-height: 90vh; overflow-y: auto; padding: 20px 22px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28); display: flex; flex-direction: column; gap: 12px;
+  }
+  .modal-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .modal-head h3 { margin: 0; font-size: 17px; }
+  .field-label { font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; display: block; }
+  .modal-card textarea { width: 100%; min-height: 96px; font-family: inherit; }
+  @media (max-width: 820px) {
+    body { flex-direction: column; height: auto; overflow-y: auto; }
+    .sidebar { width: 100%; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+    .main { height: auto; overflow: visible; }
+    .content { overflow: visible; }
+  }
+  .mail-fila { display: flex; gap: 8px; }
+  .mail-fila .input { flex: 1; min-width: 0; }
+
+  .datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+  .datos .input, .datos select { width: 100%; }
+  .ancho { grid-column: 1 / -1; }
+  .top-acc { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .privado { background: var(--ok-soft); border-left: 4px solid var(--ok); padding: 10px 12px; border-radius: 0 8px 8px 0; font-size: 13px; line-height: 1.5; }
+</style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sidebar-header"><div class="brand">
+      <div><h1>Radar de Prácticas</h1><div class="brand-sub">Mecatrónica, electrónica y afines · Perú</div></div>
+      <button class="theme-btn" id="tema">Oscuro</button>
+    </div></div>
+    <nav class="nav-list" id="nav"></nav>
+    <div class="profile-box" id="miCaja"></div>
+  </aside>
+  <main class="main">
+    <header class="topbar">
+      <div><h2 id="titulo"></h2><div class="topbar-sub" id="sub"></div></div>
+      <div class="top-acc">
+        <input type="text" id="filtro" class="input" placeholder="Filtrar por puesto, empresa..." aria-label="Filtrar">
+        <button class="btn primary" id="btnCv">⬆ Subir mi CV</button>
+      </div>
+    </header>
+    <section class="content" id="area"></section>
+  </main>
+
+  <div class="modal-backdrop" id="mCv"><div class="modal-card" role="dialog" aria-label="Mi CV">
+    <div class="modal-head"><h3>Mi CV y mis datos</h3><button class="btn" data-cerrar>Cerrar</button></div>
+    <div class="privado"><strong>Tu CV se queda en este navegador.</strong> No se envía a nadie, tampoco a quien te compartió la página.</div>
+    <div><label class="field-label" for="archivo">1. Elige tu CV. Puede ser Word (.docx) o PDF: se crea un Word con tu mismo formato.</label>
+      <input type="file" id="archivo" class="input" accept=".docx,.pdf"></div>
+    <div class="meta" id="cvMsg" role="status"></div>
+    <div class="field-label">2. Revisa tus datos</div>
+    <div class="datos">
+      <div><label class="field-label" for="d_nombre">Nombre</label><input class="input" id="d_nombre"></div>
+      <div><label class="field-label" for="d_correo">Correo</label><input class="input" id="d_correo" type="email"></div>
+      <div><label class="field-label" for="d_telefono">Teléfono</label><input class="input" id="d_telefono"></div>
+      <div><label class="field-label" for="d_linkedin">LinkedIn (opcional)</label><input class="input" id="d_linkedin"></div>
+      <div class="ancho"><label class="field-label" for="d_soy">Soy...</label><input class="input" id="d_soy" placeholder="estudiante de 7° ciclo de Ingeniería Electrónica en la UNI"></div>
+      <div class="ancho"><label class="field-label" for="d_saberes">Conocimientos, separados por comas</label><input class="input" id="d_saberes" placeholder="PLC, AutoCAD, Python, Excel"></div>
+      <div class="ancho"><label class="field-label" for="d_perfil">Tu perfil profesional</label><textarea class="input" id="d_perfil" style="width:100%"></textarea></div>
+      <div class="ancho" id="cajaParrafo" hidden><label class="field-label" for="d_parrafo">Párrafo de tu Word que se adaptará</label><select class="input" id="d_parrafo"></select></div>
+    </div>
+    <div class="card-actions"><button class="btn primary" id="guardar">Guardar</button><button class="btn" id="borrar">Borrar mis datos de este navegador</button></div>
+  </div></div>
+
+  <div class="modal-backdrop" id="mPuesto"><div class="modal-card" role="dialog" aria-label="CV para el puesto">
+    <div class="modal-head"><h3>Mi CV para este puesto</h3><button class="btn" data-cerrar>Cerrar</button></div>
+    <div class="meta" id="pSub"></div>
+    <div><label class="field-label" for="pPerfil">Perfil adaptado (puedes editarlo)</label><textarea class="input" id="pPerfil" style="min-height:150px"></textarea></div>
+    <div class="meta" id="pMsg" role="status"></div>
+    <div class="card-actions"><button class="btn primary" id="pBajar"></button><button class="btn" data-copia="pPerfil">Copiar perfil</button></div>
+  </div></div>
+
+  <div class="modal-backdrop" id="mCorreo"><div class="modal-card" role="dialog" aria-label="Correo de postulación">
+    <div class="modal-head"><h3>Correo de postulación</h3><button class="btn" data-cerrar>Cerrar</button></div>
+    <div class="meta" id="cSub"></div>
+    <div><label class="field-label" for="cPara">1. Para</label><div class="mail-fila"><input class="input" id="cPara" placeholder="Pega aquí el correo del aviso"><button class="btn" data-copia="cPara">Copiar</button></div></div>
+    <div><label class="field-label" for="cAsunto">2. Asunto</label><div class="mail-fila"><input class="input" id="cAsunto"><button class="btn" data-copia="cAsunto">Copiar</button></div></div>
+    <div><label class="field-label" for="cCuerpo">3. Mensaje (puedes editarlo)</label><textarea class="input" id="cCuerpo" style="min-height:260px"></textarea></div>
+    <div class="card-actions"><button class="btn primary" data-copia="cCuerpo">Copiar mensaje</button><a class="btn" href="https://mail.google.com/mail/?view=cm&fs=1" target="_blank" rel="noopener">Abrir Gmail ↗</a></div>
+    <div class="meta">Antes de enviar, adjunta tu CV y revisa el puesto y la empresa.</div>
+  </div></div>
+
+<script>
+"use strict";
+let VACANTES = {"fecha": "23/12/2026 19:36", "jobs": [{"portal": "Computrabajo", "title": "Practicante Profesional de Mantenimiento de Montacargas Eléctricos", "company": "Esmeralda Corp S.A.C.", "location": "Chorrillos, Lima", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Publicado: ayer", "summary": "Esmeralda Corp , empresa líder en productos alimenticios y operaciones logísticas, se encuentra en la búsqueda del mejor talento para integrarse como Practicante Profesional de Mantenimiento de Montacargas en el área de Equipos Autopropulsados. Requisitos: Egresado técnico o universitario de Ingeniería Mecáni...", "contact": "Botón 'Postularme' directo en Computrabajo.", "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-profesional-de-mantenimiento-de-montacargas-electricos-electronica-automotriz-mantenimiento-preventivo-mecatronica-en-chorrillos-51139ADDE77B549861373E686DCF3405"}, {"portal": "Computrabajo", "title": "Practicante de Mantenimiento egresado en ingeniería Mecatrónica, Mecánica, Electricidad o afines", "company": "IQ Farma", "location": "Ate, Lima", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Publicado: ayer", "summary": "IQFARMA, Laboratorio farmacéutico nacional con más de 62 años al servicio de la salud, dedicado a la fabricación y comercialización de productos de marca de diferentes especialidades farmacéuticas y genéricos de calidad que se distribuyen con gran éxito en el mercado privado e institucional. Nos encontramos e...", "contact": "Botón 'Postularme' directo en Computrabajo.", "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-de-mantenimiento-egresado-en-ingenieria-mecatronica-mecanica-electricidad-o-afines-disponibilidad-para-trabajar-en-ate-en-ate-84AE5C5A276622F061373E686DCF3405"}, {"portal": "Computrabajo", "title": "Practicante Técnico de Electrónica/Mecatrónica", "company": "Importante empresa del sector", "location": "Lima, Lima", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Publicado: ayer", "summary": "En Antalis S.A. estamos buscando egresados técnicos comprometidos con los desafios futuros, dispuestos a desarrollar al máximo su talento junto a nosotros. Si tú eres uno de ellos, te invitamos a formar parte de nuestra empresa dentro del área técnica. Requisitos: Egresado(a) de las carreras técnicas de Elect...", "contact": "Botón 'Postularme' directo en Computrabajo.", "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-tecnico-de-electronicamecatronica-en-lima-B6A8A2870342965761373E686DCF3405"}, {"portal": "Computrabajo", "title": "Practicante de Mecatrónica / Turno mañana / Planta Industrial", "company": "Importante empresa del sector", "location": "Ate, Lima", "cycle": "últimos ciclos de la carrera de Mecánica de Producción ...", "deadline": "Publicado: ayer", "summary": "Somos una importante empresa industrial del sector metalmecánico, fabricante y comercializador de retenes y filtros para uso automotriz e industrial. Por ello, nos encontramos en la búsqueda de personal para las áreas de Torno, CNC, Diseño y Desarrollo ¿QUÉ NECESITAS? - Egresados ó estudiantes de los últimos...", "contact": "Botón 'Postularme' directo en Computrabajo.", "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-de-mecatronica-turno-manana-planta-industrial-torno-cnc-diseno-y-desarrollo-en-ate-5AE68198A27D636561373E686DCF3405"}, {"portal": "Computrabajo", "title": "Practicante tecnico profesional / Senati", "company": "Concyssa Industrial S.A.C", "location": "Lima, Lima", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Publicado: ayer", "summary": "Somos Concyssa Industrial!! Empresa peruana dedicada al diseño, fabricación y comercialización de accesorios utilizados en las conexiones domiciliarias de agua potable Actualmente nos encontramos en búsqueda del MEJOR TALENTO para ocupar el cargo de PRACTICANTE PROFESIONAL para nuestra área de MATRICERIA. REQ...", "contact": "Botón 'Postularme' directo en Computrabajo.", "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-tecnico-profesional-senati-mecanica-de-produccion-mecatronica-de-fabricacion-metalmecanica-en-lima-C1B88201FC86FE8961373E686DCF3405"}, {"portal": "Computrabajo", "title": "Practicante de servicio técnico", "company": "SOLDAMUNDO PERU", "location": "Lima, Lima", "cycle": "últimos ciclos de Electrónica Industrial, Electricidad ...", "deadline": "Publicado: ayer", "summary": "En Grupo Soldamundo buscamos un(a) Practicante de Servicio Técnico para apoyar al equipo de Postventa en la revisión, el mantenimiento y las pruebas de funcionamiento de equipos de soldadura y corte. Funciones principales - Apoyar en la recepción de equipos y en el registro de su estado de ingreso, accesorios...", "contact": "Botón 'Postularme' directo en Computrabajo.", "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-de-servicio-tecnico-en-lima-7C4C5246ACF08A7F61373E686DCF3405"}, {"portal": "Computrabajo", "title": "Practicante Técnico Mecánico / Villa el Salvador", "company": "ZAPLER", "location": "Lima, Lima", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Publicado: ayer", "summary": "ESTAMOS BUSCANDO TALENTO! ¿Estás listo para tu próximo reto profesional? Somos Zapler una empresa sólida y estable en el rubro Maquinaria Pesada, dedicados a la comercialización de maquinaria pesada a nivel nacional. Nos encontramos en búsqueda de un Practicante Técnico Mecánico - Villa el Salvador dispuesto...", "contact": "Botón 'Postularme' directo en Computrabajo.", "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-tecnico-mecanico-villa-el-salvador-villa-el-salvador-en-lima-1006C453AC2C33A761373E686DCF3405"}, {"portal": "Computrabajo", "title": "Practicante Preprofesional de Producción", "company": "Siom Perú SAC", "location": "Lima, Lima", "cycle": "últimos ciclos de una carrera técnica, preferentemente ...", "deadline": "Publicado: ayer", "summary": "¡Somos SIOM PERÚ SAC! Empresa dedicada a la fabricación de insumos y materiales para proyectos mineros. Actualmente, nos encontramos en búsqueda de un Practicante Preprofesional de Producción: ¿Cuáles serán tus principales responsabilidades? Apoyar en la fabricación de productos, realizando actividades de pre...", "contact": "Botón 'Postularme' directo en Computrabajo.", "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-preprofesional-de-produccion-en-lima-42776038E294CBDB61373E686DCF3405"}, {"portal": "Computrabajo", "title": "Practicante Profesional De Seguridad Electronica / San Isidro", "company": "G4S Peru SAC", "location": "San Isidro, Lima", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Publicado: ayer", "summary": "G4S es la corporación más grande del mundo en soluciones de seguridad con presencia en 125 países, 100 años de trayectoria y más de 700 mil colaboradores alrededor del mundo. Nos encontramos en la búsqueda de un Practicante Profesional de Seguridad Electrónica / San Isidro, que desee incorporarse a nuestra gr...", "contact": "Botón 'Postularme' directo en Computrabajo.", "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-profesional-de-seguridad-electronica-san-isidro-en-san-isidro-911FA39CD619EAC661373E686DCF3405"}, {"portal": "Computrabajo", "title": "Practicante Técnico Mecánico", "company": "MITSUI AUTOMOTRIZ S A", "location": "La Molina, Lima", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Publicado: ayer", "summary": "Mitsui Automotriz S.A. el más grande concesionario de la marca Toyota en el Perú, que ofrece una cadena de productos y servicios completa, dentro del rubro automotriz. Con altos estándares alcanzados en todos nuestros procesos nos han llevado ser considerados modelo de concesionaria en el mundo, estamos en bú...", "contact": "Botón 'Postularme' directo en Computrabajo.", "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-tecnico-mecanico-la-molina-en-la-molina-3609D054892CA7A261373E686DCF3405"}, {"portal": "Computrabajo", "title": "Practicante profesional de Ingenieria", "company": "T&T Ingeniería y Construcción S.A.", "location": "Villa El Salvador, Lima", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Publicado: ayer", "summary": "Empresa manufacturera con más de 27 años de experiencia ofreciendo productos y servicios para las industrias minera, pesquera, construcción, entre otras, en el Perú. Especialistas en HDPE, tanto en fabricación como en instalación de tuberías y geosintéticos, se encuentra en búsqueda para su planta ubicada en...", "contact": "Botón 'Postularme' directo en Computrabajo.", "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-profesional-de-ingenieria-en-villa-el-salvador-F04BD2FDFE2BC71A61373E686DCF3405"}, {"portal": "Computrabajo", "title": "Practicante pre profesional de ingeniería clínica", "company": "Grupo AUNA", "location": "Miraflores, Lima", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Publicado: ayer", "summary": "Con tu talento podremos seguir llevando salud de calidad a más personas, y convertirnos en los referentes de la salud en Latinoamérica. Súmate a nuestro propósito y postula al cargo de: Practicante Pre Profesional de Ingeniería Clínica Principales funciones: Apoyar en la gestión de inventarios de equipos médi...", "contact": "Botón 'Postularme' directo en Computrabajo.", "url": "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicante-pre-profesional-de-ingenieria-clinica-en-miraflores-2F060B9C52BDBEF561373E686DCF3405"}, {"portal": "Prácticas.pe", "title": "INGENIERIA ELECTRÓNICA", "company": "Convocatoria publicada en portal", "location": "Perú", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Ver fecha límite en convocatoria", "summary": "Convocatoria detectada automáticamente en Prácticas.pe. Ingresa al enlace para ver requisitos de ciclo, bases y correo/link de postulación.", "contact": "Revisar bases / enlace en Prácticas.pe.", "url": "https://www.practicas.pe/pre-profesional-de-electronica-29.html"}, {"portal": "Prácticas.pe", "title": "INGENIERÍA MECATRÓNICA", "company": "Convocatoria publicada en portal", "location": "Perú", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Ver fecha límite en convocatoria", "summary": "Convocatoria detectada automáticamente en Prácticas.pe. Ingresa al enlace para ver requisitos de ciclo, bases y correo/link de postulación.", "contact": "Revisar bases / enlace en Prácticas.pe.", "url": "https://www.practicas.pe/pre-profesional-de-mecatronica-41.html"}, {"portal": "ConvocatoriasDeTrabajo", "title": "BCRP requiere Técnico de Ingeniería y Mantenimiento - Rol eléctrico - Convocatoria diciembre 2026", "company": "Convocatoria publicada en portal", "location": "Perú", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Ver fecha límite en convocatoria", "summary": "Convocatoria detectada automáticamente en ConvocatoriasDeTrabajo. Ingresa al enlace para ver requisitos de ciclo, bases y correo/link de postulación.", "contact": "Revisar bases / enlace en ConvocatoriasDeTrabajo.", "url": "https://www.convocatoriasdetrabajo.com/oferta-de-empleo-bcrp-requiere-tecnico-ingenieria-mantenimiento-rol-electrico-convocatoria-diciembre-2026-91989.html"}, {"portal": "ConvocatoriasDeTrabajo", "title": "• INGENIEROS ELECTRÓNICOS", "company": "Convocatoria publicada en portal", "location": "Perú", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Ver fecha límite en convocatoria", "summary": "Convocatoria detectada automáticamente en ConvocatoriasDeTrabajo. Ingresa al enlace para ver requisitos de ciclo, bases y correo/link de postulación.", "contact": "Revisar bases / enlace en ConvocatoriasDeTrabajo.", "url": "https://www.convocatoriasdetrabajo.com/ofertas-de-empleo-para-INGENIEROS-ELECTRONICOS-38.html"}, {"portal": "ConvocatoriasDeTrabajo", "title": "• INGENIERÍA ELECTRICA", "company": "Convocatoria publicada en portal", "location": "Perú", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Ver fecha límite en convocatoria", "summary": "Convocatoria detectada automáticamente en ConvocatoriasDeTrabajo. Ingresa al enlace para ver requisitos de ciclo, bases y correo/link de postulación.", "contact": "Revisar bases / enlace en ConvocatoriasDeTrabajo.", "url": "https://www.convocatoriasdetrabajo.com/ofertas-de-empleo-en-INGENIERIA-ELECTRICA-111.html"}, {"portal": "ConvocatoriasDeTrabajo", "title": "• INGENIERÍA ELECTRÓNICA", "company": "Convocatoria publicada en portal", "location": "Perú", "cycle": "Pre-profesional / Últimos ciclos", "deadline": "Ver fecha límite en convocatoria", "summary": "Convocatoria detectada automáticamente en ConvocatoriasDeTrabajo. Ingresa al enlace para ver requisitos de ciclo, bases y correo/link de postulación.", "contact": "Revisar bases / enlace en ConvocatoriasDeTrabajo.", "url": "https://www.convocatoriasdetrabajo.com/ofertas-de-empleo-en-ELECTRONICA-29.html"}]};
+const FUENTE = "https://fantasmincrea.github.io/Resumen/vacantes.json";
+const PORTALES = [
+    {
+      portal: "LinkedIn",
+      area: "Mecatrónica General",
+      title: "Practicante Pre-Profesional de Ingeniería Mecatrónica (Lima)",
+      cycle: "6°–10° ciclo",
+      deadline: "Revisar fecha en cada aviso",
+      summary: "Búsqueda filtrada por nivel Prácticas en Lima. Ideal para vacantes corporativas e industriales (Ferreycorp, Komatsu-Mitsui, Alicorp, ABB, Siemens, integradores).",
+      contact: "Postulación directa vía LinkedIn (Easy Apply o web de la empresa). Revisa si el reclutador dejó correo en la descripción.",
+      url: "https://www.linkedin.com/jobs/search/?keywords=Practicante%20Ingenieria%20Mecatronica&location=Lima%2C%20Per%C3%BA&f_E=1"
+    },
+    {
+      portal: "LinkedIn",
+      area: "Automatización / PLC",
+      title: "Practicante de Automatización, Control e Instrumentación",
+      cycle: "6°–10° ciclo",
+      deadline: "Últimos 7 días",
+      summary: "Puestos enfocados en programación de PLCs, SCADA/HMI, tableros eléctricos, sensores industriales, variadores y lazos PID.",
+      contact: "Postulación directa en LinkedIn; ya viene filtrado por publicaciones de la última semana.",
+      url: "https://www.linkedin.com/jobs/search/?keywords=Practicante%20Automatizacion%20PLC&location=Lima%2C%20Per%C3%BA&f_E=1&f_TPR=r604800"
+    },
+    {
+      portal: "Computrabajo",
+      area: "Mecatrónica / Planta",
+      title: "Practicante de Mecatrónica en Lima (Pre-Profesional)",
+      cycle: "Desde 6° ciclo",
+      deadline: "Ver vigencia en aviso",
+      summary: "Vacantes en plantas industriales (Ate, Callao, Lurín, VES): soporte en mantenimiento mecatrónico, líneas automatizadas, electroneumática y calibración.",
+      contact: "Postular cargando tu CV en Computrabajo; algunas empresas colocan WhatsApp o correo de RR.HH. dentro del aviso.",
+      url: "https://pe.computrabajo.com/trabajo-de-practicante-mecatronica-en-lima"
+    },
+    {
+      portal: "Indeed",
+      area: "Mecatrónica General",
+      title: "Practicante Mecatrónica en Lima — Indeed Perú",
+      cycle: "Pre-profesional",
+      deadline: "Ver fecha de publicación",
+      summary: "Agrupa ofertas de mantenimiento industrial, automatización, proyectos de ingeniería, ensamblaje CAD y soporte técnico.",
+      contact: "Botón 'Postularse en Indeed' o redirección al portal oficial de la empresa.",
+      url: "https://pe.indeed.com/q-practicante-mecatronica-l-lima-empleos.html"
+    },
+    {
+      portal: "Jooble",
+      area: "Agregador Multi-Portal",
+      title: "Practicante Mecatrónica en Perú — Jooble",
+      cycle: "Desde 5°–6° ciclo",
+      deadline: "Variable según fuente",
+      summary: "Motor agregador que recopila avisos de múltiples bolsas de trabajo peruanas (automatización, mantenimiento, soporte técnico y mecatrónica automotriz/industrial).",
+      contact: "Te redirige a la fuente original del aviso para enviar tu CV o completar el formulario.",
+      url: "https://pe.jooble.org/trabajo-practicante-mecatronica"
+    },
+    {
+      portal: "Bumeran",
+      area: "Diseño / Domótica / Planta",
+      title: "Practicante Mecatrónica / Diseño CAD / Domótica — Bumeran",
+      cycle: "7°–10° ciclo",
+      deadline: "Ver cierre del aviso",
+      summary: "Convocatorias en diseño 3D (Inventor/SolidWorks/AutoCAD), domótica, electricidad industrial, confiabilidad y proyectos mecatrónicos.",
+      contact: "Postulación directa desde tu perfil de Bumeran Perú.",
+      url: "https://www.bumeran.com.pe/empleos-busqueda-practicante-mecatronica.html"
+    },
+    {
+      portal: "Prácticas.pe",
+      area: "Sector Público y Privado",
+      title: "Convocatorias Vigentes de Prácticas Pre-Profesionales",
+      cycle: "Desde 6° ciclo",
+      deadline: "Con fecha límite oficial",
+      summary: "Centraliza convocatorias vigentes del Estado y empresas privadas con cronograma exacto, requisitos de ciclo y bases en PDF.",
+      contact: "Cada convocatoria incluye correo de mesa de partes o enlace directo de postulación en sus bases.",
+      url: "https://www.practicas.pe/"
+    },
+    {
+      portal: "ConvocatoriasDeTrabajo",
+      area: "Prácticas Pre-Profesionales",
+      title: "Prácticas Pre-Profesionales de Ingeniería Mecatrónica",
+      cycle: "Últimos ciclos",
+      deadline: "Con fecha límite oficial",
+      summary: "Listado de convocatorias públicas y privadas para estudiantes de últimos ciclos de Ingeniería Mecatrónica, Electrónica y Mecánica.",
+      contact: "Incluye detalle de remuneración, fecha límite y correo o enlace de postulación.",
+      url: "https://www.convocatoriasdetrabajo.com/"
+    },
+    {
+      portal: "Facebook",
+      area: "Redes / PyMEs e Integradores",
+      title: "Publicaciones recientes en Facebook (Practicante Mecatrónica Lima)",
+      cycle: "5°–10° ciclo",
+      deadline: "Convocatorias flash",
+      summary: "Búsqueda indexada en Google de avisos publicados en páginas y grupos de Facebook donde PyMEs y talleres piden enviar CV directo.",
+      contact: "Normalmente indican correo de RR.HH. o WhatsApp directo en la publicación.",
+      url: "https://www.google.com/search?q=site:facebook.com+%22practicante%22+%22mecatronica%22+Lima+%22correo%22+OR+%22CV%22"
+    },
+    {
+      portal: "Instagram",
+      area: "Redes / Startups y Robótica",
+      title: "Publicaciones en Instagram (#PracticanteMecatronica / Lima)",
+      cycle: "5°–10° ciclo",
+      deadline: "Convocatorias flash",
+      summary: "Búsqueda indexada de flyers y carruseles en Instagram de empresas de automatización, robótica educativa/industrial y reclutadoras en Lima.",
+      contact: "Suelen pedir enviar CV al correo indicado en el flyer o por DM.",
+      url: "https://www.google.com/search?q=site:instagram.com+%22practicante%22+%22mecatronica%22+Lima+%22CV%22+OR+%22correo%22"
+    }
+  ];
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const enlace = u => /^https?:\/\//i.test(u || "") ? esc(u) : "";
+const norm = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+const correoDe = x => (String(x.contact || "").match(/[\w.%+-]+@[\w.-]+\.[a-z]{2,}/i) || [""])[0];
+
+// ---------- Guardado en este navegador ----------
+const leer = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (_) { return d; } };
+const poner = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (_) { return false; } };
+let datos = leer("radar_datos", {}), guardadas = leer("radar_guardadas", []), cv = null;
+const base = modo => new Promise((ok, mal) => {
+  const r = indexedDB.open("radar_cv", 1);
+  r.onupgradeneeded = () => r.result.createObjectStore("cv");
+  r.onerror = () => mal(r.error);
+  r.onsuccess = () => ok(r.result.transaction("cv", modo).objectStore("cv"));
+});
+const pedir = r => new Promise((ok, mal) => { r.onsuccess = () => ok(r.result); r.onerror = () => mal(r.error); });
+
+// ---------- Word: abrir y volver a armar el .docx ----------
+const pasar = async (b, T) => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new T("deflate-raw"))).arrayBuffer());
+function abrirZip(buf) {
+  const v = new DataView(buf), u = new Uint8Array(buf);
+  let f = u.length - 22;
+  while (f >= 0 && v.getUint32(f, true) !== 0x06054b50) f--;
+  if (f < 0) throw new Error("no es un Word válido");
+  const lista = [];
+  let p = v.getUint32(f + 16, true);
+  for (let i = v.getUint16(f + 10, true); i > 0; i--) {
+    const n = v.getUint16(p + 28, true), tam = v.getUint32(p + 20, true), o = v.getUint32(p + 42, true);
+    const ini = o + 30 + v.getUint16(o + 26, true) + v.getUint16(o + 28, true);
+    lista.push({ nombre: u.slice(p + 46, p + 46 + n), id: new TextDecoder().decode(u.subarray(p + 46, p + 46 + n)),
+      metodo: v.getUint16(p + 10, true), crc: v.getUint32(p + 16, true), real: v.getUint32(p + 24, true), datos: u.slice(ini, ini + tam) });
+    p += 46 + n + v.getUint16(p + 30, true) + v.getUint16(p + 32, true);
+  }
+  return lista;
+}
+function crc32(b) {
+  let c = -1;
+  for (const x of b) { c ^= x; for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xEDB88320 & -(c & 1)); }
+  return (c ^ -1) >>> 0;
+}
+function cerrarZip(lista) {
+  const partes = [], indice = [];
+  let pos = 0;
+  for (const e of lista) {
+    const comun = new DataView(new ArrayBuffer(26));
+    [[0, 20], [2, 0x800], [4, e.metodo], [6, 0], [8, 0x21]].forEach(([o, n]) => comun.setUint16(o, n, true));
+    comun.setUint32(10, e.crc, true); comun.setUint32(14, e.datos.length, true); comun.setUint32(18, e.real, true);
+    comun.setUint16(22, e.nombre.length, true);
+    const c = new Uint8Array(comun.buffer), fin = new DataView(new ArrayBuffer(14));
+    fin.setUint32(10, pos, true);
+    partes.push(new Uint8Array([0x50, 0x4b, 3, 4]), c, e.nombre, e.datos);
+    indice.push(new Uint8Array([0x50, 0x4b, 1, 2, 20, 0]), c, new Uint8Array(fin.buffer), e.nombre);
+    pos += 30 + e.nombre.length + e.datos.length;
+  }
+  const tam = indice.reduce((s, b) => s + b.length, 0), f = new DataView(new ArrayBuffer(22));
+  f.setUint32(0, 0x06054b50, true); f.setUint16(8, lista.length, true); f.setUint16(10, lista.length, true);
+  f.setUint32(12, tam, true); f.setUint32(16, pos, true);
+  return new Blob([...partes, ...indice, f.buffer], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
+}
+const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+async function abrirWord(buf) {
+  const zip = abrirZip(buf), e = zip.find(x => x.id === "word/document.xml");
+  if (!e) throw new Error("no es un Word válido");
+  const xml = new DOMParser().parseFromString(new TextDecoder().decode(e.metodo ? await pasar(e.datos, DecompressionStream) : e.datos), "application/xml");
+  if (xml.querySelector("parsererror")) throw new Error("el Word está dañado");
+  const parrafos = [...xml.getElementsByTagNameNS(W, "p")].map(p => {
+    const t = [...p.getElementsByTagNameNS(W, "t")].filter(n => { let q = n.parentNode; while (q.localName !== "p" || q.namespaceURI !== W) q = q.parentNode; return q === p; });
+    const tam = Math.max(0, ...[...p.getElementsByTagNameNS(W, "sz")].map(n => +n.getAttributeNS(W, "val")));
+    return { t, tam, texto: t.map(n => n.textContent).join("").trim() };
+  });
+  return { zip, e, xml, parrafos };
+}
+async function wordAdaptado(perfil) {
+  const w = await abrirWord(cv.datos);
+  const iguales = datos.parrafo ? w.parrafos.filter(p => p.texto === datos.parrafo) : [];
+  if (!iguales.length) return new Blob([cv.datos]);
+  for (const p of iguales) {
+    // Se escribe en el tramo más largo para conservar su letra y tamaño
+    const m = p.t.reduce((a, b) => b.textContent.length > a.textContent.length ? b : a);
+    p.t.forEach(n => { n.textContent = n === m ? perfil : ""; });
+    m.setAttribute("xml:space", "preserve");
+  }
+  const txt = new XMLSerializer().serializeToString(w.xml).replace(/^<\?xml[^>]*\?>\s*/, "");
+  const b = new TextEncoder().encode('<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n' + txt);
+  Object.assign(w.e, { metodo: 8, crc: crc32(b), real: b.length, datos: await pasar(b, CompressionStream) });
+  return cerrarZip(w.zip);
+}
+
+// ---------- PDF: leerlo y rehacerlo como Word con la misma letra, tamaños, colores y posiciones ----------
+// Usa pasar(), crc32() y cerrarZip() de practicas_compartir.html. No necesita internet ni librerías.
+const aTexto = b => { let s = ""; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode.apply(null, b.subarray(i, i + 8192)); return s; };
+const aBytes = s => Uint8Array.from(s, c => c.charCodeAt(0));
+async function inflar(b) {
+  const d = new DecompressionStream("deflate"), w = d.writable.getWriter(), r = d.readable.getReader(), partes = [];
+  w.write(b).catch(() => {}); w.close().catch(() => {});
+  try { for (;;) { const { done, value } = await r.read(); if (done) break; partes.push(value); } } catch (_) {}  // bytes de sobra al final: se usa lo leído
+  return new Uint8Array(await new Blob(partes).arrayBuffer());
+}
+function ascii85(s) {
+  const o = []; let g = [];
+  for (const c of s.replace(/\s|~>[\s\S]*$/g, "")) {
+    if (c === "z" && !g.length) { o.push(0, 0, 0, 0); continue; }
+    g.push(c.charCodeAt(0) - 33);
+    if (g.length === 5) { const n = g.reduce((a, x) => a * 85 + x, 0); o.push(n >>> 24, n >>> 16 & 255, n >>> 8 & 255, n & 255); g = []; }
+  }
+  if (g.length > 1) { const k = g.length - 1; while (g.length < 5) g.push(84); const n = g.reduce((a, x) => a * 85 + x, 0); o.push(...[n >>> 24, n >>> 16 & 255, n >>> 8 & 255, n & 255].slice(0, k)); }
+  return new Uint8Array(o);
+}
+
+// Valores: número, "/Nombre", {t: texto}, {r: referencia}, lista, diccionario u {op: operador}
+class Lector {
+  constructor(s, p = 0) { this.s = s; this.p = p; }
+  m(r) { r.lastIndex = this.p; const m = r.exec(this.s); if (m) this.p = r.lastIndex; return m; }
+  leer() {
+    this.m(/(?:[\s\0]+|%[^\r\n]*)*/y);
+    const s = this.s, c = s[this.p];
+    if (c === undefined) return undefined;
+    let m;
+    if (c === "/") return this.m(/\/[^\s\0()<>[\]{}\/%]*/y)[0].replace(/#([0-9a-f]{2})/gi, (_, h) => String.fromCharCode(parseInt(h, 16)));
+    if (c === "(") return this.cadena();
+    if (s.startsWith("<<", this.p)) {
+      this.p += 2;
+      const d = {};
+      for (;;) { const k = this.leer(); if (typeof k !== "string") return d; d[k] = this.leer(); }
+    }
+    if (s.startsWith(">>", this.p)) { this.p += 2; return { op: ">>" }; }
+    if (c === "<") { const h = (this.m(/<([^>]*)>?/y)[1]).replace(/\s/g, ""); return { t: (h.length % 2 ? h + "0" : h).replace(/../g, x => String.fromCharCode(parseInt(x, 16))) }; }
+    if (c === "[") { this.p++; const l = []; for (;;) { const v = this.leer(); if (v === undefined || v.op === "]") return l; l.push(v); } }
+    if ((m = this.m(/(\d+)\s+\d+\s+R(?![A-Za-z])/y))) return { r: +m[1] };
+    if ((m = this.m(/[+-]*(?:\d+\.?\d*|\.\d+)/y))) return parseFloat(m[0].replace(/^[+-]*([+-])/, "$1"));
+    if ((m = this.m(/[^\s\0()<>[\]{}\/%]+/y))) return { op: m[0] };
+    this.p++;
+    return { op: c };
+  }
+  cadena() {
+    let n = 1, o = "";
+    for (this.p++; this.p < this.s.length; this.p++) {
+      let c = this.s[this.p];
+      if (c === "(") n++;
+      else if (c === ")" && --n === 0) { this.p++; break; }
+      else if (c === "\\") {
+        c = this.s[++this.p];
+        const m = /^[0-7]{1,3}/.exec(this.s.substr(this.p, 3));
+        if (m) { o += String.fromCharCode(parseInt(m[0], 8) & 255); this.p += m[0].length - 1; continue; }
+        if (c === "\r" || c === "\n") { if (c === "\r" && this.s[this.p + 1] === "\n") this.p++; continue; }
+        c = { n: "\n", r: "\r", t: "\t", b: "\b", f: "\f" }[c] || c;
+      }
+      o += c;
+    }
+    return { t: o };
+  }
+}
+
+async function abrirPdf(buf) {
+  const u = new Uint8Array(buf), s = aTexto(u), sitios = {}, vistos = {};
+  if (!s.slice(0, 1024).includes("%PDF")) throw new Error("no es un PDF válido");
+  if (/\/Encrypt\s+\d+\s+\d+\s+R|\/Encrypt\s*<</.test(s)) throw new Error("el PDF está protegido");
+  for (const m of s.matchAll(/(\d+)\s+\d+\s+obj\b/g)) sitios[m[1]] = m.index + m[0].length;
+  const val = v => v && v.r !== undefined ? objeto(v.r) : v;
+  function objeto(n) {
+    if (n in vistos) return vistos[n];
+    if (!(n in sitios)) return undefined;
+    vistos[n] = undefined;
+    const l = new Lector(s, sitios[n]), v = l.leer();
+    if (v && typeof v === "object" && !Array.isArray(v) && l.m(/\s*stream(?:\r\n|\n|\r)/y)) {
+      const tam = val(v["/Length"]);
+      let fin = l.p + tam;
+      if (!(tam >= 0) || !/^\s*endstream/.test(s.substr(fin, 14))) fin = s.indexOf("endstream", l.p);
+      v.crudo = u.subarray(l.p, fin < 0 ? u.length : fin);
+    }
+    return vistos[n] = v;
+  }
+  async function flujo(o) {
+    let b = o.crudo;
+    for (const f of [].concat(val(o["/Filter"]) || [])) {
+      const n = val(f);
+      if (n === "/FlateDecode" || n === "/Fl") b = await inflar(b);
+      else if (n === "/ASCII85Decode" || n === "/A85") b = ascii85(aTexto(b));
+      else return null;
+    }
+    return aTexto(b);
+  }
+  for (const n of Object.keys(sitios)) {
+    const o = objeto(n);
+    if (!o || o["/Type"] !== "/ObjStm" || !o.crudo) continue;
+    const t = await flujo(o) || "", l = new Lector(t), pares = [];
+    for (let i = val(o["/N"]); i > 0; i--) pares.push([l.leer(), l.leer()]);
+    for (const [k, d] of pares) if (!(k in sitios)) vistos[k] = new Lector(t, val(o["/First"]) + d).leer();
+  }
+  const raiz = Object.keys({ ...sitios, ...vistos }).map(objeto).filter(o => o && o["/Type"] === "/Catalog").pop();
+  const paginas = [];
+  (function bajar(n, h) {
+    n = val(n);
+    if (!n || paginas.length > 9) return;
+    h = { res: val(n["/Resources"]) || h.res, caja: val(n["/MediaBox"]) || h.caja };
+    if (n["/Kids"]) val(n["/Kids"]).forEach(k => bajar(k, h));
+    else paginas.push({ ...h, cont: n["/Contents"] });
+  })(raiz && raiz["/Pages"], {});
+  return { val, flujo, paginas };
+}
+
+const GLIFOS = { space: " ", bullet: "•", endash: "–", emdash: "—", hyphen: "-", minus: "-", quoteright: "’", quoteleft: "‘", quotedblleft: "“", quotedblright: "”", quotesingle: "'", quotedbl: '"', fi: "fi", fl: "fl", ff: "ff", ffi: "ffi", comma: ",", period: ".", colon: ":", semicolon: ";", slash: "/", bar: "|", at: "@", plus: "+", equal: "=", underscore: "_", ampersand: "&", percent: "%", degree: "°", ordmasculine: "º", ordfeminine: "ª", numbersign: "#", asterisk: "*", parenleft: "(", parenright: ")", bracketleft: "[", bracketright: "]", exclam: "!", exclamdown: "¡", question: "?", questiondown: "¿", periodcentered: "·", dotlessi: "ı", zero: "0", one: "1", two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8", nine: "9" };
+const ACENTOS = { acute: "\u0301", grave: "\u0300", circumflex: "\u0302", tilde: "\u0303", dieresis: "\u0308", cedilla: "\u0327", ring: "\u030a", caron: "\u030c" };
+function glifo(n) {
+  if (n.length === 1) return n;
+  if (n in GLIFOS) return GLIFOS[n];
+  let m = /^([A-Za-z])(acute|grave|circumflex|tilde|dieresis|cedilla|ring|caron)$/.exec(n);
+  if (m) return (m[1] + ACENTOS[m[2]]).normalize("NFC");
+  m = /^(?:uni|u)([0-9A-F]{4,6})$/.exec(n);
+  return m ? String.fromCodePoint(parseInt(m[1], 16)) : "";
+}
+function nombreLetra(base, familia) {
+  const n = base.replace(/^\//, "").replace(/^[A-Z]{6}\+/, "");
+  const estilo = { negrita: /bold|black|heavy|semibold|demi/i.test(n), cursiva: /italic|oblique/i.test(n) };
+  let f = familia || n.replace(/[-,_].*$/, "").replace(/(PS)?MT$/, "").replace(/PS$/, "").replace(/(Bold|Italic|Regular|Light|Medium|SemiBold)+$/, "");
+  if (!familia) f = f.replace(/([a-z])([A-Z])/g, "$1 $2");
+  return { ...estilo, nombre: { Helvetica: "Arial", Times: "Times New Roman", "Times New Roman": "Times New Roman", Courier: "Courier New" }[f.trim()] || f.trim() || "Arial" };
+}
+async function cargarLetra(pdf, ref) {
+  const { val, flujo } = pdf, d = val(ref) || {}, dos = d["/Subtype"] === "/Type0", h = dos ? val(val(d["/DescendantFonts"])[0]) : d;
+  const desc = val(h["/FontDescriptor"]) || {}, fam = val(desc["/FontFamily"]), mapa = {}, anchos = {};
+  const letra = nombreLetra(String(val(d["/BaseFont"]) || "/Arial"), fam && fam.t);
+  if (val(desc["/FontWeight"]) >= 600) letra.negrita = true;
+  let falta = val(desc["/MissingWidth"]) || 0;
+  if (dos) {
+    falta = val(h["/DW"]) ?? 1000;
+    const w = (val(h["/W"]) || []).map(val);
+    for (let i = 0; i < w.length;) {
+      if (Array.isArray(w[i + 1])) { w[i + 1].forEach((x, k) => { anchos[w[i] + k] = val(x); }); i += 2; }
+      else { for (let c = w[i]; c <= w[i + 1]; c++) anchos[c] = w[i + 2]; i += 3; }
+    }
+  } else {
+    (val(d["/Widths"]) || []).forEach((x, k) => { anchos[(val(d["/FirstChar"]) || 0) + k] = val(x); });
+    falta ||= 500;
+    const dec = new TextDecoder("windows-1252");
+    for (let c = 32; c < 256; c++) mapa[c] = dec.decode(new Uint8Array([c]));
+    const e = val(d["/Encoding"]);
+    let c = 0;
+    for (const x of (e && val(e["/Differences"])) || []) { const v = val(x); if (typeof v === "number") c = v; else mapa[c++] = glifo(v.slice(1)); }
+  }
+  const tu = val(d["/ToUnicode"]);
+  if (tu && tu.crudo) {
+    const t = await flujo(tu) || "", num = x => parseInt(x, 16);
+    const uni = x => { let o = ""; for (let i = 0; i + 4 <= x.length; i += 4) o += String.fromCharCode(num(x.substr(i, 4))); return o; };
+    for (const b of t.matchAll(/beginbfchar([\s\S]*?)endbfchar/g)) for (const m of b[1].matchAll(/<([^>]+)>\s*<([^>]*)>/g)) mapa[num(m[1])] = uni(m[2].replace(/\s/g, ""));
+    for (const b of t.matchAll(/beginbfrange([\s\S]*?)endbfrange/g)) for (const m of b[1].matchAll(/<([^>]+)>\s*<([^>]+)>\s*(?:<([^>]*)>|\[([^\]]*)\])/g)) {
+      const lista = m[4] && [...m[4].matchAll(/<([^>]*)>/g)].map(x => uni(x[1])), ini = m[3] && uni(m[3]);
+      for (let c = num(m[1]), i = 0; c <= num(m[2]) && i < 65536; c++, i++) mapa[c] = lista ? lista[i] || "" : ini.slice(0, -1) + String.fromCharCode(ini.charCodeAt(ini.length - 1) + i);
+    }
+  }
+  const escala = d["/Subtype"] === "/Type3" ? Math.abs((val(d["/FontMatrix"]) || [0.001])[0]) : 0.001;
+  return { ...letra, dos, texto: c => mapa[c] ?? "", ancho: c => (anchos[c] ?? falta) * escala };
+}
+
+const PUNTO = { nombre: "Arial", negrita: false, cursiva: false };
+const por = (m, n) => [m[0] * n[0] + m[1] * n[2], m[0] * n[1] + m[1] * n[3], m[2] * n[0] + m[3] * n[2], m[2] * n[1] + m[3] * n[3], m[4] * n[0] + m[5] * n[2] + n[4], m[4] * n[1] + m[5] * n[3] + n[5]];
+const enPunto = (m, x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
+const hex2 = l => l.map(x => Math.round(Math.max(0, Math.min(1, x)) * 255).toString(16).padStart(2, "0")).join("").toUpperCase();
+const colorDe = a => a.length === 1 ? hex2([a[0], a[0], a[0]]) : a.length === 3 ? hex2(a) : a.length === 4 ? hex2(a.slice(0, 3).map(c => (1 - c) * (1 - a[3]))) : null;
+const luz = c => (parseInt(c.slice(0, 2), 16) * 3 + parseInt(c.slice(2, 4), 16) * 6 + parseInt(c.slice(4), 16)) / 2550;
+
+async function leerPagina(pdf, pag) {
+  const { val, flujo } = pdf, letras = new Map(), R = { textos: [], cajas: [], fotos: [], perdidas: 0 };
+  let cont = "";
+  const c0 = val(pag.cont);
+  for (const c of Array.isArray(c0) ? c0 : [c0]) { const o = val(c); if (o && o.crudo) cont += (await flujo(o) || "") + "\n"; }
+  const [x0, y0] = (pag.caja || [0, 0]).map(val);
+  async function correr(texto, res, ctm, nivel) {
+    const l = new Lector(texto), pila = [];
+    let e = { ctm, col: "000000", tra: "000000", lw: 1, letra: null, tam: 1, tc: 0, tw: 0, tz: 1, tl: 0, ts: 0 }, tm = [1, 0, 0, 1, 0, 0], tlm = tm, a = [], camino = [], punto = null, curva = false;
+    const caja = (x, y, w, h, color) => {
+      const p = enPunto(e.ctm, x, y), q = enPunto(e.ctm, x + w, y + h);
+      R.cajas.push({ x: Math.min(p[0], q[0]), y: Math.min(p[1], q[1]), x2: Math.max(p[0], q[0]), y2: Math.max(p[1], q[1]), color });
+    };
+    const mostrar = t => {
+      if (!e.letra) return;
+      const paso = e.letra.dos ? 2 : 1, m0 = por([1, 0, 0, 1, 0, e.ts], por(tm, e.ctm));
+      let o = "", av = 0, util = 0;
+      for (let i = 0; i + paso <= t.length; i += paso) {
+        const c = paso === 2 ? t.charCodeAt(i) << 8 | t.charCodeAt(i + 1) : t.charCodeAt(i), g = e.letra.texto(c);
+        o += g;
+        const w = (e.letra.ancho(c) * e.tam + (paso === 1 && c === 32 ? e.tw : 0)) * e.tz;
+        av += w + e.tc * e.tz;
+        if (g.trim()) util = av - e.tc * e.tz;
+      }
+      tm = por([1, 0, 0, 1, av, 0], tm);
+      const alto = Math.hypot(m0[2], m0[3]) * e.tam, limpio = o.replace(/[\0-\x1f\u200b\ufeff]/g, "").replace(/\u00a0/g, " ");
+      if (!limpio || Math.abs(m0[1]) > 0.05 * Math.abs(m0[0]) || alto < 2) return;
+      R.textos.push({ x: m0[4], y: m0[5], x2: enPunto(m0, limpio.trim() ? util : av, 0)[0], tam: alto, letra: e.letra, col: e.col, t: limpio });
+    };
+    const rellenar = color => {
+      if (curva && camino.every(c => c.w === undefined)) {  // viñeta dibujada como un círculo pequeño
+        const q = camino.map(c => enPunto(e.ctm, c.x, c.y)), xs = q.map(c => c[0]), ys = q.map(c => c[1]), x = Math.min(...xs), y = Math.min(...ys), d = Math.max(...xs) - x, a = Math.max(...ys) - y;
+        if (d > 1.5 && d < 6 && Math.abs(d - a) < 0.15 * d) R.textos.push({ x, y: y + a / 2 - d, x2: x + d, tam: d / 0.36, letra: PUNTO, col: color, t: "•" });
+        return;
+      }
+      for (const c of camino) if (c.w !== undefined) caja(c.x, c.y, c.w, c.h, color);
+      const ps = camino.filter(c => c.w === undefined);
+      if (!curva && ps.length >= 4 && ps.length <= 5) {
+        const xs = ps.map(p => p.x), ys = ps.map(p => p.y), x = Math.min(...xs), y = Math.min(...ys);
+        if (new Set(xs.map(v => v.toFixed(1))).size === 2 && new Set(ys.map(v => v.toFixed(1))).size === 2) caja(x, y, Math.max(...xs) - x, Math.max(...ys) - y, color);
+      }
+    };
+    const trazar = () => {
+      for (let i = 1; i < camino.length; i++) {
+        const p = camino[i - 1], q = camino[i];
+        if (p.w === undefined && q.w === undefined && q.sigue && Math.abs(p.y - q.y) < 0.5) caja(Math.min(p.x, q.x), p.y - e.lw / 2, Math.abs(q.x - p.x), e.lw, e.tra);
+      }
+    };
+    for (let v; (v = l.leer()) !== undefined;) {
+      if (v === null || typeof v !== "object" || v.op === undefined) { a.push(v); continue; }
+      const n = a.filter(x => typeof x === "number"), ult = a[a.length - 1];
+      switch (v.op) {
+        case "q": pila.push({ ...e }); break;
+        case "Q": if (pila.length) e = pila.pop(); break;
+        case "cm": e.ctm = por(n, e.ctm); break;
+        case "w": e.lw = n[0]; break;
+        case "g": case "rg": case "k": case "sc": case "scn": e.col = colorDe(n) || e.col; break;
+        case "G": case "RG": case "K": case "SC": case "SCN": e.tra = colorDe(n) || e.tra; break;
+        case "cs": e.col = "000000"; break;
+        case "CS": e.tra = "000000"; break;
+        case "BT": tm = tlm = [1, 0, 0, 1, 0, 0]; break;
+        case "Tf": {
+          const r = (val(res && res["/Font"]) || {})[a[0]], k = r && r.r !== undefined ? r.r : r;
+          if (r && !letras.has(k)) letras.set(k, await cargarLetra(pdf, r));
+          e.letra = letras.get(k) || null; e.tam = n[0]; break;
+        }
+        case "Tc": e.tc = n[0]; break;
+        case "Tw": e.tw = n[0]; break;
+        case "Tz": e.tz = n[0] / 100; break;
+        case "TL": e.tl = n[0]; break;
+        case "Ts": e.ts = n[0]; break;
+        case "Tm": tm = tlm = n; break;
+        case "TD": e.tl = -n[1];  // sigue como Td
+        case "Td": tm = tlm = por([1, 0, 0, 1, n[0], n[1]], tlm); break;
+        case "'": case '"': if (v.op === '"') { e.tw = n[0]; e.tc = n[1]; }
+        case "T*": tm = tlm = por([1, 0, 0, 1, 0, -e.tl], tlm); if (v.op !== "T*" && ult) mostrar(ult.t); break;
+        case "Tj": if (ult) mostrar(ult.t); break;
+        case "TJ": for (const x of ult || []) { if (typeof x === "number") tm = por([1, 0, 0, 1, -x / 1000 * e.tam * e.tz, 0], tm); else if (x.t) mostrar(x.t); } break;
+        case "re": camino.push({ x: n[0], y: n[1], w: n[2], h: n[3] }); break;
+        case "m": camino.push({ x: n[0], y: n[1] }); break;
+        case "l": camino.push({ x: n[0], y: n[1], sigue: true }); break;
+        case "c": case "v": case "y": curva = true; camino.push({ x: n[n.length - 2], y: n[n.length - 1] }); break;
+        case "f": case "F": case "f*": rellenar(e.col); camino = []; curva = false; break;
+        case "B": case "B*": case "b": case "b*": rellenar(e.col); camino = []; curva = false; break;
+        case "S": case "s": trazar(); camino = []; curva = false; break;
+        case "n": camino = []; curva = false; break;
+        case "BI": { const f = /\sEI(?=\s)/g; f.lastIndex = l.p; const m = f.exec(texto); l.p = m ? f.lastIndex : texto.length; R.perdidas++; break; }
+        case "Do": {
+          const o = val((val(res && res["/XObject"]) || {})[a[0]]);
+          if (!o || !o.crudo) break;
+          if (o["/Subtype"] === "/Form") { if (nivel < 6) await correr(await flujo(o) || "", val(o["/Resources"]) || res, por((val(o["/Matrix"]) || [1, 0, 0, 1, 0, 0]).map(val), e.ctm), nivel + 1); break; }
+          const f = [].concat(val(o["/Filter"]) || []).map(val), p = enPunto(e.ctm, 0, 0), q = enPunto(e.ctm, 1, 1);
+          if (f.length === 1 && f[0] === "/DCTDecode") R.fotos.push({ x: Math.min(p[0], q[0]), y: Math.min(p[1], q[1]), x2: Math.max(p[0], q[0]), y2: Math.max(p[1], q[1]), datos: o.crudo });
+          else R.perdidas++;
+        }
+      }
+      a = [];
+    }
+  }
+  await correr(cont, pag.res, [1, 0, 0, 1, -x0, -y0], 0);
+  return R;
+}
+
+// ---------- De trozos sueltos a líneas y párrafos ----------
+const VINETA = /^[•●▪■□◦○‣∙·➢➤✓✔\uf000-\uf0ff]$/;
+function enLineas(textos) {
+  const lineas = [];
+  for (const t of [...textos].sort((a, b) => b.y - a.y || a.x - b.x)) {
+    const l = lineas.find(q => Math.abs(q.y - t.y) < 0.3 * Math.min(q.tam, t.tam));
+    if (l) { l.ps.push(t); l.tam = Math.max(l.tam, t.tam); } else lineas.push({ y: t.y, tam: t.tam, ps: [t] });
+  }
+  for (const l of lineas) {
+    l.ps.sort((a, b) => a.x - b.x);
+    l.segs = [];
+    let seg = null, ant = null;
+    for (const p of l.ps) {
+      if (!p.t.trim()) { if (ant && p.x - ant.x2 < 1.5 * p.tam) ant.esp = true; continue; }
+      if (ant && ant.t === p.t && Math.abs(ant.x - p.x) < 0.7) continue;  // negrita simulada: el mismo texto dos veces
+      const hueco = ant ? p.x - ant.x2 : 0, v = VINETA.test(p.t.trim());
+      if (!seg || hueco > Math.max(1.8 * p.tam, 14)) { seg = { x: p.x, ps: [] }; l.segs.push(seg); }
+      else if (seg.ps.length && (hueco > 0.15 * p.tam || ant.esp) && !/\s$/.test(ant.t) && !/^\s/.test(p.t)) ant.t += " ";
+      if (v) p.vineta = true;
+      seg.ps.push(p); seg.x2 = p.x2; ant = p;
+    }
+  }
+  return lineas.filter(l => l.segs.length).map(l => ({ y: l.y, segs: l.segs }));
+}
+const medir = l => { l.x = l.segs[0].x; l.x2 = l.segs[l.segs.length - 1].x2; l.tam = Math.max(...l.segs.flatMap(s => s.ps.map(p => p.tam))); return l; };
+
+function buscarColumnas(lineas) {
+  const L = Math.min(...lineas.map(l => l.x)), A = Math.max(...lineas.map(l => l.x2)) - L;
+  let mejor = null;
+  for (let x = L + 0.2 * A; x < L + 0.8 * A; x += 2) {
+    let c = -1;
+    lineas.forEach((l, i) => { if (l.segs.some(s => s.x < x && s.x2 > x)) c = i; });
+    const zona = lineas.slice(c + 1), izq = zona.filter(l => l.segs.some(s => s.x2 <= x)), der = zona.filter(l => l.segs.some(s => s.x >= x));
+    if (izq.length < 5 || der.length < 5 || zona.length < 0.45 * lineas.length) continue;
+    // Fechas a la derecha de cada título no son una columna: siempre comparten renglón con algo a la izquierda
+    if (der.filter(l => izq.includes(l)).length > 0.75 * der.length && der.every(l => l.segs.filter(s => s.x >= x).every(s => s.x2 - s.x < 0.3 * A))) continue;
+    if (!mejor || c < mejor.c) mejor = { c, a: x, b: x }; else if (c === mejor.c && x - mejor.b <= 2) mejor.b = x;
+  }
+  if (!mejor) return null;
+  const corte = (mejor.a + mejor.b) / 2, lado = f => lineas.slice(mejor.c + 1).map(l => ({ y: l.y, segs: l.segs.filter(f) })).filter(l => l.segs.length).map(medir);
+  return { arriba: lineas.slice(0, mejor.c + 1), izq: lado(s => s.x2 <= corte), der: lado(s => s.x > corte), corte };
+}
+
+function enParrafos(lineas, L, R) {
+  const ps = [];
+  let q = null;
+  for (const l of lineas) {
+    const s0 = l.segs[0], p0 = s0.ps[0];
+    let vin = null, xt = l.x;
+    if (p0.vineta || (/^[-–o]$/.test(p0.t.trim()) && (s0.ps.length > 1 || l.segs.length > 1) && l.tam < 14)) {
+      vin = p0; s0.ps.shift();
+      if (!s0.ps.length) l.segs.shift();
+      if (!l.segs.length) { s0.ps.push(p0); l.segs.push(s0); vin = null; } else xt = l.segs[0].x = l.segs[0].ps[0].x;
+    } else {
+      const m = /^([•●▪■◦○‣∙➢➤✓✔\uf0b7\uf0a7])\s*(?=\S)/.exec(p0.t);
+      if (m) { vin = { ...p0, t: m[1] }; p0.t = p0.t.slice(m[0].length); xt = p0.x += p0.tam * 0.9; }
+    }
+    const prim = l.segs[0].ps[0], palabra = (prim.t.trim().split(/\s+/)[0].length / Math.max(1, prim.t.length)) * (prim.x2 - prim.x), u = q && q.ls[q.ls.length - 1];
+    const centro = l.segs.length === 1 && !vin && Math.abs((l.x - L) - (R - l.x2)) < 5 && l.x - L > 0.06 * (R - L);
+    const paso = u ? u.y - l.y : 0;
+    const sigue = q && !vin && l.segs.length === 1 && !q.tabs && !centro && !q.centro && Math.abs(u.tam - l.tam) < 0.4 && paso < 1.9 * l.tam &&
+      (q.ls.length < 2 || Math.abs(paso - q.paso) < 0.15 * q.paso) && u.x2 + palabra + 0.2 * l.tam > R - 0.03 * (R - L) && (Math.abs(l.x - q.xt) < 3 || (q.ls.length === 1 && !q.vin && Math.abs(l.x - L) < 3)) &&
+      !(u.segs[0].ps[0].letra.negrita && u.segs[0].ps.every(p => p.letra.negrita) !== l.segs[0].ps.every(p => p.letra.negrita));
+    if (sigue) { if (q.ls.length === 1) { q.paso = paso; q.primera = q.xt - l.x; q.xt = l.x; } q.ls.push(l); }
+    else { q = { ls: [l], vin, xt, primera: 0, centro, tabs: l.segs.length > 1, paso: 0 }; ps.push(q); }
+  }
+  for (const p of ps) {
+    const a = p.ls[0], z = p.ls[p.ls.length - 1];
+    p.tam = Math.max(...p.ls.map(l => l.tam)); p.paso ||= 1.2 * p.tam;
+    p.y = a.y; p.yf = z.y;
+    p.jc = p.centro ? "center" : !p.tabs && !p.vin && a.x - L > 0.4 * (R - L) && Math.abs(R - a.x2) < 3 ? "right" : p.ls.length > 2 && p.ls.slice(0, -1).every(l => R - l.x2 < 2) ? "both" : "";
+  }
+  return ps;
+}
+
+// ---------- Escribir el Word ----------
+const escX = t => t.replace(/[&<>"]/g, c => "&#" + c.charCodeAt(0) + ";").replace(/[\0-\x08\x0b\x0c\x0e-\x1f]/g, "");
+const tw = x => Math.round(x * 20), emu = x => Math.round(x * 12700);
+function tramo(p, t) {
+  return `<w:r><w:rPr><w:rFonts w:ascii="${escX(p.letra.nombre)}" w:hAnsi="${escX(p.letra.nombre)}" w:cs="${escX(p.letra.nombre)}"/>${p.letra.negrita ? "<w:b/>" : ""}${p.letra.cursiva ? "<w:i/>" : ""}<w:color w:val="${p.col}"/><w:sz w:val="${Math.round(p.tam * 2)}"/><w:szCs w:val="${Math.round(p.tam * 2)}"/>${p.sub ? '<w:u w:val="single"/>' : ""}</w:rPr>${t === "\t" ? "<w:tab/>" : `<w:t xml:space="preserve">${escX(t)}</w:t>`}</w:r>`;
+}
+function textoDe(p) {
+  const o = [];
+  const poner = (q, t) => {
+    const u = o[o.length - 1];
+    if (u && t !== "\t" && u.t !== "\t" && u.p.letra === q.letra && u.p.col === q.col && Math.abs(u.p.tam - q.tam) < 0.3 && !u.p.sub === !q.sub) u.t += t; else o.push({ p: q, t });
+  };
+  p.ls.forEach((l, i) => l.segs.forEach((s, j) => {
+    if (j) poner(s.ps[0], "\t");
+    s.ps.forEach((q, k) => {
+      let t = q.t;
+      if (i && !j && !k && o.length && !/\s$/.test(o[o.length - 1].t)) { if (/[a-záéíóúñ]\u00ad$/.test(o[o.length - 1].t)) o[o.length - 1].t = o[o.length - 1].t.slice(0, -1); else poner(p.ls[i - 1].segs.at(-1).ps.at(-1), " "); }
+      poner(q, t);
+    });
+  }));
+  return o.map(x => tramo(x.p, x.t)).join("");
+}
+function escribir(ps, L, R, yAnt) {
+  let x = "";
+  for (const p of ps) {
+    const izq = Math.max(0, p.xt - L), a = p.ls[0];
+    const tabs = p.vin ? [`<w:tab w:val="left" w:pos="${tw(izq)}"/>`] : [];
+    if (p.tabs) a.segs.slice(1).forEach(s => tabs.push(Math.abs(R - s.x2) < 6 ? `<w:tab w:val="right" w:pos="${tw(R - L)}"/>` : `<w:tab w:val="left" w:pos="${tw(s.x - L)}"/>`));
+    const antes = yAnt === null ? 0 : Math.max(0, yAnt - p.y - p.paso);
+    const ind = p.jc === "center" || p.jc === "right" ? "" : p.vin ? `<w:ind w:left="${tw(izq)}" w:hanging="${tw(Math.max(0, p.xt - Math.max(L, p.vin.x)))}"/>` : `<w:ind w:left="${tw(izq)}"${Math.abs(p.primera) > 2 ? (p.primera > 0 ? ` w:firstLine="${tw(p.primera)}"` : ` w:hanging="${tw(-p.primera)}"`) : ""}/>`;
+    x += `<w:p><w:pPr><w:widowControl w:val="0"/>${p.linea ? `<w:pBdr><w:bottom w:val="single" w:sz="${Math.max(2, Math.min(48, Math.round(p.linea.h * 8)))}" w:space="${Math.round(p.linea.d)}" w:color="${p.linea.color}"/></w:pBdr>` : ""}${p.fondo ? `<w:shd w:val="clear" w:color="auto" w:fill="${p.fondo}"/>` : ""}${tabs.length ? `<w:tabs>${tabs.join("")}</w:tabs>` : ""}<w:spacing w:before="${tw(antes)}" w:after="0" w:line="${tw(p.paso)}" w:lineRule="exact"/>${ind}${p.jc ? `<w:jc w:val="${p.jc}"/>` : ""}</w:pPr>`;
+    if (p.vin) { const v = { ...p.vin, letra: { ...p.vin.letra, nombre: "Arial" } }; x += tramo(v, /[\uf000-\uf0ff]/.test(v.t) ? "•" : v.t.trim()) + tramo(v, "\t"); }
+    x += textoDe(p) + "</w:p>";
+    yAnt = p.yf - (p.linea ? Math.round(p.linea.d) + p.linea.h : 0);
+  }
+  return x;
+}
+const mini = (dentro, salto) => `<w:p><w:pPr>${salto ? "<w:pageBreakBefore/>" : ""}<w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr>${dentro}</w:p>`;
+function flotante(n, c, alto, foto) {
+  const w = emu(c.x2 - c.x), h = emu(c.y2 - c.y), forma = `<a:xfrm><a:off x="0" y="0"/><a:ext cx="${w}" cy="${h}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom>`;
+  const g = foto ? `<a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${n}" name="Foto ${n}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${foto}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr>${forma}</pic:spPr></pic:pic></a:graphicData>`
+    : `<a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><wps:wsp><wps:cNvSpPr/><wps:spPr>${forma}<a:solidFill><a:srgbClr val="${c.color}"/></a:solidFill><a:ln><a:noFill/></a:ln></wps:spPr><wps:bodyPr/></wps:wsp></a:graphicData>`;
+  const d = `<w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="${n}" behindDoc="${foto ? 0 : 1}" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>${emu(c.x)}</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>${emu(alto - c.y2)}</wp:posOffset></wp:positionV><wp:extent cx="${w}" cy="${h}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="${n}" name="Objeto ${n}"/><wp:cNvGraphicFramePr/><a:graphic>${g}</a:graphic></wp:anchor></w:drawing>`;
+  return `<w:r>${foto ? d : `<mc:AlternateContent><mc:Choice Requires="wps">${d}</mc:Choice></mc:AlternateContent>`}</w:r>`;
+}
+
+async function pdfAWord(buf) {
+  const pdf = await abrirPdf(buf), hojas = [];
+  for (const p of pdf.paginas) {
+    const caja = (p.caja || [0, 0, 595, 842]).map(pdf.val), r = await leerPagina(pdf, p);
+    hojas.push({ ...r, ancho: caja[2] - caja[0], alto: caja[3] - caja[1], lineas: enLineas(r.textos).map(medir) });
+  }
+  const conTexto = hojas.filter(h => h.lineas.length);
+  if (!conTexto.length || conTexto.reduce((s, h) => s + h.textos.reduce((n, t) => n + t.t.trim().length, 0), 0) < 60) throw new Error("el PDF es una imagen escaneada, sin texto");
+  // Márgenes comunes a todas las hojas
+  const L = Math.min(...conTexto.flatMap(h => h.lineas.map(l => l.x))), R = Math.max(...conTexto.flatMap(h => h.lineas.map(l => l.x2)));
+  const arriba = Math.max(0, Math.min(...conTexto.map(h => h.alto - h.lineas[0].y - 0.96 * h.lineas[0].tam)));
+  const abajo = Math.max(14, 0.6 * Math.min(...conTexto.map(h => h.lineas.at(-1).y)));
+  let cuerpo = "", id = 1, perdidas = 0;
+  const fotos = [];
+  conTexto.forEach((h, n) => {
+    perdidas += h.perdidas;
+    const cajas = h.cajas.filter((c, i) => c.x2 - c.x > 1 && c.y2 - c.y > 0 && (luz(c.color) < 0.985 || h.cajas.slice(0, i).some(o => luz(o.color) < 0.75 && o.x <= c.x + 1 && o.x2 >= c.x2 - 1 && o.y <= c.y && o.y2 >= c.y2)) && c.x < h.ancho && c.x2 > 0 && c.y < h.alto && c.y2 > 0);
+    for (const t of h.textos) {
+      const y = t.y + 0.3 * t.tam;
+      if (luz(t.col) > 0.8 && !cajas.some(c => c.x <= t.x + 1 && c.x2 >= t.x2 - 1 && c.y <= y && c.y2 >= y && luz(c.color) < 0.75) && !h.fotos.some(c => c.x <= t.x && c.x2 >= t.x2 && c.y <= y && c.y2 >= y)) t.col = "000000";
+    }
+    // Subrayados
+    const finas = cajas.filter(c => c.y2 - c.y <= 3).filter(c => {
+      const b = h.textos.filter(t => t.t.trim() && c.x >= t.x - 2 - (c.x2 - c.x) && c.x <= t.x + 2 && t.y - c.y > -1 && t.y - c.y < 0.3 * t.tam && c.x2 >= t.x2 - 2);
+      const l = b.length && h.lineas.find(q => Math.abs(q.y - b[0].y) < 1);
+      if (!l || !l.segs.some(s => c.x >= s.x - 2 && c.x2 <= s.x2 + 2)) return true;
+      b.forEach(t => { t.sub = true; });
+      return false;
+    });
+    const col = buscarColumnas(h.lineas), grupos = [];
+    const grupo = (ls, a, b) => { const g = { ps: enParrafos(ls, a, b), L: a, R: b }; grupos.push(g); return g; };
+    const alto0 = grupo(col ? col.arriba : h.lineas, L, R);
+    const xi = col && Math.min(...col.izq.map(l => l.x)), xd = col && Math.min(...col.der.map(l => l.x));
+    const izq = col && grupo(col.izq, xi, Math.max(...col.izq.map(l => l.x2), ...finas.filter(c => Math.abs(c.x - xi) < 4 && c.x2 < xd - 4).map(c => c.x2))), der = col && grupo(col.der, xd, Math.max(...col.der.map(l => l.x2)));
+    // Rayas: van pegadas al párrafo de arriba para moverse con el texto
+    const sueltas = [];
+    for (const c of finas) {
+      let m = null;
+      for (const g of grupos) for (const p of g.ps) { const d = p.yf - c.y2; if (d > -1 && d < 16 && c.x < g.R && c.x2 > g.L && c.x2 - c.x > 0.25 * (g.R - g.L) && (!m || d < m.d)) m = { d, p }; }
+      if (m && !m.p.linea) m.p.linea = { h: Math.max(0.25, c.y2 - c.y), color: c.color, d: Math.max(0, Math.min(31, m.d - 0.2 * m.p.paso)) }; else if (!m) sueltas.push(c);
+    }
+    for (const c of cajas.filter(c => c.y2 - c.y > 3)) {
+      const dentro = c.y2 - c.y < 45 ? grupos.flatMap(g => g.ps.filter(p => c.x <= g.L + 8 && c.x2 >= g.R - 8 && p.y > c.y && p.y < c.y2)) : [];
+      if (dentro.length) dentro.forEach(p => { p.fondo = c.color; }); else sueltas.push(c);
+    }
+    let flota = sueltas.slice(0, 120).map(c => flotante(id++, { ...c, x: Math.max(0, c.x), y: Math.max(0, c.y), x2: Math.min(h.ancho, c.x2), y2: Math.min(h.alto, c.y2) }, h.alto)).join("");
+    for (const f of h.fotos) { fotos.push(f.datos); flota += flotante(id++, f, h.alto, "rId" + fotos.length); }
+    const nueva = n > 0 && (flota || col);
+    if (flota || nueva) cuerpo += mini(flota, nueva);
+    const y0 = n && !nueva ? null : h.alto - arriba;  // borde superior del texto
+    cuerpo += escribir(alto0.ps, L, R, y0 === null ? null : y0 + 0.2 * (alto0.ps[0] ? alto0.ps[0].paso : 0));
+    if (col) {
+      const yb = alto0.ps.length ? alto0.ps.at(-1).yf - (alto0.ps.at(-1).linea ? alto0.ps.at(-1).linea.d + alto0.ps.at(-1).linea.h : 0) : h.alto - arriba, a1 = tw(xd - xi), a2 = tw(Math.max(R, der.R) - xd + 4);
+      const celda = (g, a) => `<w:tc><w:tcPr><w:tcW w:w="${a}" w:type="dxa"/></w:tcPr>${escribir(g.ps, g.L, g.R, yb)}</w:tc>`;
+      // La celda izquierda termina donde empieza la otra, pero su texto respeta su propio ancho
+      cuerpo += `<w:tbl><w:tblPr><w:tblW w:w="${a1 + a2}" w:type="dxa"/><w:tblInd w:w="${tw(xi - L)}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="${a1}"/><w:gridCol w:w="${a2}"/></w:tblGrid><w:tr>${celda(izq, a1).replace("</w:tcPr>", `<w:tcMar><w:right w:w="${Math.max(0, tw(xd - izq.R) - 40)}" w:type="dxa"/></w:tcMar></w:tcPr>`)}${celda(der, a2)}</w:tr></w:tbl>${mini("")}`;
+    }
+  });
+  const h = conTexto[0], ns = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"';
+  const cab = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', of = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/", pk = "http://schemas.openxmlformats.org/package/2006/";
+  const partes = [
+    ["[Content_Types].xml", `${cab}<Types xmlns="${pk}content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="jpg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`],
+    ["_rels/.rels", `${cab}<Relationships xmlns="${pk}relationships"><Relationship Id="rId1" Type="${of}officeDocument" Target="word/document.xml"/></Relationships>`],
+    ["word/document.xml", `${cab}<w:document ${ns}><w:body>${cuerpo}<w:sectPr><w:pgSz w:w="${tw(h.ancho)}" w:h="${tw(h.alto)}"/><w:pgMar w:top="${tw(arriba)}" w:right="${Math.max(0, tw(h.ancho - R) - 20)}" w:bottom="${tw(abajo)}" w:left="${tw(L)}" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>`],
+    ["word/_rels/document.xml.rels", `${cab}<Relationships xmlns="${pk}relationships">${fotos.map((_, i) => `<Relationship Id="rId${i + 1}" Type="${of}image" Target="media/f${i + 1}.jpg"/>`).join("")}</Relationships>`],
+    ...fotos.map((f, i) => [`word/media/f${i + 1}.jpg`, f])
+  ];
+  const zip = [];
+  for (const [nombre, c] of partes) {
+    const b = typeof c === "string" ? new TextEncoder().encode(c) : c;
+    zip.push({ nombre: aBytes(nombre), metodo: 8, crc: crc32(b), real: b.length, datos: await pasar(b, CompressionStream) });
+  }
+  return { datos: await cerrarZip(zip).arrayBuffer(), perdidas };
+}
+
+// ---------- Leer datos del CV ----------
+const SABERES = ["PLC", "TIA Portal", "SCADA", "HMI", "AutoCAD", "Inventor", "SolidWorks", "Fusion 360", "Revit", "EPLAN", "CADe SIMU", "MATLAB", "Simulink", "LabVIEW", "Python", "C++", "Java", "JavaScript", "SQL", "Power BI", "Excel", "Office", "Arduino", "ESP32", "Raspberry Pi", "ROS", "OpenCV", "Proteus", "Altium", "KiCad", "Variadores de frecuencia", "Tableros eléctricos", "Neumática", "Hidráulica", "Instrumentación", "Mantenimiento", "Soldadura", "SAP", "Git", "Linux", "Inglés"];
+const tiene = (texto, s) => new RegExp("(^|[^a-z0-9])" + norm(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "($|[^a-z0-9+#])").test(norm(texto));
+function detectar(ps, dePdf) {
+  const lineas = ps.map(p => p.texto).filter(Boolean), todo = lineas.join("\n");
+  const uno = r => ((todo.match(r) || [])[1] || (todo.match(r) || [])[0] || "").trim();
+  const i = lineas.findIndex(l => /^(perfil|resumen|sobre m[ií]|acerca de m[ií]|objetivo|extracto|presentaci[oó]n)( profesional| personal| laboral)?:?$/i.test(l));
+  const parrafo = i >= 0 && (lineas[i + 1] || "").length >= 40 ? lineas[i + 1] : "";
+  const carrera = uno(/Ingenier[ií]a(?: (?:de|en|y))?(?: [A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑáéíóúñ]+){1,3}/), casa = uno(/(?:Universidad(?: (?:de|del|la|las|los|y|[A-ZÁÉÍÓÚÑ][A-Za-záéíóúñÁÉÍÓÚÑ]+))+|SENATI|TECSUP)/);
+  const ciclo = uno(/((?:\d{1,2}(?:°|º|vo|mo|no|to|er)?|[IVX]+|primer|segundo|tercer|cuarto|quinto|sexto|s[eé]ptimo|octavo|noveno|d[eé]cimo) ciclo)/i);
+  return {
+    nombre: ((dePdf ? [...ps].sort((a, b) => b.tam - a.tam).map(p => p.texto) : lineas).find(l => /^[\p{L}.' ]{6,60}$/u.test(l) && l.split(/\s+/).length >= 2 && !/curr[ií]culum|hoja de vida/i.test(l)) || "").toLowerCase().replace(/(^|\s)\p{L}/gu, c => c.toUpperCase()),
+    correo: uno(/[\w.%+-]+@[\w.-]+\.[a-z]{2,}/i), telefono: uno(/(?:\+?51[\s-]?)?9\d{2}[\s-]?\d{3}[\s-]?\d{3}/),
+    linkedin: uno(/(?:https?:\/\/)?(?:www\.)?linkedin\.com\/in\/[\w%-]+/i),
+    soy: carrera ? `estudiante de ${ciclo ? ciclo + " de " : ""}${carrera}${casa ? " en " + (/^Uni/.test(casa) ? "la " : "") + casa : ""}` : "",
+    saberes: SABERES.filter(s => tiene(todo, s)).join(", "), perfil: parrafo, parrafo
+  };
+}
+
+// ---------- Textos para cada puesto ----------
+const SIN_NOMBRE = /importante empresa|empresa del sector|convocatoria publicada|confidencial|reconocida empresa|empresa en computrabajo/i;
+const punto = t => /[.!?]$/.test(t) ? t : t + ".";
+const juntar = l => l.length > 1 ? l.slice(0, -1).join(", ") + " y " + l[l.length - 1] : l[0] || "";
+function puesto(x) {
+  const nombre = /convocatoria publicada/i.test(x.company) ? "Prácticas preprofesionales" : String(x.title).replace(/^[ •·-]+/, "").trim();
+  const empresa = !x.company || SIN_NOMBRE.test(x.company) ? "" : x.company.trim();
+  const todos = String(datos.saberes || "").split(",").map(s => s.trim()).filter(Boolean);
+  const afines = todos.filter(s => tiene(x.title + " " + x.summary, s));
+  return { nombre, empresa, afines, saberes: [...afines, ...todos.filter(s => !afines.includes(s))] };
+}
+function perfilPara(x) {
+  const p = puesto(x), en = p.empresa ? " en " + p.empresa : "";
+  const inicio = datos.perfil ? punto(datos.perfil.trim()) : [datos.soy ? punto(datos.soy[0].toUpperCase() + datos.soy.slice(1)) : "", p.saberes.length ? `Tengo conocimientos en ${juntar(p.saberes.slice(0, 7))}.` : ""].join(" ").trim();
+  const uso = datos.perfil && p.afines.length ? `, donde puedo aplicar mis conocimientos en ${juntar(p.afines.slice(0, 4))}` : "";
+  return `${inicio} Busco aportar${en} en el puesto de ${p.nombre}${uso}.`.trim();
+}
+function correoPara(x) {
+  const p = puesto(x);
+  return { asunto: `Postulación: ${p.nombre}${datos.nombre ? " - " + datos.nombre : ""}`,
+    cuerpo: [`Estimado equipo de ${p.empresa || "Recursos Humanos"}:`,
+      `Les escribo para postular${p.empresa ? " en " + p.empresa : ""} a la vacante de ${p.nombre}.${datos.soy ? " Soy " + punto(datos.soy) : ""}`,
+      p.saberes.length ? `Tengo conocimientos en ${juntar(p.saberes.slice(0, 8))}.` : "",
+      "Adjunto mi CV. Agradezco su tiempo y espero su respuesta.",
+      ["Atentamente,", datos.nombre, datos.telefono && "Tel.: " + datos.telefono, datos.correo && "Correo: " + datos.correo, datos.linkedin && "LinkedIn: " + datos.linkedin].filter(Boolean).join("\n")
+    ].filter(Boolean).join("\n\n") };
+}
+
+// ---------- Ventanas ----------
+const CAMPOS = ["nombre", "correo", "telefono", "linkedin", "soy", "saberes", "perfil"];
+let nuevo = null, actual = null;
+const abrir = id => $(id).classList.add("open");
+const cerrar = () => document.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
+function mostrarParrafos(ps, elegido) {
+  const largos = [...new Set(ps.map(p => p.texto).filter(t => t.length >= 40))];
+  $("d_parrafo").replaceChildren(new Option("No cambiar mi Word", ""), ...largos.map(t => new Option(t.slice(0, 90) + (t.length > 90 ? "…" : ""), t)));
+  $("d_parrafo").value = largos.includes(elegido) ? elegido : "";
+  $("cajaParrafo").hidden = false;
+}
+async function abrirMiCv(aviso) {
+  nuevo = null;
+  $("archivo").value = "";
+  CAMPOS.forEach(k => { $("d_" + k).value = datos[k] || ""; });
+  $("cajaParrafo").hidden = true;
+  $("cvMsg").textContent = aviso || (cv ? "CV guardado: " + cv.nombre : "");
+  abrir("mCv");
+  if (cv && cv.word) try { mostrarParrafos((await abrirWord(cv.datos)).parrafos, datos.parrafo); } catch (_) {}
+}
+$("archivo").addEventListener("change", async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  nuevo = null;
+  $("cajaParrafo").hidden = true;
+  try {
+    if (f.size > 15e6) throw new Error("pesa más de 15 MB");
+    const c = { nombre: f.name, word: /\.docx$/i.test(f.name), datos: await f.arrayBuffer() }, esPdf = /\.pdf$/i.test(f.name);
+    if (!c.word && !esPdf) throw new Error("usa un archivo .docx o .pdf");
+    let aviso = "", falla = "";
+    if (esPdf) try {
+      const r = await pdfAWord(c.datos);
+      Object.assign(c, { word: true, dePdf: true, datos: r.datos });
+      aviso = "Creé un Word con el formato de tu PDF. " + (r.perdidas ? "Alguna imagen no se pudo copiar: revísalo al descargar. " : "");
+    } catch (err) { falla = err instanceof TypeError || err instanceof RangeError ? "tiene un formato que no reconozco" : err.message; }
+    if (c.word) {
+      const w = await abrirWord(c.datos), d = detectar(w.parrafos, esPdf);
+      CAMPOS.forEach(k => { $("d_" + k).value = d[k] || ""; });
+      mostrarParrafos(w.parrafos, d.parrafo);
+      $("cvMsg").textContent = aviso + (d.parrafo ? "Listo. Revisa los datos y guarda." : "No encontré tu perfil: elige abajo qué párrafo se adaptará.");
+    } else $("cvMsg").textContent = `No pude pasarlo a Word: ${falla}. Se guardará el PDF tal cual; escribe tus datos o sube tu CV en Word.`;
+    nuevo = c;
+  } catch (err) { $("cvMsg").textContent = "No se pudo leer: " + err.message + "."; }
+});
+$("d_parrafo").addEventListener("change", e => { if (e.target.value) $("d_perfil").value = e.target.value; });
+$("guardar").addEventListener("click", async () => {
+  CAMPOS.forEach(k => { datos[k] = $("d_" + k).value.trim(); });
+  if (nuevo) cv = nuevo;
+  datos.parrafo = cv && cv.word ? $("d_parrafo").value : "";
+  let ok = poner("radar_datos", datos);
+  if (nuevo) try { await pedir((await base("readwrite")).put(cv, "cv")); } catch (_) { ok = false; }
+  pintar();
+  if (ok) cerrar(); else $("cvMsg").textContent = "Puedes usarlo ahora, pero este navegador no permite guardarlo para después.";
+});
+$("borrar").addEventListener("click", async () => {
+  if (!confirm("¿Borrar tu CV, tus datos y tus ofertas guardadas de este navegador?")) return;
+  datos = {}; guardadas = []; cv = null;
+  try { localStorage.removeItem("radar_datos"); localStorage.removeItem("radar_guardadas"); await pedir((await base("readwrite")).clear()); } catch (_) {}
+  pintar(); abrirMiCv("Datos borrados.");
+});
+function abrirPuesto(x) {
+  if (!cv && !datos.soy && !datos.perfil) return abrirMiCv("Primero sube tu CV.");
+  actual = x;
+  $("pSub").textContent = x.title + " · " + x.company;
+  $("pPerfil").value = perfilPara(x);
+  $("pBajar").hidden = !cv;
+  const adapta = cv && cv.word && datos.parrafo;
+  $("pBajar").textContent = adapta ? "⬇ Descargar mi CV adaptado (Word)" : "⬇ Descargar mi CV original";
+  $("pMsg").textContent = adapta ? (cv.dePdf ? "Es un Word hecho a partir de tu PDF, con su mismo formato y el perfil adaptado. Dale una mirada antes de enviarlo." : "Conserva el diseño de tu Word y solo cambia el perfil.") + " Para enviarlo en PDF, ábrelo y usa Guardar como PDF." : "Tu CV no se modifica. Puedes copiar este perfil y pegarlo tú.";
+  abrir("mPuesto");
+}
+$("pBajar").addEventListener("click", async () => {
+  try {
+    const b = cv.word ? await wordAdaptado($("pPerfil").value.trim()) : new Blob([cv.datos], { type: "application/pdf" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(b);
+    a.download = ("CV " + (datos.nombre || "") + " - " + (puesto(actual).empresa || puesto(actual).nombre)).replace(/[^\p{L}\p{N} .-]+/gu, " ").replace(/\s+/g, " ").trim().slice(0, 90) + (cv.word ? ".docx" : ".pdf");
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  } catch (err) { $("pMsg").textContent = "No se pudo crear: " + err.message; }
+});
+function abrirCorreo(x) {
+  if (!datos.nombre) return abrirMiCv("Primero completa tus datos: van en el correo.");
+  const c = correoPara(x);
+  $("cSub").textContent = x.title + " · " + x.company;
+  $("cPara").value = correoDe(x); $("cAsunto").value = c.asunto; $("cCuerpo").value = c.cuerpo;
+  abrir("mCorreo");
+}
+document.addEventListener("click", async e => {
+  const b = e.target;
+  if (b.matches(".modal-backdrop, [data-cerrar]")) return cerrar();
+  if (!b.dataset.copia) return;
+  const campo = $(b.dataset.copia);
+  try { await navigator.clipboard.writeText(campo.value); } catch (_) { campo.select(); document.execCommand("copy"); }
+  b.dataset.txt ||= b.textContent;
+  b.textContent = "✓ Copiado";
+  setTimeout(() => { b.textContent = b.dataset.txt; }, 1500);
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") cerrar(); });
+
+// ---------- Listas ----------
+let seccion = "vigentes";
+const tarjeta = (x, i, propia) => `<article class="card"><div>
+  <div class="card-head"><span class="pill">${esc(x.portal)}</span>${x.cycle ? `<span class="pill ok">${esc(x.cycle)}</span>` : ""}${x.deadline ? `<span class="pill warn">${esc(x.deadline)}</span>` : ""}${correoDe(x) ? `<span class="pill ok">✉ Se postula por correo</span>` : ""}</div>
+  <h3>${esc(x.title)}</h3><div class="meta">${esc([x.company, x.location || x.area].filter(Boolean).join(" · "))}</div><p class="desc">${esc(x.summary)}</p></div>
+  <div><div class="contact-box"><strong>Contacto:</strong> ${esc(x.contact || "En el enlace del aviso")}</div>
+  <div class="card-actions" style="margin-top:10px">${enlace(x.url) ? `<a class="btn primary" href="${enlace(x.url)}" target="_blank" rel="noopener">Abrir aviso ↗</a>` : ""}
+  ${x.area ? "" : `<button class="btn ok" data-cv="${i}">📄 Mi CV para este puesto</button><button class="btn" data-correo="${i}">✉ Correo</button>`}
+  ${propia ? `<button class="btn" data-quitar="${i}">Eliminar</button>` : ""}</div></div></article>`;
+const FORMULARIO = `<form class="form-card" id="nueva"><strong>+ Agregar una oferta que encontraste</strong><div class="form-grid">
+  <input class="input" name="title" placeholder="Puesto" required><input class="input" name="company" placeholder="Empresa" required>
+  <input class="input" name="portal" placeholder="Portal (LinkedIn, Instagram...)"><input class="input" name="deadline" type="date" title="Fecha límite">
+  <input class="input" name="contact" placeholder="Correo o WhatsApp"><input class="input" name="url" placeholder="https://... enlace del aviso">
+  <textarea class="input" name="summary" placeholder="Funciones y requisitos"></textarea></div><button class="btn ok" style="margin-top:10px">Guardar oferta</button></form>`;
+function pintar() {
+  const S = { vigentes: ["Vacantes vigentes", VACANTES.jobs, "Actualizado: " + VACANTES.fecha], portales: ["Portales y redes", PORTALES, "Búsquedas en vivo en cada portal"], guardadas: ["Mis ofertas guardadas", guardadas, "Se guardan solo en este navegador"] };
+  $("nav").innerHTML = Object.entries(S).map(([k, s]) => `<button class="nav-btn ${k === seccion ? "active" : ""}" data-sec="${k}"><span>${s[0]}</span><span class="badge">${s[1].length}</span></button>`).join("");
+  $("btnCv").textContent = cv ? "✓ Mi CV" : "⬆ Subir mi CV";
+  $("miCaja").innerHTML = datos.nombre || cv ? `<strong>${esc(datos.nombre || "Mi CV")}</strong><br>${esc(cv ? cv.nombre : "Falta subir tu CV")}` : "<strong>Empieza aquí:</strong><br>sube tu CV con el botón de arriba y adáptalo a cada puesto.";
+  const [t, lista, sub] = S[seccion], q = norm($("filtro").value.trim());
+  $("titulo").textContent = t; $("sub").textContent = sub;
+  const tarjetas = lista.map((x, i) => [x, i]).filter(([x]) => !q || norm(Object.values(x).join(" ")).includes(q)).map(([x, i]) => tarjeta(x, i, seccion === "guardadas")).join("");
+  $("area").innerHTML = (seccion === "guardadas" ? FORMULARIO : "") + `<div class="grid">${tarjetas || '<div class="card"><div class="desc">No hay ofertas para mostrar.</div></div>'}</div>`;
+}
+$("nav").addEventListener("click", e => { const b = e.target.closest("[data-sec]"); if (b) { seccion = b.dataset.sec; pintar(); } });
+$("area").addEventListener("click", e => {
+  const d = e.target.dataset, l = seccion === "guardadas" ? guardadas : VACANTES.jobs;
+  if (d.cv) abrirPuesto(l[d.cv]);
+  else if (d.correo) abrirCorreo(l[d.correo]);
+  else if (d.quitar) { guardadas.splice(d.quitar, 1); poner("radar_guardadas", guardadas); pintar(); }
+});
+$("area").addEventListener("submit", e => {
+  e.preventDefault();
+  const x = Object.fromEntries([...new FormData(e.target)].map(([k, v]) => [k, v.trim()]));
+  guardadas.unshift({ ...x, portal: x.portal || "Web" }); poner("radar_guardadas", guardadas); pintar();
+});
+$("filtro").addEventListener("input", pintar);
+$("btnCv").addEventListener("click", () => abrirMiCv());
+const tema = o => { document.documentElement.dataset.theme = o ? "dark" : "light"; $("tema").textContent = o ? "Claro" : "Oscuro"; };
+tema(leer("radar_tema", false));
+$("tema").addEventListener("click", () => { const o = document.documentElement.dataset.theme !== "dark"; tema(o); poner("radar_tema", o); });
+
+pintar();
+(async () => {
+  try { cv = await pedir((await base("readonly")).get("cv")) || null; } catch (_) {}
+  try {
+    const r = await fetch(FUENTE, { cache: "no-store" }), d = r.ok && await r.json();
+    if (d && Array.isArray(d.jobs) && d.jobs.length) VACANTES = d;
+  } catch (_) {}  // sin internet quedan las vacantes que trae el archivo
+  pintar();
+})();
+</script>
+</body>
+</html>
