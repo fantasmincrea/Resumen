@@ -1,0 +1,37 @@
+{
+ "id": "/Resumen/practicas.html",
+ "name": "Radar de Prácticas",
+ "short_name": "Radar",
+ "lang": "es",
+ "start_url": "/Resumen/practicas.html",
+ "scope": "/Resumen/practicas.html",
+ "display": "standalone",
+ "background_color": "#001413",
+ "theme_color": "#001413",
+ "icons": [
+  {
+   "src": "icono-radar-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icono-radar-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "maskable"
+  },
+  {
+   "src": "icono-radar-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icono-radar-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

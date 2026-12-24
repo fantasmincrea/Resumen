@@ -254,6 +254,48 @@
     .md-body { font-size: 14px; }
   }
 </style>
+<link rel="manifest" href="resumen.webmanifest">
+<link rel="icon" href="icono-resumen-192.png">
+<link rel="apple-touch-icon" href="icono-resumen-180.png">
+<meta name="apple-mobile-web-app-title" content="Resúmenes">
+<script>
+(() => {
+  if (location.protocol !== "https:" && location.hostname !== "localhost") return;
+  // La app abarca index.html: la dirección corta de la carpeta se completa
+  if (location.pathname.endsWith("/")) history.replaceState(history.state, "", location.pathname + "index.html" + location.search + location.hash);
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+  const instalada = matchMedia("(display-mode: standalone)").matches || navigator.standalone, iphone = /iPhone|iPad/.test(navigator.userAgent);
+  let pedir = null, boton = null;
+  const ver = () => { if (boton) boton.hidden = instalada || !(pedir || iphone); };
+  addEventListener("beforeinstallprompt", e => { e.preventDefault(); pedir = e; ver(); });
+  addEventListener("appinstalled", () => { pedir = null; ver(); });
+  addEventListener("DOMContentLoaded", () => {
+    const tema = document.getElementById("tema") || document.getElementById("themeToggle");
+    boton = document.createElement("button");
+    boton.id = "instalar"; boton.className = "theme-btn"; boton.textContent = "Instalar app";
+    boton.style.cssText = "margin-left:auto;margin-right:8px";
+    boton.onclick = () => pedir ? pedir.prompt() : alert("En Safari: pulsa Compartir (el cuadrado con la flecha) y luego «Agregar a inicio».");
+    tema.before(boton);
+    ver();
+  });
+  // Una app puede quedar abierta días: al volver a ella se busca lo nuevo
+  const version = async () => { try { const r = await fetch(location.pathname, { method: "HEAD", cache: "no-store" }); return r.ok ? r.headers.get("etag") : null; } catch (_) { return null; } };
+  let ultima = Date.now(), mia = null;
+  if (!window.ES_RADAR) version().then(v => { mia = v; });
+  document.addEventListener("visibilitychange", async () => {
+    if (document.hidden || Date.now() - ultima < 10 * 60000) return;
+    ultima = Date.now();
+    if (window.alVolver) return window.alVolver();
+    const v = await version();
+    if (!v || v === mia || document.getElementById("hayNuevo")) return;
+    const b = document.createElement("button");
+    b.id = "hayNuevo"; b.textContent = "Hay contenido nuevo · Actualizar";
+    b.style.cssText = "position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:9999;padding:12px 18px;border:0;border-radius:99px;background:#2563eb;color:#fff;font:600 15px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.35)";
+    b.onclick = () => location.reload();
+    document.body.append(b);
+  });
+})();
+</script>
 </head>
 <body>
   <aside class="sidebar">
