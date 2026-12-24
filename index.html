@@ -442,7 +442,10 @@
       let currentB64 = document.getElementById("gz-data").textContent.trim();
       let DATA = await loadPayload(currentB64);
       // Abierta desde esta PC: las imágenes y los PDF están en Documentos/RESUMENES, al lado de HTML
-      if (location.protocol === "file:") DATA = JSON.parse(JSON.stringify(DATA).replaceAll('(./', '(../RESUMENES/').replaceAll('"./', '"../RESUMENES/'));
+      if (location.protocol === "file:") {
+        const r = (location.pathname.includes("/APOYO/") ? "../" : "") + "../RESUMENES/";
+        DATA = JSON.parse(JSON.stringify(DATA).replaceAll('(./', '(' + r).replaceAll('"./', '"' + r));
+      }
       document.getElementById("globalStats").textContent =
         `${DATA.total_courses} cursos · ${DATA.total_weeks} clases + ${DATA.courses.filter(c => c.master_md).length} Maestros`;
 
