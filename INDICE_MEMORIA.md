@@ -124,7 +124,7 @@ Carpeta raíz en Google Drive: `1Ll8Rh9_0JdO-4kIUdaQSnqxLayJWRFFv`
 
 ---
 
-## Curso 6: DSM (Diseño de Sistemas Mecatrónicos) (COMPLETADO Y MEJORADO — 11/11 videos)
+## Curso 6: DSM (Diseño de Sistemas Mecánicos) (COMPLETADO Y MEJORADO — 11/11 videos)
 
 - **S01:** `DSM_Semana01_Arquitectura_CicloVida_VDI2221_VDI2206_Matriz_Multicriterio.pdf`
 - **S02:** `DSM_Semana02_VDI2221_Requerimientos_Modelado_Funcional_Morfologia.pdf`
