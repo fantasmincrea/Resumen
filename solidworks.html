@@ -12,7 +12,6 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;background:var(--f);color:var(--t);font:15px/1.4 "Segoe UI",system-ui,sans-serif}
-body.fijo{overflow:hidden}
 button,select,input{font:inherit;color:inherit}
 button,select,input[type=search]{min-height:40px;border:1px solid var(--l);border-radius:8px;background:var(--c);padding:0 12px}
 button,select,label{cursor:pointer}
@@ -30,8 +29,9 @@ main{padding:0 16px 24px;max-width:1800px;margin:auto}
 summary{padding:12px 4px;text-align:center;cursor:pointer}
 summary h2{display:inline;font-size:19px;margin:0}
 summary small{color:var(--s);font-size:14px;margin-left:8px;display:inline-block}
-.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:10px}
-.tarj{display:flex;gap:10px;align-items:center;text-align:left;width:100%;height:auto;padding:8px;position:relative}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.tarj{position:relative;display:flex;background:var(--c);border:1px solid var(--l);border-radius:8px}
+.tarj a{display:flex;gap:10px;align-items:center;flex:1;min-width:0;padding:8px;color:inherit;text-decoration:none;border-radius:8px}
 .tarj:hover,tbody tr:hover{border-color:var(--a);background:color-mix(in srgb,var(--a) 7%,var(--c))}
 .tarj img{width:92px;height:92px;flex:none}
 img{object-fit:contain;background:#fff;border-radius:6px}
@@ -40,47 +40,25 @@ img{object-fit:contain;background:#fff;border-radius:6px}
 .et{display:inline-block;color:#fff;border-radius:99px;padding:1px 9px;font-size:13px;font-weight:600;background:var(--ok)}
 .et.d1{background:var(--med)}.et.d2{background:var(--dif)}
 .dat{display:flex;flex-wrap:wrap;gap:3px 8px;align-items:center;font-size:13px;margin:3px 0}
-.listo{border-color:var(--ok)}
-.listo b::after{content:" ✓ hecho";color:var(--ok);font-size:13px}
+.tarj.listo{border-color:var(--ok);box-shadow:inset 0 0 0 1px var(--ok)}
 .tabla{overflow-x:auto;background:var(--c);border:1px solid var(--l);border-radius:8px}
 table{border-collapse:collapse;width:100%;min-width:640px}
 th,td{padding:5px 10px;border-bottom:1px solid var(--l);text-align:center}
 th{color:var(--s);font-size:14px}
 td img{width:46px;height:46px;display:block;margin:auto}
-tbody tr{cursor:pointer}
 #nada{text-align:center;padding:40px 0}
 footer{text-align:center;color:var(--s);font-size:13px;padding:0 16px 24px}
-#ver{position:fixed;inset:0;z-index:10;background:rgb(8 14 20/.72);padding:14px;display:flex}
-#hoja{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--f);border-radius:12px;overflow:hidden;outline:0;animation:zoom .18s ease-out}
-@keyframes zoom{from{transform:scale(.93)}}
-@media(prefers-reduced-motion:reduce){#hoja{animation:none}}
-#lista button[data-id]{scroll-margin:130px 0 24px}
-.cab{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;justify-content:center;padding:8px 12px;background:var(--c);border-bottom:1px solid var(--l)}
-.cab h2{margin:0;font-size:18px;text-align:center;min-width:150px}
-.cab h2 small{display:block;font-size:13px;font-weight:400;color:var(--s)}
-.hecho{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 6px}
+#lista a[data-id]{scroll-margin:130px 0 40px}
+.hecho{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 6px;font-size:13px}
+.tarj .hecho{position:absolute;top:0;right:0;gap:4px}
 .hecho input{width:20px;height:20px;accent-color:var(--ok)}
-#cuerpo{flex:1;min-height:0;overflow:auto;display:flex}
-.ficha{margin:auto;padding:12px 16px;text-align:center;max-width:760px}
-.ficha img{width:min(560px,86vw);height:min(560px,52vh);padding:8px}
-.ficha .dat{justify-content:center;font-size:15px}
-.ficha p{margin:8px 0}
-.abrir{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:8px 28px;border-radius:10px;background:var(--a);color:var(--at);font-size:18px;font-weight:600;text-decoration:none;margin:6px 0}
-.nota{color:var(--s);font-size:14px}
 @media(max-width:640px){
  h1{font-size:22px}
  .barra{padding:8px 10px;gap:6px}
  #q,#fn{flex:1 1 100%;max-width:none}
  .barra select:not(#fn),#vista{flex:1 1 30%;min-width:0;padding:0 6px}
  main{padding:0 10px 20px}
- .cab{display:grid;grid-template-columns:1fr 1fr;padding:6px 10px}
- .cab h2{grid-column:1/-1;grid-row:1}
- #volver,.hecho{grid-row:2}
- .cab button{padding:0 6px}
- .hecho{justify-content:center}
- #ver{padding:0}
- #hoja{border-radius:0}
- #lista button[data-id]{scroll-margin-top:200px}
+ #lista a[data-id]{scroll-margin-top:200px}
 }
 </style>
 </head>
@@ -99,19 +77,6 @@ footer{text-align:center;color:var(--s);font-size:13px;padding:0 16px 24px}
 </div>
 <main id="lista"></main>
 <footer>Planos, imágenes y datos: SOLIDWORKS / Dassault Systèmes, desde su <a href="https://www.solidworks.com/solution/education/practice-problems">página oficial de ejercicios</a>. Lista tomada el 23/12/2026.<br>Este no es un sitio oficial de SOLIDWORKS: es una guía de estudio en español que enlaza a los archivos originales.</footer>
-
-<section id="ver" role="dialog" aria-modal="true" aria-labelledby="vt" hidden>
- <div id="hoja" tabindex="-1">
- <div class="cab">
-  <button id="volver">← Volver a la lista</button>
-  <button id="ant">↑ Anterior</button>
-  <h2 id="vt"></h2>
-  <button id="sig">↓ Siguiente</button>
-  <label class="hecho"><input type="checkbox" id="chk"> Hecho</label>
- </div>
- <div id="cuerpo"></div>
- </div>
-</section>
 
 <script>
 const BASE='https://www.solidworks.com/sites/default/filesapi/practice-problems/';
@@ -165,22 +130,24 @@ for(let n=1;n<=18;n++){
   EJ.push(e);
  });
 }
-const porId=new Map(EJ.map(e=>[e.id,e]));
 
 const leer=(a,k,v)=>{try{return JSON.parse(a.getItem(k))??v}catch{return v}};
 const guardar=(a,k,v)=>{try{a.setItem(k,JSON.stringify(v))}catch{}};
 const hechos=new Set(leer(localStorage,'sw_hechos',[]));
-let tabla=leer(localStorage,'sw_tabla',false),visibles=[],actual=null;
+let tabla=leer(localStorage,'sw_tabla',false),visibles=[];
 const cerrados=new Set(leer(sessionStorage,'sw_cerrados',[]));
 
 $('fn').innerHTML='<option value="">Todos los niveles</option>'+NIV.slice(1).map((t,i)=>`<option value="${i+1}">Nivel ${i+1}: ${t}</option>`).join('');
 const f0=leer(sessionStorage,'sw_filtros',{});
 for(const k of['q','fn','fd','fh'])$(k).value=f0[k]||'';
 
-const datos=e=>`<span class="et d${e.d}">${DIF[e.d]}</span><span>${e.min} min</span><span>${e.exa}</span>${e.zip?"<span>ZIP</span>":""}`;
+const datos=e=>`<span class="et d${e.d}">${DIF[e.d]}</span><span>${e.min} min</span><span>${e.exa}</span>${e.zip?"<span>ZIP: se descarga</span>":""}`;
 const foto=e=>`<img loading="lazy" src="${e.img}" alt="Pieza del ejercicio ${e.id}">`;
-const tarjeta=e=>`<button class="tarj${hechos.has(e.id)?' listo':''}" data-id="${e.id}">${foto(e)}<span><b>Ejercicio ${e.id}</b><span class="dat">${datos(e)}</span><span class="op">${e.ops}</span></span></button>`;
-const fila=e=>`<tr data-id="${e.id}"><td>${foto(e)}</td><td><button data-id="${e.id}">${e.id}</button></td><td>${e.ops}</td><td><span class="et d${e.d}">${DIF[e.d]}</span></td><td>${e.min} min</td><td>${e.exa}</td><td>${hechos.has(e.id)?'✓ Sí':'No'}</td></tr>`;
+// Cada pieza es un enlace a su archivo oficial, en esta misma pestaña; con Atrás se vuelve aquí
+const abre=e=>`href="${BASE}resources/${e.arch}.${e.zip?'zip':'pdf'}" data-id="${e.id}"`;
+const marca=e=>`<label class="hecho"><input type="checkbox" value="${e.id}" aria-label="Ejercicio ${e.id} hecho"${hechos.has(e.id)?' checked':''}>`;
+const tarjeta=e=>`<div class="tarj${hechos.has(e.id)?' listo':''}"><a ${abre(e)}>${foto(e)}<span><b>Ejercicio ${e.id}</b><span class="dat">${datos(e)}</span><span class="op">${e.ops}</span></span></a>${marca(e)}Hecho</label></div>`;
+const fila=e=>`<tr><td>${foto(e)}</td><td><a ${abre(e)}>${e.zip?'Bajar':'Ver'} ${e.id}</a></td><td>${e.ops}</td><td><span class="et d${e.d}">${DIF[e.d]}</span></td><td>${e.min} min</td><td>${e.exa}</td><td>${marca(e)}</label></td></tr>`;
 
 function pintar(){
  const q=plano($('q').value.trim()),n=$('fn').value,d=$('fd').value,h=$('fh').value;
@@ -200,72 +167,14 @@ function pintar(){
  $('vista').textContent=tabla?'Ver tarjetas':'Ver tabla';
 }
 
-// El sitio oficial no deja incrustar sus PDFs: se abren en una ventana flotante, siempre la misma
-let ventana=null,sitio=null;
-const ventanaAbierta=()=>!!ventana&&!ventana.closed;
-const cerrarVentana=()=>{if(ventanaAbierta())ventana.close();ventana=null};
-const esCelular=()=>matchMedia('(pointer:coarse),(max-width:640px)').matches;
-function ponerPdf(e){
- const url=`${BASE}resources/${e.arch}.pdf`;
- if(ventanaAbierta())ventana.location.replace(url);
- else{
-  const w=Math.min(1100,Math.round(screen.availWidth*.7)),h=Math.round(screen.availHeight*.9);
-  sitio={x:(screen.availLeft||0)+screen.availWidth-w-10,y:(screen.availTop||0)+Math.round((screen.availHeight-h)/3),w};
-  ventana=window.open('','pdf_solidworks',`popup,width=${w},height=${h},left=${sitio.x},top=${sitio.y}`);
-  if(!ventana)return false;
-  try{ventana.resizeTo(w,h);ventana.moveTo(sitio.x,sitio.y)}catch{} // algunos navegadores no respetan el tamaño pedido
-  ventana.location.replace(url);
- }
- // Si la página la taparía, la ventana pasa adelante; si están lado a lado, las flechas siguen en la página
- if(screenX<sitio.x+sitio.w&&screenX+outerWidth>sitio.x+20)ventana.focus();
- return true;
-}
-function avisar(){
- const a=$('aviso');if(!a)return;
- a.textContent=esCelular()?'Se abre el PDF oficial. Con Atrás regresas a este ejercicio.'
-  :ventanaAbierta()?'El PDF está en la ventana flotante. Para usar las flechas, pulsa primero esta página.'
-  :'Se abre en una ventana flotante y esta página se queda aquí. También puedes pulsar Enter.';
-}
-addEventListener('focus',avisar);
-$('cuerpo').addEventListener('click',ev=>{
- if(!ev.target.closest('.abrir')||actual.zip||esCelular()||ev.ctrlKey||ev.metaKey||ev.shiftKey)return;
- if(ponerPdf(actual)){ev.preventDefault();avisar()} // si el navegador la bloquea, el enlace oficial se abre normal
-});
-
-function mostrar(id,modo){
- const e=porId.get(id);if(!e)return;
- actual=e;
- if(modo==='push')guardar(sessionStorage,'sw_y',scrollY);
- if(modo)history[modo+'State'](modo==='push'?{ej:1}:history.state,'','#'+id);
- if(!visibles.includes(e))visibles=EJ;
- const i=visibles.indexOf(e);
- $('ant').disabled=i<=0;$('sig').disabled=i>=visibles.length-1;
- $('vt').innerHTML=`Ejercicio ${e.id}<small>Nivel ${e.n} · ${i+1} de ${visibles.length}</small>`;
- $('chk').checked=hechos.has(e.id);
- $('ver').hidden=false;document.body.classList.add('fijo');
- $('cuerpo').innerHTML=`<div class="ficha"><img src="${e.img}" alt="Pieza del ejercicio ${e.id}"><div class="dat">${datos(e)}<span>${e.uni}</span></div><p>${e.ops}</p>`+
-  (e.zip?`<p><b>Este ejercicio viene en ZIP</b></p><a class="abrir" href="${BASE}resources/${e.arch}.zip">Bajar ZIP oficial</a><p class="nota">Trae el PDF y las piezas para empezar. SOLIDWORKS no ofrece el PDF suelto.</p>`
-  :`<a class="abrir" href="${BASE}resources/${e.arch}.pdf">Ver PDF</a><p class="nota" id="aviso" aria-live="polite"></p>`)+'</div>';
- $('cuerpo').querySelector('.abrir').focus({preventScroll:true});
- if(ventanaAbierta())e.zip?cerrarVentana():ponerPdf(e);
- avisar();
-}
-function cerrar(){
- const id=actual&&actual.id;actual=null;
- cerrarVentana();
- $('ver').hidden=true;$('cuerpo').innerHTML='';document.body.classList.remove('fijo');
- pintar();
- scrollTo(0,leer(sessionStorage,'sw_y',0));
- const b=id&&document.querySelector(`button[data-id="${id}"]`);
- if(b){b.focus({preventScroll:true});b.scrollIntoView({block:'nearest'})} // solo se mueve si pasaste a otro ejercicio lejano
-}
-// Si se abrió desde la lista, volver es lo mismo que el botón Atrás del navegador
-const volver=()=>{if(history.state?.ej)history.back();else{history.replaceState(null,'',location.pathname+location.search);cerrar()}};
-const mover=p=>{const e=actual&&visibles[visibles.indexOf(actual)+p];if(e)mostrar(e.id,'replace')};
-
 $('lista').addEventListener('click',ev=>{
  if(ev.target.id==='limpiar'){for(const k of['q','fn','fd','fh'])$(k).value='';return pintar()}
- const c=ev.target.closest('[data-id]');if(c)mostrar(c.dataset.id,'push');
+ const c=ev.target.closest('[data-id]');if(c)guardar(sessionStorage,'sw_ultimo',c.dataset.id);
+});
+$('lista').addEventListener('change',ev=>{
+ const c=ev.target.value;ev.target.checked?hechos.add(c):hechos.delete(c);
+ guardar(localStorage,'sw_hechos',[...hechos]);pintar();
+ document.querySelector(`input[value="${c}"]`)?.focus({preventScroll:true});
 });
 $('lista').addEventListener('toggle',ev=>{
  const n=+ev.target.dataset.n;ev.target.open?cerrados.delete(n):cerrados.add(n);
@@ -273,16 +182,10 @@ $('lista').addEventListener('toggle',ev=>{
 },true);
 for(const k of['q','fn','fd','fh'])$(k).addEventListener('input',pintar);
 $('vista').onclick=()=>{tabla=!tabla;guardar(localStorage,'sw_tabla',tabla);pintar()};
-$('volver').onclick=volver;
-$('ver').onclick=ev=>{if(ev.target===$('ver'))volver()};
-$('ant').onclick=()=>mover(-1);
-$('sig').onclick=()=>mover(1);
-$('chk').onchange=()=>{$('chk').checked?hechos.add(actual.id):hechos.delete(actual.id);guardar(localStorage,'sw_hechos',[...hechos])};
-// Como en el Radar. Lista: flechas o WASD mueven y Enter abre. Ejercicio: ← o Esc vuelve; ↑ y ↓ cambian de ejercicio
+// Como en el Radar: flechas o WASD mueven y Enter abre
 const TECLAS={ArrowLeft:'izq',a:'izq',ArrowRight:'der',d:'der',ArrowUp:'sube',w:'sube',ArrowDown:'baja',s:'baja'};
-let saliendo=false;
 function mueveLista(va){
- const l=[...document.querySelectorAll('#lista button[data-id]')].filter(b=>b.checkVisibility());
+ const l=[...document.querySelectorAll('#lista a[data-id]')].filter(b=>b.checkVisibility());
  if(!l.length)return;
  const caja=b=>b.getBoundingClientRect(),act=document.activeElement,i=l.indexOf(act);
  let sig;
@@ -298,19 +201,13 @@ function mueveLista(va){
 addEventListener('keydown',ev=>{
  if(ev.ctrlKey||ev.altKey||ev.metaKey)return;
  const escribe=ev.target.closest?.('input:not([type=checkbox]),select'),va=escribe?'':TECLAS[ev.key.length>1?ev.key:ev.key.toLowerCase()];
- if(ev.repeat&&(saliendo||(actual&&ev.key==='Enter')))return ev.preventDefault(); // tecla que sigue apretada al entrar o salir
- saliendo=false;
- if(actual){
-  if(ev.key==='Escape'||va==='izq'){ev.preventDefault();saliendo=true;volver()}
-  else if(va==='sube'||va==='baja'){ev.preventDefault();mover(va==='baja'?1:-1)}
- }else if(va){ev.preventDefault();mueveLista(va)}
+ if(va){ev.preventDefault();mueveLista(va)}
 },true);
 history.scrollRestoration='manual';
-addEventListener('pagehide',()=>{if(!actual)guardar(sessionStorage,'sw_y',scrollY)});
-addEventListener('popstate',()=>{const id=location.hash.slice(1);if(porId.has(id))mostrar(id);else if(actual)cerrar()});
+addEventListener('pagehide',()=>guardar(sessionStorage,'sw_y',scrollY));
 pintar();
-if(porId.has(location.hash.slice(1)))mostrar(location.hash.slice(1));
-else scrollTo(0,leer(sessionStorage,'sw_y',0));
+document.querySelector(`a[data-id="${leer(sessionStorage,'sw_ultimo','')}"]`)?.focus({preventScroll:true});
+scrollTo(0,leer(sessionStorage,'sw_y',0));
 </script>
 </body>
 </html>
