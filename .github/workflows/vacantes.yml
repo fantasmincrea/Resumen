@@ -1,7 +1,9 @@
 name: Vacantes de prácticas
 on:
   schedule:
-    - cron: "47 13 * * *" # 8:47 am en Perú; GitHub suele demorar unos minutos
+    # 3:17, 5:17, 7:17 y 8:47 am en Perú: GitHub a veces se atrasa horas, así alguna llega antes de las 9
+    - cron: "17 8,10,12 * * *"
+    - cron: "47 13 * * *"
   workflow_dispatch:
   push:
     branches: [main]
