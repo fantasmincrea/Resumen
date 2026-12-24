@@ -32,7 +32,7 @@
   "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-practicantes-en-mecanica-de-produccion-metalmecanica-cilindros-hidraulicos-en-san-juan-de-lurigancho-7B86207F37E5EC1D61373E686DCF3405",
   "https://pe.computrabajo.com/ofertas-de-trabajo/oferta-de-trabajo-de-personal-tecnico-aire-acondicionado-y-refrigeracion-en-villa-el-salvador-C6BE5423406722A761373E686DCF3405"
  ],
- "bumeran": [
+ "resumidos": [
   {
    "portal": "Bumeran",
    "title": "Practicante Pre Profesional de Mecánica Industrial",
@@ -847,6 +847,607 @@
    "beneficios": [],
    "contact": "Botón 'Postularme' en Bumeran.",
    "url": "https://www.bumeran.com.pe/empleos/aviso-1118698190.html"
+  },
+  {
+   "portal": "Indeed",
+   "title": "Practicante de Mantenimiento - Utilities",
+   "company": "Kimberly-Clark",
+   "location": "Santa Clara, Ate, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: el aviso no lo dice\nModalidad: Tiempo completo, combina remoto y presencial",
+   "funciones": [
+    "Planificar actividades de mantenimiento",
+    "Analizar problemas de compresores, climatización y subestaciones",
+    "Dar seguimiento a indicadores y hacer tableros en Power BI",
+    "Proponer ideas de ahorro de energía"
+   ],
+   "requisitos": [
+    "Estudiante activo de Ingeniería Mecánica, Eléctrica, Energía o afines",
+    "Power BI intermedio",
+    "Mecánica de fluidos, termodinámica, refrigeración y eficiencia energética"
+   ],
+   "beneficios": [
+    "Horario flexible",
+    "Transporte y comedor",
+    "Productos de la empresa"
+   ],
+   "contact": "Se postula en la página de la empresa, desde el aviso.",
+   "url": "https://pe.indeed.com/viewjob?jk=4791132209ff3818"
+  },
+  {
+   "portal": "Indeed",
+   "title": "Practicante de Diseño de Máquinas Industriales",
+   "company": "RYS Consultoría",
+   "location": "Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: S/ 1,230 al mes\nModalidad: Presencial, lunes a sábado (48 horas)",
+   "funciones": [
+    "El aviso no detalla las funciones: apoyo en diseño de máquinas industriales"
+   ],
+   "requisitos": [
+    "Estudiante de 4.º a 6.º ciclo (el aviso parece referirse a SENATI) o egresado"
+   ],
+   "beneficios": [
+    "Planilla",
+    "Pago de horas extras"
+   ],
+   "contact": "Botón 'Postularse' en Indeed (pide iniciar sesión).",
+   "url": "https://pe.indeed.com/viewjob?jk=616dc32851c24924"
+  },
+  {
+   "portal": "Indeed",
+   "title": "Ingeniero Mecánico Junior - Diseño y Dibujo Mecánico",
+   "company": "High Talent Management S.A.C.",
+   "location": "Huachipa, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: S/ 1,100 a 2,000 al mes\nModalidad: Presencial, lunes a viernes de 7:15 a 16:15 y dos sábados al mes",
+   "funciones": [
+    "Actualizar planos y listas de materiales",
+    "Modificar piezas en 3D con Inventor",
+    "Coordinar con el área de ensamble",
+    "Buscar información técnica"
+   ],
+   "requisitos": [
+    "Egresado técnico o universitario, o bachiller, de Ingeniería Mecánica, Diseño Mecánico o afines",
+    "6 meses de experiencia en dibujo o diseño mecánico",
+    "Autodesk Inventor intermedio",
+    "Lectura de planos e instrumentos de medición",
+    "Excel básico"
+   ],
+   "beneficios": [],
+   "contact": "Botón 'Postularse' en Indeed (pide iniciar sesión).",
+   "url": "https://pe.indeed.com/viewjob?jk=58a28142f0a28da0"
+  },
+  {
+   "portal": "Indeed",
+   "title": "Diseñador(a) o Dibujante Mecánico",
+   "company": "CODEM TECH Perú S.A.C.",
+   "location": "Independencia, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: Hasta S/ 2,000 al mes\nModalidad: Presencial, tiempo completo, inicio inmediato",
+   "funciones": [
+    "Diseñar y dibujar piezas mecánicas (el aviso no da más detalle)"
+   ],
+   "requisitos": [
+    "Técnico mecánico de SENATI o ingeniero mecánico, mecatrónico o electrónico",
+    "SolidWorks intermedio o avanzado, con experiencia",
+    "Vivir en Lima Norte o Cercado de Lima (indispensable)"
+   ],
+   "beneficios": [],
+   "contact": "WhatsApp de la empresa: 934 819 932 o 931 222 674",
+   "url": "https://pe.indeed.com/viewjob?jk=45f1605762cc547e"
+  },
+  {
+   "portal": "Indeed",
+   "title": "Practicante Técnico de Instalaciones y Mantenimiento de Redes",
+   "company": "Projectnet",
+   "location": "Lince, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: S/ 1,200 a 1,230 al mes\nModalidad: Presencial en campo, horarios rotativos con algunas noches",
+   "funciones": [
+    "Instalar redes y cableado en proyectos",
+    "Tender, conectar, etiquetar y ordenar cables",
+    "Probar conexiones y corregir fallas",
+    "Instalar canaletas, bandejas y soportes"
+   ],
+   "requisitos": [
+    "Estudiante de carrera técnica de Electrónica, Sistemas, Telecomunicaciones o afines (indispensable)",
+    "Bases de redes y cableado estructurado",
+    "Uso de herramientas manuales y eléctricas",
+    "No pide experiencia"
+   ],
+   "beneficios": [
+    "Convenio de prácticas preprofesionales",
+    "Seguro FOLA",
+    "Respetan el horario de clases"
+   ],
+   "contact": "Botón 'Postularse' en Indeed (pide iniciar sesión).",
+   "url": "https://pe.indeed.com/viewjob?jk=53a8af8b63445739"
+  },
+  {
+   "portal": "Indeed",
+   "title": "Ayudante Técnico",
+   "company": "PCA E.I.R.L.",
+   "location": "Breña, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: S/ 1,100 a 1,500 al mes\nModalidad: Presencial, lunes a viernes de 9:00 a 18:00 y sábados de 9:00 a 13:00",
+   "funciones": [
+    "El aviso no detalla las funciones"
+   ],
+   "requisitos": [
+    "Bases de soldadura MIG",
+    "Manejo de herramientas",
+    "Orden y ganas de aprender"
+   ],
+   "beneficios": [
+    "Capacitación",
+    "Bonos por desempeño"
+   ],
+   "contact": "Botón 'Postularse' en Indeed (pide iniciar sesión).",
+   "url": "https://pe.indeed.com/viewjob?jk=ebb2638e0e6cba93"
+  },
+  {
+   "portal": "Indeed",
+   "title": "Practicante de Electrónica Industrial",
+   "company": "INTELEM S.A.C.",
+   "location": "Los Olivos, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: S/ 400 a 1,500 al mes\nModalidad: Presencial, tiempo completo",
+   "funciones": [
+    "Ayudar a diagnosticar, medir, probar y reparar variadores, arrancadores suaves, fuentes, servodrives y tarjetas electrónicas"
+   ],
+   "requisitos": [
+    "El aviso no dice qué carrera piden",
+    "Al postular preguntan si vives en Los Olivos y si sabes soldar componentes SMD"
+   ],
+   "beneficios": [],
+   "contact": "Botón 'Postularse' en Indeed (pide iniciar sesión).",
+   "url": "https://pe.indeed.com/viewjob?jk=f5e3be61ce46fbd3"
+  },
+  {
+   "portal": "Indeed",
+   "title": "Asistente de Laboratorio de Calibración",
+   "company": "CERTIMET",
+   "location": "San Luis, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: S/ 1,400 a 1,700 al mes\nModalidad: Presencial, lunes a viernes de 8:00 a 18:00 y sábados de 8:00 a 11:00",
+   "funciones": [
+    "Apoyar en calibraciones",
+    "Preparar equipos e instrumentos",
+    "Ayudar con certificados y reportes",
+    "Controlar el inventario de patrones y materiales"
+   ],
+   "requisitos": [
+    "Estudiante de últimos ciclos o egresado, de carrera técnica o universitaria, de Electrónica, Mecatrónica, Física o afines",
+    "Bases de metrología y medición",
+    "Excel y Word básicos",
+    "Deseable: norma ISO/IEC 17025",
+    "Con o sin experiencia"
+   ],
+   "beneficios": [],
+   "contact": "Botón 'Postularse' en Indeed (pide iniciar sesión).",
+   "url": "https://pe.indeed.com/viewjob?jk=9c8139e813b07760"
+  },
+  {
+   "portal": "Indeed",
+   "title": "Practicante de Mecánica de Mantenimiento",
+   "company": "Europroducts Perú SAC",
+   "location": "Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: el aviso no lo dice\nModalidad: Presencial, tiempo completo",
+   "funciones": [
+    "Apoyar en reparaciones e instalaciones",
+    "Diagnosticar fallas"
+   ],
+   "requisitos": [
+    "Estudiante de Mecánica de Mantenimiento"
+   ],
+   "beneficios": [
+    "Aprendizaje de neumática, electricidad industrial y automatización"
+   ],
+   "contact": "Botón 'Postularse' en Indeed (pide iniciar sesión).",
+   "url": "https://pe.indeed.com/viewjob?jk=68ef4ce80f91a176"
+  },
+  {
+   "portal": "Indeed",
+   "title": "Mecatrónica y Automatización - Ventas Técnicas",
+   "company": "People Xperts",
+   "location": "Surquillo, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: S/ 2,500 a 2,800 al mes\nModalidad: Presencial, tiempo completo",
+   "funciones": [
+    "Buscar clientes entre institutos y centros de formación",
+    "Asesorar sobre automatización, robots colaborativos y móviles",
+    "Hacer simulaciones, costos y propuestas",
+    "Demostrar equipos y cerrar ventas"
+   ],
+   "requisitos": [
+    "Egresado o bachiller de Mecatrónica, Electrónica, Automatización Industrial o afines",
+    "Control y automatización industrial",
+    "Robótica e IoT",
+    "Uso de inteligencia artificial en el trabajo",
+    "Deseable: experiencia en ventas técnicas"
+   ],
+   "beneficios": [],
+   "contact": "Botón 'Postularse' en Indeed (pide iniciar sesión).",
+   "url": "https://pe.indeed.com/viewjob?jk=f2afffd349de3997"
+  },
+  {
+   "portal": "Indeed",
+   "title": "Practicante de Mantenimiento Industrial",
+   "company": "DRAF Máquinas Industriales",
+   "location": "Puente Piedra, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: S/ 800 a 1,230 al mes\nModalidad: Presencial, tiempo completo",
+   "funciones": [
+    "Mantener y acondicionar máquinas",
+    "Fabricar y ensamblar piezas metálicas",
+    "Cortar, limpiar y dar acabado a piezas",
+    "Apoyar en el taller"
+   ],
+   "requisitos": [
+    "Estudiante o egresado de Mecánica de Mantenimiento, Mecánica de Producción, Mantenimiento Industrial o afines",
+    "Bases de herramientas y equipos industriales",
+    "Deseable: soldadura y metalmecánica"
+   ],
+   "beneficios": [],
+   "contact": "Teléfono de la empresa: 991 669 419",
+   "url": "https://pe.indeed.com/viewjob?jk=05254b62635c5964"
+  },
+  {
+   "portal": "Indeed",
+   "title": "Auxiliar Técnico de Electrónica y Redes",
+   "company": "Global Import Perú S.A.C.",
+   "location": "Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: S/ 1,200 a 1,300 al mes\nModalidad: Presencial en obra, lunes a sábado (2 vacantes)",
+   "funciones": [
+    "Instalar intercomunicadores, cámaras y alarmas contra incendio",
+    "Canalizar, cablear y conectar equipos",
+    "Probar los equipos instalados",
+    "Dar mantenimiento"
+   ],
+   "requisitos": [
+    "Estudiante o egresado de carrera técnica de Electrónica, Redes o afines",
+    "Saber detectar y resolver fallas eléctricas",
+    "Deseable: estudios en SENATI"
+   ],
+   "beneficios": [
+    "Planilla MYPE",
+    "Línea de carrera"
+   ],
+   "contact": "Botón 'Postularse' en Indeed (pide iniciar sesión).",
+   "url": "https://pe.indeed.com/viewjob?jk=6eca6c5520586ee1"
+  },
+  {
+   "portal": "Indeed",
+   "title": "Bachiller en Ingeniería Mecatrónica o Electrónica",
+   "company": "Ingenium Innovación y Tecnología S.A.C.",
+   "location": "Ate, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: S/ 1,300 a 1,400 al mes\nModalidad: Presencial, lunes a viernes de 8:00 a 18:30, con viajes ocasionales",
+   "funciones": [
+    "Diseñar soluciones tecnológicas para el tránsito de la ciudad (el aviso no lista tareas)"
+   ],
+   "requisitos": [
+    "Recién egresado o bachiller de Ingeniería Mecatrónica, Electrónica o afines",
+    "Programación de microcontroladores en C++ (muy importante) y PLC",
+    "Proteus y MPLAB (indispensable)",
+    "Diseño de PCB y soldadura SMD",
+    "AutoCAD, Inventor o SolidWorks",
+    "3 a 6 meses de experiencia, vale en proyectos académicos"
+   ],
+   "beneficios": [
+    "Formación práctica"
+   ],
+   "contact": "WhatsApp de la empresa: 969 102 200",
+   "url": "https://pe.indeed.com/viewjob?jk=9749702f60519e90"
+  },
+  {
+   "portal": "Indeed",
+   "title": "Practicante de Metrología",
+   "company": "Calimetro Perú",
+   "location": "San Martín de Porres, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: S/ 1,000 al mes\nModalidad: Presencial",
+   "funciones": [
+    "Calibrar equipos e instrumentos",
+    "Seguir procedimientos técnicos",
+    "Planificar la calibración y el cuidado de los patrones"
+   ],
+   "requisitos": [
+    "Estudiante de últimos ciclos, de carrera técnica, de Electrónica, Control Industrial o afines",
+    "Dominio de Excel y datos numéricos"
+   ],
+   "beneficios": [],
+   "contact": "Botón 'Postularse' en Indeed (pide iniciar sesión).",
+   "url": "https://pe.indeed.com/viewjob?jk=9fd7dd9d0e38e799"
+  },
+  {
+   "portal": "Indeed",
+   "title": "Practicante Técnico de Mantenimiento Industrial",
+   "company": "Soluciones de Mantenimiento Integrado SAC",
+   "location": "Puente Piedra, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: S/ 990 a 1,230 al mes\nModalidad: Presencial, lunes a viernes de 8:00 a 17:30 y sábados de 8:00 a 13:30",
+   "funciones": [
+    "Desmontar y montar motores, electrobombas, ventiladores y generadores",
+    "Mantener y reparar equipos electromecánicos"
+   ],
+   "requisitos": [
+    "Estudiante o recién egresado, de carrera técnica, de Mecánica de Mantenimiento o Mecánica Industrial",
+    "De preferencia de SENATI",
+    "Con o sin experiencia",
+    "Vivir cerca de Puente Piedra o en Lima Norte"
+   ],
+   "beneficios": [],
+   "contact": "Botón 'Postularse' en Indeed (pide iniciar sesión).",
+   "url": "https://pe.indeed.com/viewjob?jk=ef096fd6cd83b2ef"
+  },
+  {
+   "portal": "Indeed",
+   "title": "Practicante de Taller de Distribuidoras Eléctricas",
+   "company": "PyM SAC",
+   "location": "San Luis, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: S/ 1,200 al mes\nModalidad: Presencial, tiempo completo",
+   "funciones": [
+    "Cablear",
+    "Manejar máquinas industriales",
+    "Soldar"
+   ],
+   "requisitos": [
+    "Estudiante de Mecatrónica Industrial, Electricidad o afines",
+    "Ganas de aprender"
+   ],
+   "beneficios": [],
+   "contact": "WhatsApp de la empresa: 996 061 065",
+   "url": "https://pe.indeed.com/viewjob?jk=1c7595ad7f56a7f8"
+  },
+  {
+   "portal": "Indeed",
+   "title": "Practicante de Producción",
+   "company": "Grupo Huarcaya S.A.C.",
+   "location": "Villa El Salvador, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: S/ 1,230 al mes\nModalidad: Presencial, tiempo completo",
+   "funciones": [
+    "Dar seguimiento a la producción y a sus órdenes",
+    "Actualizar reportes e indicadores",
+    "Ayudar a programar la planta",
+    "Buscar mejoras"
+   ],
+   "requisitos": [
+    "Estudiante de últimos ciclos o egresado de Ingeniería Industrial o afines",
+    "Excel intermedio",
+    "Bases de procesos productivos"
+   ],
+   "beneficios": [],
+   "contact": "Botón 'Postularse' en Indeed (pide iniciar sesión).",
+   "url": "https://pe.indeed.com/viewjob?jk=9bf039f995c5f6af"
+  },
+  {
+   "portal": "Indeed",
+   "title": "Practicante de Diseño Mecánico",
+   "company": "DRAF Máquinas Industriales",
+   "location": "Puente Piedra, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: S/ 900 a 1,500 al mes\nModalidad: Presencial, lunes a viernes, flexible con los estudios",
+   "funciones": [
+    "Hacer planos y modelos en AutoCAD e Inventor",
+    "Preparar listas de materiales y tablas técnicas",
+    "Tomar medidas e información en campo",
+    "Apoyar en otras áreas de la planta"
+   ],
+   "requisitos": [
+    "Estudiante de últimos ciclos o recién egresado de Dibujo Técnico Mecánico, Diseño Industrial, Ingeniería Mecánica o afines",
+    "AutoCAD 2D y 3D e Inventor intermedios",
+    "Vivir cerca de Puente Piedra",
+    "Edad: 18 a 25 años"
+   ],
+   "beneficios": [
+    "Constancia de prácticas"
+   ],
+   "contact": "Teléfono de la empresa: 991 669 419",
+   "url": "https://pe.indeed.com/viewjob?jk=a4be20774623435f"
+  },
+  {
+   "portal": "Indeed",
+   "title": "Practicante Pre Profesional de Ingeniería Mecatrónica",
+   "company": "IM&RA Core Business SAC",
+   "location": "San Borja, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: S/ 800 al mes\nModalidad: Presencial",
+   "funciones": [
+    "Apoyar en el mantenimiento de equipos",
+    "Participar en proyectos de automatización",
+    "Preparar informes técnicos",
+    "Dar seguimiento a actividades del área"
+   ],
+   "requisitos": [
+    "Estudiante de Ingeniería Mecatrónica de 9.º o 10.º ciclo",
+    "Automatización, control, instrumentación y mantenimiento",
+    "Microsoft Office",
+    "Deseable: AutoCAD o SolidWorks"
+   ],
+   "beneficios": [],
+   "contact": "Botón 'Postularse' en Indeed (pide iniciar sesión).",
+   "url": "https://pe.indeed.com/viewjob?jk=16aec00306023b60"
+  },
+  {
+   "portal": "Indeed",
+   "title": "Practicante de Ingeniería Mecánica",
+   "company": "KAMEL EIRL",
+   "location": "Carabayllo, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: S/ 1,230 al mes\nModalidad: Presencial, lunes a viernes de 8:00 a 17:30 y sábados de 8:00 a 13:00",
+   "funciones": [
+    "Dar seguimiento a las fabricaciones",
+    "Coordinar la compra de materiales y servicios",
+    "Mejorar procesos de proyectos y logística",
+    "Crear bases de datos"
+   ],
+   "requisitos": [
+    "Estudiante de últimos ciclos o egresado de Ingeniería Mecánica",
+    "Excel intermedio",
+    "AutoCAD",
+    "De preferencia vivir en Puente Piedra o Carabayllo"
+   ],
+   "beneficios": [
+    "Convenio de prácticas",
+    "EsSalud"
+   ],
+   "contact": "Botón 'Postularse' en Indeed (pide iniciar sesión).",
+   "url": "https://pe.indeed.com/viewjob?jk=17f87bf23b48f4b8"
+  },
+  {
+   "portal": "Indeed",
+   "title": "Programa de Aprendices Técnicos - Mantenimiento y Manufactura",
+   "company": "Ingredion Perú",
+   "location": "Santa Clara, Ate, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: el aviso no lo dice\nModalidad: Presencial, tiempo completo",
+   "funciones": [
+    "Aprender en planta en Mantenimiento o Manufactura",
+    "Participar en proyectos de mejora"
+   ],
+   "requisitos": [
+    "Estudiante de últimos ciclos o recién egresado de una carrera técnica",
+    "Para Mantenimiento: Mecánica, Electricidad, Electrónica, Instrumentación o Mecatrónica",
+    "Para Manufactura: Industrias Alimentarias, Producción, Procesos o Química"
+   ],
+   "beneficios": [
+    "Alimentación cubierta",
+    "Subvención de ley",
+    "Seguro de salud privado"
+   ],
+   "contact": "Botón 'Postularse' en Indeed (pide iniciar sesión).",
+   "url": "https://pe.indeed.com/viewjob?jk=d391c3f8a1c126ef"
+  },
+  {
+   "portal": "Indeed",
+   "title": "Técnico de Mantenimiento en Ruta - Máquinas Expendedoras",
+   "company": "Servicios Integrales de Venta EIRL",
+   "location": "San Juan de Miraflores, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: S/ 2,000 a 2,500 al mes\nModalidad: Presencial, en taller y con visitas a clientes",
+   "funciones": [
+    "Mantener y reparar máquinas de snacks, bebidas y café",
+    "Resolver fallas de pago y refrigeración",
+    "Instalar y retirar equipos",
+    "Registrar cada visita"
+   ],
+   "requisitos": [
+    "Egresado técnico, o con estudios técnicos avanzados, de Electrotecnia, Electrónica, Mecatrónica, Refrigeración o afines",
+    "1 año de experiencia con máquinas parecidas",
+    "Licencia de conducir A-I o B-IIb vigente (indispensable)"
+   ],
+   "beneficios": [
+    "Planilla",
+    "Movilidad cubierta y bono",
+    "Capacitación"
+   ],
+   "contact": "Botón 'Postularse' en Indeed (pide iniciar sesión).",
+   "url": "https://pe.indeed.com/viewjob?jk=0b82da340bbdbd77"
+  },
+  {
+   "portal": "Indeed",
+   "title": "Técnico Electrónico - Ensamblaje de Equipos Biomédicos",
+   "company": "OZONO VM - Intecseres Ingenieros SAC",
+   "location": "San Martín de Porres, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: Desde S/ 1,200 al mes\nModalidad: Presencial, lunes a viernes de 8:00 a 18:40",
+   "funciones": [
+    "Ensamblar componentes eléctricos, electrónicos y mecánicos",
+    "Cablear y calibrar equipos",
+    "Hacer pruebas de funcionamiento",
+    "Reportar fallas"
+   ],
+   "requisitos": [
+    "Estudiante o egresado de carrera técnica de Electrónica, Electrotecnia, Mecatrónica o afines",
+    "6 meses de experiencia en ensamblaje o mantenimiento electrónico",
+    "Lectura de planos eléctricos y electrónicos",
+    "Uso de instrumentos de medición"
+   ],
+   "beneficios": [
+    "Planilla",
+    "Capacitación"
+   ],
+   "contact": "Botón 'Postularse' en Indeed (pide iniciar sesión).",
+   "url": "https://pe.indeed.com/viewjob?jk=c6bd045ea1e84bf5"
+  },
+  {
+   "portal": "Indeed",
+   "title": "Practicante de Mecánica, Electricidad o Mecatrónica - Escuela de Maquinistas",
+   "company": "Laboratorios SMASAC",
+   "location": "Ate, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: S/ 1,380 al mes (S/ 1,230 y S/ 150 de movilidad)\nModalidad: Presencial, tiempo completo",
+   "funciones": [
+    "Aprender a operar distintas máquinas industriales",
+    "Calibrar y preparar equipos",
+    "Limpiar y desinfectar maquinaria",
+    "Detectar fallas y apoyar en su solución"
+   ],
+   "requisitos": [
+    "Estudiante de carrera técnica, desde 4.º ciclo, de Mecánica, Electricidad, Electrónica, Mecatrónica, Mantenimiento o afines",
+    "No pide experiencia"
+   ],
+   "beneficios": [
+    "Alimentación subvencionada",
+    "Posible ascenso a Maquinista",
+    "Convenios con SENATI y TECSUP"
+   ],
+   "contact": "Botón 'Postularse' en Indeed (pide iniciar sesión).",
+   "url": "https://pe.indeed.com/viewjob?jk=eb58c3a82b55a537"
+  },
+  {
+   "portal": "Indeed",
+   "title": "Estudiantes o Egresados de Ingeniería - Producción y CNC",
+   "company": "Polinomio SRL",
+   "location": "Santiago de Surco, Lima",
+   "cycle": "",
+   "deadline": "Sin fecha de cierre publicada",
+   "summary": "Pago: S/ 1,600 al mes\nModalidad: Presencial, tiempo completo, con facilidades de horario para estudiantes",
+   "funciones": [
+    "Participar en producción y procesos de fabricación",
+    "Trabajar con tecnología CNC, punzonado y plegado",
+    "Apoyar en diseño de productos, calidad y mantenimiento"
+   ],
+   "requisitos": [
+    "Estudiante de últimos ciclos o recién egresado de Ingeniería Industrial, Mecánica, Mecatrónica, Electrónica, Eléctrica o afines",
+    "No pide experiencia"
+   ],
+   "beneficios": [
+    "Planilla MYPE",
+    "EsSalud y SCTR"
+   ],
+   "contact": "Botón 'Postularse' en Indeed (pide iniciar sesión).",
+   "url": "https://pe.indeed.com/viewjob?jk=293c48e352ba182e"
   }
  ]
 }

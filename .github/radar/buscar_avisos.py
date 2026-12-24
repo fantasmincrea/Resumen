@@ -30,7 +30,7 @@ COMPUTRABAJO_URLS = [
 
 # Avisos que elegiste tú: se agregan a los que la búsqueda encuentra cada día
 ELEGIDOS = Path(__file__).resolve().parent / "avisos_elegidos.json"
-DIAS_BUMERAN = 30  # Bumeran no deja comprobar si un aviso sigue abierto: sale a los 30 días de haberlo revisado
+DIAS_RESUMIDOS = 30  # Bumeran e Indeed no dejan comprobar si un aviso sigue abierto: sale a los 30 días de revisarlo
 
 EMAIL_RE = re.compile(r"\b[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}\b")
 PHONE_RE = re.compile(r"(?:\+?51[\s-]?)?9\d{2}[\s-]?\d{3}[\s-]?\d{3}\b")
@@ -313,8 +313,8 @@ def _extraer_elegidos(vistos: set[str], hoy: date) -> list[dict]:
     datos = json.loads(ELEGIDOS.read_text(encoding="utf-8"))
     with ThreadPoolExecutor(4) as ex:
         res = [j for j in ex.map(_elegido_computrabajo, [u for u in datos["computrabajo"] if u not in vistos]) if j]
-    if hoy <= date.fromisoformat(datos["revisado"]) + timedelta(days=DIAS_BUMERAN):
-        for j in datos["bumeran"]:
+    if hoy <= date.fromisoformat(datos["revisado"]) + timedelta(days=DIAS_RESUMIDOS):
+        for j in datos["resumidos"]:
             partes = [["Datos del puesto", j["summary"].splitlines()], ["Requisitos", j["requisitos"]], ["Funciones", j["funciones"]], ["Qué ofrecen", j["beneficios"]]]
             partes = [p for p in partes if p[1]]
             res.append({**j, "secciones": partes, "completa": "\n".join(x for t, l in partes for x in (t + ":", *l))})
