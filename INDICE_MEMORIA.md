@@ -6,7 +6,6 @@ Carpeta raíz en Google Drive: `1Ll8Rh9_0JdO-4kIUdaQSnqxLayJWRFFv`
 
 ## IC3 — Ingeniería de Control 3 (`1AMC0033`) — COMPLETADO (21/21 videos)
 - **Drive Folder ID:** `1DJdd-nAJxXusq4DOYhf7omW73IC6aOqQ`
-- **Docente:** Mg. Ing. Carlos Hernán Inga Espinoza
 - **Evaluación:** $NF = 0.10\,LB1 + 0.25\,TP1 + 0.20\,PC1 + 0.10\,LB2 + 0.35\,TF1$
 - **Guía Maestra Comparativa:** `IC3/IC3_00_Guia_Maestra_Controladores_y_Estimadores.pdf` (cuándo usar P, PID, RP, RP-AI, LQR, LQI, LMQR/LMQI, Feedback+Feedforward, LQR/LQI discreto, Observador Optimal, Filtro de Kalman y Fusión de Sensores fija/dinámica).
 
