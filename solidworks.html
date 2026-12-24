@@ -60,6 +60,20 @@ footer{text-align:center;color:var(--s);font-size:13px;padding:0 16px 24px}
  main{padding:0 10px 20px}
  #lista a[data-id]{scroll-margin-top:200px}
 }
+body.fijo{overflow:hidden}
+#ver{position:fixed;inset:0;z-index:10;background:rgb(8 14 20/.72);padding:12px;display:flex}
+#hoja{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--f);border-radius:12px;overflow:hidden;outline:0;animation:zoom .18s ease-out}
+@keyframes zoom{from{transform:scale(.93)}}
+@media(prefers-reduced-motion:reduce){#hoja{animation:none}}
+.cab{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;justify-content:center;padding:6px 12px;background:var(--c);border-bottom:1px solid var(--l)}
+.cab h2{margin:0;font-size:18px;text-align:center;min-width:150px}
+.cab h2 small{display:block;font-size:13px;font-weight:400;color:var(--s)}
+.cab .hecho{font-size:15px}
+#nota{padding:0 16px;text-align:center}
+#cuerpo{isolation:isolate;flex:1;min-height:0;position:relative;display:grid;place-items:center}
+#cuerpo iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#cuerpo iframe.oculto{opacity:0;pointer-events:none;z-index:-1}
+@media(max-width:640px){#ver{padding:0}#hoja{border-radius:0}.cab h2{order:-1;width:100%}.cab button{padding:0 8px}}
 </style>
 </head>
 <body>
@@ -77,6 +91,20 @@ footer{text-align:center;color:var(--s);font-size:13px;padding:0 16px 24px}
 </div>
 <main id="lista"></main>
 <footer>Planos, imágenes y datos: SOLIDWORKS / Dassault Systèmes, desde su <a href="https://www.solidworks.com/solution/education/practice-problems">página oficial de ejercicios</a>. Lista tomada el 23/12/2026.<br>Este no es un sitio oficial de SOLIDWORKS: es una guía de estudio en español que enlaza a los archivos originales.</footer>
+
+<section id="ver" role="dialog" aria-modal="true" aria-labelledby="vt" hidden>
+ <div id="hoja" tabindex="-1">
+ <div class="cab">
+  <button id="volver">← Volver a la lista</button>
+  <button id="ant">↑ Anterior</button>
+  <h2 id="vt"></h2>
+  <button id="sig">↓ Siguiente</button>
+  <label class="hecho"><input type="checkbox" id="chk"> Hecho</label>
+  <span id="extra"></span>
+ </div>
+ <div id="cuerpo"><p id="nota"></p></div>
+ </div>
+</section>
 
 <script>
 const BASE='https://www.solidworks.com/sites/default/filesapi/practice-problems/';
@@ -131,9 +159,18 @@ for(let n=1;n<=18;n++){
  });
 }
 
+const porId=new Map(EJ.map(e=>[e.id,e]));
 const leer=(a,k,v)=>{try{return JSON.parse(a.getItem(k))??v}catch{return v}};
 const guardar=(a,k,v)=>{try{a.setItem(k,JSON.stringify(v))}catch{}};
 const hechos=new Set(leer(localStorage,'sw_hechos',[]));
+let actual=null;
+// Cada persona puede conectar sus propias copias en su Google Drive: la lista llega en #drive= y se queda solo en su navegador
+if(location.hash.startsWith('#drive=')){
+ const d=Object.fromEntries(location.hash.slice(7).split('~').map(x=>x.split('!')).filter(([k,v])=>porId.has(k)&&/^[\w-]{20,60}$/.test(v)));
+ if(Object.keys(d).length)guardar(localStorage,'sw_drive',d);
+ history.replaceState(null,'',location.pathname);
+}
+const DRIVE=leer(localStorage,'sw_drive',{});
 let tabla=leer(localStorage,'sw_tabla',false),visibles=[];
 const cerrados=new Set(leer(sessionStorage,'sw_cerrados',[]));
 
@@ -141,13 +178,13 @@ $('fn').innerHTML='<option value="">Todos los niveles</option>'+NIV.slice(1).map
 const f0=leer(sessionStorage,'sw_filtros',{});
 for(const k of['q','fn','fd','fh'])$(k).value=f0[k]||'';
 
-const datos=e=>`<span class="et d${e.d}">${DIF[e.d]}</span><span>${e.min} min</span><span>${e.exa}</span>${e.zip?"<span>ZIP: se descarga</span>":""}`;
+const datos=e=>`<span class="et d${e.d}">${DIF[e.d]}</span><span>${e.min} min</span><span>${e.exa}</span>${e.zip?`<span>${DRIVE[e.id]?"con piezas":"ZIP: se descarga"}</span>`:""}`;
 const foto=e=>`<img loading="lazy" src="${e.img}" alt="Pieza del ejercicio ${e.id}">`;
 // Cada pieza es un enlace a su archivo oficial, en esta misma pestaña; con Atrás se vuelve aquí
 const abre=e=>`href="${BASE}resources/${e.arch}.${e.zip?'zip':'pdf'}" data-id="${e.id}"`;
 const marca=e=>`<label class="hecho"><input type="checkbox" value="${e.id}" aria-label="Ejercicio ${e.id} hecho"${hechos.has(e.id)?' checked':''}>`;
 const tarjeta=e=>`<div class="tarj${hechos.has(e.id)?' listo':''}"><a ${abre(e)}>${foto(e)}<span><b>Ejercicio ${e.id}</b><span class="dat">${datos(e)}</span><span class="op">${e.ops}</span></span></a>${marca(e)}Hecho</label></div>`;
-const fila=e=>`<tr><td>${foto(e)}</td><td><a ${abre(e)}>${e.zip?'Bajar':'Ver'} ${e.id}</a></td><td>${e.ops}</td><td><span class="et d${e.d}">${DIF[e.d]}</span></td><td>${e.min} min</td><td>${e.exa}</td><td>${marca(e)}</label></td></tr>`;
+const fila=e=>`<tr><td>${foto(e)}</td><td><a ${abre(e)}>${e.zip&&!DRIVE[e.id]?'Bajar':'Ver'} ${e.id}</a></td><td>${e.ops}</td><td><span class="et d${e.d}">${DIF[e.d]}</span></td><td>${e.min} min</td><td>${e.exa}</td><td>${marca(e)}</label></td></tr>`;
 
 function pintar(){
  const q=plano($('q').value.trim()),n=$('fn').value,d=$('fd').value,h=$('fh').value;
@@ -169,7 +206,10 @@ function pintar(){
 
 $('lista').addEventListener('click',ev=>{
  if(ev.target.id==='limpiar'){for(const k of['q','fn','fd','fh'])$(k).value='';return pintar()}
- const c=ev.target.closest('[data-id]');if(c)guardar(sessionStorage,'sw_ultimo',c.dataset.id);
+ const c=ev.target.closest('[data-id]');if(!c)return;
+ guardar(sessionStorage,'sw_ultimo',c.dataset.id);
+ if(!DRIVE[c.dataset.id]||ev.ctrlKey||ev.metaKey||ev.shiftKey)return;
+ ev.preventDefault();mostrar(c.dataset.id,'push');
 });
 $('lista').addEventListener('change',ev=>{
  const c=ev.target.value;ev.target.checked?hechos.add(c):hechos.delete(c);
@@ -182,6 +222,54 @@ $('lista').addEventListener('toggle',ev=>{
 },true);
 for(const k of['q','fn','fd','fh'])$(k).addEventListener('input',pintar);
 $('vista').onclick=()=>{tabla=!tabla;guardar(localStorage,'sw_tabla',tabla);pintar()};
+const marcos=new Map();
+function marco(id,clase){
+ let f=marcos.get(id);
+ if(!f){
+  f=document.createElement('iframe');f.title='PDF del ejercicio '+id;f.allow='fullscreen';f.className=clase;
+  f.addEventListener('load',()=>{f.listo=true});
+  f.src=`https://drive.google.com/file/d/${DRIVE[id]}/preview`;
+  marcos.set(id,f);$('cuerpo').append(f);
+ }
+ return f;
+}
+function mostrar(id,modo){
+ const e=porId.get(id);if(!e)return;
+ actual=e;guardar(sessionStorage,'sw_ultimo',id);
+ if(modo)history[modo+'State']({ej:id},''); // la dirección no cambia, pero Atrás regresa a la lista
+ if(!visibles.includes(e))visibles=EJ;
+ const i=visibles.indexOf(e);
+ $('ant').disabled=i<=0;$('sig').disabled=i>=visibles.length-1;
+ $('vt').innerHTML=`Ejercicio ${e.id}<small>Nivel ${e.n} · ${i+1} de ${visibles.length}</small>`;
+ $('chk').checked=hechos.has(id);
+ $('extra').innerHTML=e.zip?`<a href="${BASE}resources/${e.arch}.zip">Bajar piezas (ZIP)</a>`:'';
+ $('ver').hidden=false;document.body.classList.add('fijo');
+ $('nota').innerHTML=`Cargando el PDF desde tu Drive… Si no aparece, <a href="https://drive.google.com/file/d/${DRIVE[id]}/view" target="_blank" rel="noopener">ábrelo en Drive</a> para revisar tu cuenta.`;
+ // Drive tarda: mientras miras uno, se va cargando el siguiente. Solo se guardan el anterior, el actual y el siguiente
+ const cerca=[visibles[i-1],e,visibles[i+1]].filter(x=>x&&DRIVE[x.id]).map(x=>x.id);
+ for(const[k,f]of marcos)if(!cerca.includes(k)){f.remove();marcos.delete(k)}
+ for(const[k,f]of marcos)f.className=k===id?'':'oculto';
+ const sigue=()=>{if(actual===e&&DRIVE[visibles[i+1]?.id])marco(visibles[i+1].id,'oculto')};
+ const f=marco(id,'');f.listo?sigue():f.addEventListener('load',sigue,{once:true});
+ $('hoja').focus({preventScroll:true});
+}
+function cerrar(){
+ const id=actual.id;actual=null;
+ $('ver').hidden=true;for(const f of marcos.values())f.remove();marcos.clear();document.body.classList.remove('fijo');
+ pintar();
+ const b=document.querySelector(`a[data-id="${id}"]`);
+ if(b){b.focus({preventScroll:true});b.scrollIntoView({block:'nearest'})}
+}
+const volver=()=>history.back();
+const mover=p=>{const e=visibles[visibles.indexOf(actual)+p];if(e&&DRIVE[e.id])mostrar(e.id,'replace')};
+$('volver').onclick=volver;
+$('ant').onclick=()=>mover(-1);
+$('sig').onclick=()=>mover(1);
+$('ver').onclick=ev=>{if(ev.target===$('ver'))volver()};
+$('chk').onchange=()=>{$('chk').checked?hechos.add(actual.id):hechos.delete(actual.id);guardar(localStorage,'sw_hechos',[...hechos])};
+// Al hacer clic en el PDF, el teclado vuelve a la página para que las flechas sigan funcionando
+addEventListener('blur',()=>setTimeout(()=>{if(actual&&document.activeElement?.tagName==='IFRAME')$('hoja').focus({preventScroll:true})},50));
+addEventListener('popstate',()=>{const id=history.state?.ej;if(DRIVE[id])mostrar(id);else if(actual)cerrar()});
 // Como en el Radar: flechas o WASD mueven y Enter abre
 const TECLAS={ArrowLeft:'izq',a:'izq',ArrowRight:'der',d:'der',ArrowUp:'sube',w:'sube',ArrowDown:'baja',s:'baja'};
 function mueveLista(va){
@@ -201,13 +289,17 @@ function mueveLista(va){
 addEventListener('keydown',ev=>{
  if(ev.ctrlKey||ev.altKey||ev.metaKey)return;
  const escribe=ev.target.closest?.('input:not([type=checkbox]),select'),va=escribe?'':TECLAS[ev.key.length>1?ev.key:ev.key.toLowerCase()];
- if(va){ev.preventDefault();mueveLista(va)}
+ if(actual){
+  if(ev.key==='Escape'||va==='izq'){ev.preventDefault();if(!ev.repeat)volver()}
+  else if(va==='sube'||va==='baja'){ev.preventDefault();if(!ev.repeat)mover(va==='baja'?1:-1)}
+ }else if(va){ev.preventDefault();mueveLista(va)}
 },true);
 history.scrollRestoration='manual';
 addEventListener('pagehide',()=>guardar(sessionStorage,'sw_y',scrollY));
 pintar();
 document.querySelector(`a[data-id="${leer(sessionStorage,'sw_ultimo','')}"]`)?.focus({preventScroll:true});
 scrollTo(0,leer(sessionStorage,'sw_y',0));
+if(DRIVE[history.state?.ej])mostrar(history.state.ej);
 </script>
 </body>
 </html>
