@@ -164,7 +164,7 @@ Carpeta raíz en Google Drive: `1Ll8Rh9_0JdO-4kIUdaQSnqxLayJWRFFv`
 
 
 ## 8. EI — Electrónica Industrial (19/19 PDFs)
-- **Carpeta:** `C:\Users\Lenovo\Documents\estudios\EI`
+- **Carpeta:** `C:\Users\Lenovo\Documents\RESUMENES\EI`
 - **Estado:** 100% completado (19 clases procesadas, sin diagramas ASCII, con código ST/Ladder, ecuaciones KaTeX e imágenes).
 - **PDFs generados:**
   1. `EI_Semana01_Parte2_Modbus_FactoryIO_CODESYS.pdf`
@@ -189,7 +189,7 @@ Carpeta raíz en Google Drive: `1Ll8Rh9_0JdO-4kIUdaQSnqxLayJWRFFv`
 
 
 ## 9. MATEMÁTICA APLICADA A LA ROBÓTICA (13/13 PDFs)
-- **Carpeta:** `C:\Users\Lenovo\Documents\estudios\MATEMATICA APLICADA A LA ROBOTICA`
+- **Carpeta:** `C:\Users\Lenovo\Documents\RESUMENES\MATEMATICA APLICADA A LA ROBOTICA`
 - **Estado:** 100% completado (13 clases procesadas, sin diagramas ASCII, con código MATLAB/Simulink, ecuaciones KaTeX e imágenes).
 - **PDFs generados:**
   1. `MAR_Semana01_Sistemas_de_Coordenadas_y_Cinematica_SCARA.pdf`
@@ -208,7 +208,7 @@ Carpeta raíz en Google Drive: `1Ll8Rh9_0JdO-4kIUdaQSnqxLayJWRFFv`
 
 
 ## 10. MDS — Metodología para Data Science (14/14 PDFs)
-- **Carpeta:** `C:\Users\Lenovo\Documents\estudios\MDS`
+- **Carpeta:** `C:\Users\Lenovo\Documents\RESUMENES\MDS`
 - **Estado:** 100% completado (14 clases procesadas, sin diagramas ASCII, con código Python/SQL/Streamlit, ecuaciones KaTeX e imágenes).
 - **PDFs generados:**
   1. `MDS_Semana01_Fundamentos_Data_Science_Taxonomia_Roles.pdf`
@@ -228,7 +228,7 @@ Carpeta raíz en Google Drive: `1Ll8Rh9_0JdO-4kIUdaQSnqxLayJWRFFv`
 
 
 ## 11. MECÁNICA PARA INGENIEROS (14/14 PDFs)
-- **Carpeta:** `C:\Users\Lenovo\Documents\estudios\MECANICA PARA INGENIEROS`
+- **Carpeta:** `C:\Users\Lenovo\Documents\RESUMENES\MECANICA PARA INGENIEROS`
 - **Estado:** 100% completado (14 clases únicas procesadas; `SEM1.mp4` estaba duplicado en Drive, sin diagramas ASCII, con ecuaciones KaTeX e imágenes).
 - **PDFs generados:**
   1. `MPI_Semana01_Sistemas_de_Fuerzas_y_Momentos.pdf`
@@ -248,7 +248,7 @@ Carpeta raíz en Google Drive: `1Ll8Rh9_0JdO-4kIUdaQSnqxLayJWRFFv`
 
 
 ## 12. PDI — Procesamiento Digital de Imágenes (6/6 PDFs)
-- **Carpeta:** `C:\Users\Lenovo\Documents\estudios\PDI`
+- **Carpeta:** `C:\Users\Lenovo\Documents\RESUMENES\PDI`
 - **Estado:** 100% completado (6 clases procesadas, sin diagramas ASCII, con ecuaciones KaTeX, código e imágenes).
 - **PDFs generados:**
   1. `PDI_Semana03_Bancos_Filtros_Subbandas_Multirresolucion.pdf`
@@ -260,7 +260,7 @@ Carpeta raíz en Google Drive: `1Ll8Rh9_0JdO-4kIUdaQSnqxLayJWRFFv`
 
 
 ## 13. PI — Proyecto de Investigación (10/10 PDFs)
-- **Carpeta:** `C:\Users\Lenovo\Documents\estudios\PI`
+- **Carpeta:** `C:\Users\Lenovo\Documents\RESUMENES\PI`
 - **Estado:** 100% completado (10 clases procesadas, sin diagramas ASCII, con tablas, plantillas e imágenes).
 - **PDFs generados:**
   1. `PI_Semana01_Reglamento_y_Formulacion_Proyecto.pdf`
@@ -276,7 +276,7 @@ Carpeta raíz en Google Drive: `1Ll8Rh9_0JdO-4kIUdaQSnqxLayJWRFFv`
 
 
 ## 14. PROGRAMACIÓN DE COMPUTADORAS (14/14 PDFs)
-- **Carpeta:** `C:\Users\Lenovo\Documents\estudios\PROGRAMACION DE COMPUTADORAS`
+- **Carpeta:** `C:\Users\Lenovo\Documents\RESUMENES\PROGRAMACION DE COMPUTADORAS`
 - **Estado:** 100% completado (14 clases procesadas: semanas 1–7 y 9–15, sin diagramas ASCII, con código Python completo, ecuaciones KaTeX e imágenes).
 - **PDFs generados:**
   1. `PROG_Semana01_Introduccion_Python_Jupyter_ES_FStrings.pdf`
@@ -296,7 +296,7 @@ Carpeta raíz en Google Drive: `1Ll8Rh9_0JdO-4kIUdaQSnqxLayJWRFFv`
 
 
 ## 15. SENSORES Y ACTUADORES (3/3 PDFs)
-- **Carpeta:** `C:\Users\Lenovo\Documents\estudios\SENSORES Y ACTUADORES`
+- **Carpeta:** `C:\Users\Lenovo\Documents\RESUMENES\SENSORES Y ACTUADORES`
 - **Estado:** 100% completado (3 clases procesadas, sin diagramas ASCII, con ecuaciones KaTeX, lógica PLC Ladder e imágenes).
 - **PDFs generados:**
   1. `SA_Semana06_Practica_Calificada_1_Control_Termico_Higrometrico.pdf`
@@ -305,7 +305,7 @@ Carpeta raíz en Google Drive: `1Ll8Rh9_0JdO-4kIUdaQSnqxLayJWRFFv`
 
 
 ## 16. SEÑALES Y SISTEMAS (6/6 PDFs)
-- **Carpeta:** `C:\Users\Lenovo\Documents\estudios\SENALES Y SISTEMAS`
+- **Carpeta:** `C:\Users\Lenovo\Documents\RESUMENES\SENALES Y SISTEMAS`
 - **Estado:** 100% completado (6 clases procesadas, sin diagramas ASCII, con ecuaciones KaTeX, código MATLAB e imágenes).
 - **PDFs generados:**
   1. `SS_Semana06_Parte2_Diseno_Filtros_Chebyshev_Butterworth.pdf`
@@ -319,19 +319,19 @@ Carpeta raíz en Google Drive: `1Ll8Rh9_0JdO-4kIUdaQSnqxLayJWRFFv`
 ## 17. PDFs Maestros por Curso (16/16 Completados)
 Cada carpeta de curso incluye ahora un **PDF Maestro** que sintetiza los temas más importantes, cómo funciona cada método/sistema, todas sus fórmulas en LaTeX, reglas de decisión y código clave:
 
-1. **IC3:** [IC3_PDF_Maestro_Control_Avanzado.pdf](file:///C:/Users/Lenovo/Documents/estudios/IC3/IC3_PDF_Maestro_Control_Avanzado.pdf)
-2. **RESISTENCIA DE MATERIALES:** [RM_PDF_Maestro_Resistencia_de_Materiales.pdf](file:///C:/Users/Lenovo/Documents/estudios/RESISTENCIA%20DE%20MATERIALES/RM_PDF_Maestro_Resistencia_de_Materiales.pdf)
-3. **CONTROL 1:** [C1_PDF_Maestro_Control_1.pdf](file:///C:/Users/Lenovo/Documents/estudios/CONTROL%201/C1_PDF_Maestro_Control_1.pdf)
-4. **BIOINGENIERIA:** [BIO_PDF_Maestro_Bioingenieria.pdf](file:///C:/Users/Lenovo/Documents/estudios/BIOINGENIERIA/BIO_PDF_Maestro_Bioingenieria.pdf)
-5. **CPI:** [CPI_PDF_Maestro_CPI.pdf](file:///C:/Users/Lenovo/Documents/estudios/CPI/CPI_PDF_Maestro_CPI.pdf)
-6. **DSM:** [DSM_PDF_Maestro_DSM.pdf](file:///C:/Users/Lenovo/Documents/estudios/DSM/DSM_PDF_Maestro_DSM.pdf)
-7. **MANUFACTURA Y CIENCIA DE MATERIALES:** [MCM_PDF_Maestro_Manufactura_y_Materiales.pdf](file:///C:/Users/Lenovo/Documents/estudios/MANUFACTURA%20Y%20CIENCIA%20DE%20MATERIALES/MCM_PDF_Maestro_Manufactura_y_Materiales.pdf)
-8. **EI:** [EI_PDF_Maestro_EI.pdf](file:///C:/Users/Lenovo/Documents/estudios/EI/EI_PDF_Maestro_EI.pdf)
-9. **MATEMÁTICA APLICADA A LA ROBÓTICA:** [MAR_PDF_Maestro_Matematica_Robotica.pdf](file:///C:/Users/Lenovo/Documents/estudios/MATEMATICA%20APLICADA%20A%20LA%20ROBOTICA/MAR_PDF_Maestro_Matematica_Robotica.pdf)
-10. **MDS:** [MDS_PDF_Maestro_Metodologia_Data_Science.pdf](file:///C:/Users/Lenovo/Documents/estudios/MDS/MDS_PDF_Maestro_Metodologia_Data_Science.pdf)
-11. **MECÁNICA PARA INGENIEROS:** [MPI_PDF_Maestro_Mecanica_Ingenieros.pdf](file:///C:/Users/Lenovo/Documents/estudios/MECANICA%20PARA%20INGENIEROS/MPI_PDF_Maestro_Mecanica_Ingenieros.pdf)
-12. **PDI:** [PDI_PDF_Maestro_Procesamiento_Imagenes.pdf](file:///C:/Users/Lenovo/Documents/estudios/PDI/PDI_PDF_Maestro_Procesamiento_Imagenes.pdf)
-13. **PI:** [PI_PDF_Maestro_Proyecto_Investigacion.pdf](file:///C:/Users/Lenovo/Documents/estudios/PI/PI_PDF_Maestro_Proyecto_Investigacion.pdf)
-14. **PROGRAMACIÓN DE COMPUTADORAS:** [PROG_PDF_Maestro_Programacion_Python.pdf](file:///C:/Users/Lenovo/Documents/estudios/PROGRAMACION%20DE%20COMPUTADORAS/PROG_PDF_Maestro_Programacion_Python.pdf)
-15. **SENSORES Y ACTUADORES:** [SA_PDF_Maestro_Sensores_Actuadores.pdf](file:///C:/Users/Lenovo/Documents/estudios/SENSORES%20Y%20ACTUADORES/SA_PDF_Maestro_Sensores_Actuadores.pdf)
-16. **SEÑALES Y SISTEMAS:** [SS_PDF_Maestro_Senales_Sistemas.pdf](file:///C:/Users/Lenovo/Documents/estudios/SENALES%20Y%20SISTEMAS/SS_PDF_Maestro_Senales_Sistemas.pdf)
+1. **IC3:** [IC3_PDF_Maestro_Control_Avanzado.pdf](file:///C:/Users/Lenovo/Documents/RESUMENES/IC3/IC3_PDF_Maestro_Control_Avanzado.pdf)
+2. **RESISTENCIA DE MATERIALES:** [RM_PDF_Maestro_Resistencia_de_Materiales.pdf](file:///C:/Users/Lenovo/Documents/RESUMENES/RESISTENCIA%20DE%20MATERIALES/RM_PDF_Maestro_Resistencia_de_Materiales.pdf)
+3. **CONTROL 1:** [C1_PDF_Maestro_Control_1.pdf](file:///C:/Users/Lenovo/Documents/RESUMENES/CONTROL%201/C1_PDF_Maestro_Control_1.pdf)
+4. **BIOINGENIERIA:** [BIO_PDF_Maestro_Bioingenieria.pdf](file:///C:/Users/Lenovo/Documents/RESUMENES/BIOINGENIERIA/BIO_PDF_Maestro_Bioingenieria.pdf)
+5. **CPI:** [CPI_PDF_Maestro_CPI.pdf](file:///C:/Users/Lenovo/Documents/RESUMENES/CPI/CPI_PDF_Maestro_CPI.pdf)
+6. **DSM:** [DSM_PDF_Maestro_DSM.pdf](file:///C:/Users/Lenovo/Documents/RESUMENES/DSM/DSM_PDF_Maestro_DSM.pdf)
+7. **MANUFACTURA Y CIENCIA DE MATERIALES:** [MCM_PDF_Maestro_Manufactura_y_Materiales.pdf](file:///C:/Users/Lenovo/Documents/RESUMENES/MANUFACTURA%20Y%20CIENCIA%20DE%20MATERIALES/MCM_PDF_Maestro_Manufactura_y_Materiales.pdf)
+8. **EI:** [EI_PDF_Maestro_EI.pdf](file:///C:/Users/Lenovo/Documents/RESUMENES/EI/EI_PDF_Maestro_EI.pdf)
+9. **MATEMÁTICA APLICADA A LA ROBÓTICA:** [MAR_PDF_Maestro_Matematica_Robotica.pdf](file:///C:/Users/Lenovo/Documents/RESUMENES/MATEMATICA%20APLICADA%20A%20LA%20ROBOTICA/MAR_PDF_Maestro_Matematica_Robotica.pdf)
+10. **MDS:** [MDS_PDF_Maestro_Metodologia_Data_Science.pdf](file:///C:/Users/Lenovo/Documents/RESUMENES/MDS/MDS_PDF_Maestro_Metodologia_Data_Science.pdf)
+11. **MECÁNICA PARA INGENIEROS:** [MPI_PDF_Maestro_Mecanica_Ingenieros.pdf](file:///C:/Users/Lenovo/Documents/RESUMENES/MECANICA%20PARA%20INGENIEROS/MPI_PDF_Maestro_Mecanica_Ingenieros.pdf)
+12. **PDI:** [PDI_PDF_Maestro_Procesamiento_Imagenes.pdf](file:///C:/Users/Lenovo/Documents/RESUMENES/PDI/PDI_PDF_Maestro_Procesamiento_Imagenes.pdf)
+13. **PI:** [PI_PDF_Maestro_Proyecto_Investigacion.pdf](file:///C:/Users/Lenovo/Documents/RESUMENES/PI/PI_PDF_Maestro_Proyecto_Investigacion.pdf)
+14. **PROGRAMACIÓN DE COMPUTADORAS:** [PROG_PDF_Maestro_Programacion_Python.pdf](file:///C:/Users/Lenovo/Documents/RESUMENES/PROGRAMACION%20DE%20COMPUTADORAS/PROG_PDF_Maestro_Programacion_Python.pdf)
+15. **SENSORES Y ACTUADORES:** [SA_PDF_Maestro_Sensores_Actuadores.pdf](file:///C:/Users/Lenovo/Documents/RESUMENES/SENSORES%20Y%20ACTUADORES/SA_PDF_Maestro_Sensores_Actuadores.pdf)
+16. **SEÑALES Y SISTEMAS:** [SS_PDF_Maestro_Senales_Sistemas.pdf](file:///C:/Users/Lenovo/Documents/RESUMENES/SENALES%20Y%20SISTEMAS/SS_PDF_Maestro_Senales_Sistemas.pdf)
