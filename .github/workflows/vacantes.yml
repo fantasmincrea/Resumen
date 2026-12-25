@@ -23,8 +23,6 @@ jobs:
         with:
           sparse-checkout: .github/radar
       - name: Buscar vacantes
-        env:
-          RADAR_AVISO: ${{ secrets.RADAR_AVISO }}
         run: |
           mkdir -p "$RUNNER_TEMP/vacantes"
           python3 .github/radar/nube_practicas.py "$RUNNER_TEMP/vacantes/vacantes.json"
