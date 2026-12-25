@@ -246,6 +246,13 @@
   .formula { border-top: 1px solid var(--border); padding: 8px 0; break-inside: avoid; } .formula small { color: var(--text-muted); }
   @media print { .est .acc, .est .noprint { display: none !important; } .est .caja { border: 0; padding: 0; } }
 
+  .hallado { margin-top: 10px; max-height: 46vh; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+  .hallado[hidden] { display: none; } .hallado .meta { padding: 9px 12px; font-size: 12.5px; color: var(--text-muted); }
+  .hallado button { display: block; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--border); padding: 10px 12px; color: inherit; font: inherit; font-size: 13px; line-height: 1.4; cursor: pointer; }
+  .hallado button:hover, .hallado button:focus-visible { background: var(--surface-2); } .hallado b { display: block; } .hallado small { display: block; color: var(--text-muted); font-size: 12px; }
+  .hallado mark { background: #fde68a; color: #1f2937; border-radius: 3px; padding: 0 1px; }
+  .md-body .aqui { background: #fde68a66; outline: 3px solid #fde68a66; border-radius: 4px; }
+
   @media print {
     .sidebar, .topbar, .reader-bar, .mobile-course-select { display: none !important; }
     body, .main, .content-wrap { height: auto !important; overflow: visible !important; display: block !important; padding: 0 !important; }
@@ -323,12 +330,42 @@
         </div>
         <button class="theme-btn" id="themeToggle">Oscuro</button>
       </div>
-      <input type="text" id="searchInput" class="search-box" placeholder="Buscar curso o tema de clase..." autocomplete="off">
+      <input type="text" id="searchInput" class="search-box" placeholder="Buscar: Routh, PLC, un curso..." aria-label="Buscar en los cursos y dentro de las clases" autocomplete="off">
       <div class="tipos" id="tipos" hidden role="group" aria-label="Tipos de curso"></div>
     </div>
     <div class="course-list" id="courseList"></div>
   </aside>
 
+  <script>
+    var CUA = (() => {
+      const GOOGLE = "166514074560-rnv4koma4d2t0de2p8qorrpts2o1561v.apps.googleusercontent.com", web = location.protocol === "https:" || location.hostname === "localhost";
+      const lee = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (_) { return null; } }, pon = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} }, quita = k => { try { localStorage.removeItem(k); } catch (_) {} };
+      const permiso = () => { const p = lee("cuaderno_permiso"); return p && p.vence > Date.now() + 60000 ? p.token : ""; };
+      let toco = false, vuelta = null;
+      for (const e of ["pointerdown", "keydown", "wheel"]) addEventListener(e, () => { toco = true; }, { once: true, passive: true });
+      // Google regresa por la página del Radar, que ya está autorizada, y ella devuelve aquí
+      function pedir(solo) {
+        const estado = "cua-" + crypto.randomUUID(), c = lee("cuaderno_nube") || {}; pon("cuaderno_ida", { estado, solo: !!solo });
+        const u = "https://accounts.google.com/o/oauth2/v2/auth?" + new URLSearchParams({ client_id: GOOGLE, redirect_uri: new URL("practicas.html", location.href).href.split(/[?#]/)[0], response_type: "token", scope: "https://www.googleapis.com/auth/drive.file", state: estado, ...(solo ? { prompt: "none" } : {}), ...(c.cuenta ? { login_hint: c.cuenta } : {}) });
+        if (solo) location.replace(u); else location.href = u;
+      }
+      const p = new URLSearchParams(location.hash.slice(1));
+      if ((p.get("state") || "").startsWith("cua-")) {
+        const ida = lee("cuaderno_ida"); quita("cuaderno_ida"); history.replaceState(null, "", location.pathname);
+        if (ida && ida.estado === p.get("state")) {
+          const bien = !!p.get("access_token") && (p.get("scope") || "").includes("drive.file");
+          if (bien) { pon("cuaderno_permiso", { token: p.get("access_token"), vence: Date.now() + p.get("expires_in") * 1000 }); pon("cuaderno_nube", { ...lee("cuaderno_nube"), pausa: false }); }
+          else if (lee("cuaderno_nube")) pon("cuaderno_nube", { ...lee("cuaderno_nube"), pausa: true });  // Google quiere que la persona toque el botón
+          vuelta = { bien, solo: ida.solo };
+        }
+      }
+      const c = lee("cuaderno_nube");
+      if (web && GOOGLE && c && !c.pausa && !permiso() && !vuelta && navigator.onLine && Date.now() - (c.intento || 0) > 5 * 60000)
+        // Se comprueba que hay internet de verdad, para no terminar en una página de error
+        fetch("resumen.webmanifest", { method: "HEAD", cache: "no-store", signal: AbortSignal.timeout(3000) }).then(() => { if (toco || document.hidden) return; pon("cuaderno_nube", { ...c, intento: Date.now() }); pedir(true); }, () => {});
+      return { web: web && !!GOOGLE, lee, pon, quita, permiso, pedir, vuelta, toco: () => toco };
+    })();
+  </script>
   <main class="main">
     <header class="topbar">
       <select id="mobileCourseSelect" class="mobile-course-select" aria-label="Seleccionar curso"></select>
@@ -943,7 +980,7 @@
         o.focus({ preventScroll: true }); o.scrollIntoView({ block: "nearest" });
       });
 
-      // ---------- Memoria de respuestas (solo en este equipo). Por pregunta: n veces, ok la última, c aciertos seguidos en repaso, d próximo repaso ----------
+      // ---------- Memoria de respuestas (en este equipo, y en el Drive si se conecta). Por pregunta: n veces, ok la última, c aciertos seguidos en repaso, d próximo repaso ----------
       const LISTA_REP = "cuaderno_repaso", PAUSAS = [1, 3, 7, 16];  // días hasta volver a preguntar una que fallaste
       let memoria = {};
       try { memoria = JSON.parse(localStorage.getItem(LISTA_REP)) || {}; } catch (e) {}
@@ -955,8 +992,9 @@
         m.n++; m.ok = bien ? 1 : 0;
         if (!bien) { m.c = 0; m.d = diaLocal(PAUSAS[0]); }
         else if (tocaba) { m.c++; m.d = m.c < PAUSAS.length ? diaLocal(PAUSAS[m.c]) : ""; }  // cuatro aciertos en sus fechas y sale del repaso
-        memoria[k] = m;
+        m.t = Date.now(); memoria[k] = m;
         try { localStorage.setItem(LISTA_REP, JSON.stringify(memoria)); } catch (e) {}
+        porSubir();
       }
       const preguntasDe = c => c.weeks.flatMap(w => (w.quiz || []).map(p => ({ ...p, w, curso: c })));
       const porRepasar = (l, hasta = diaLocal()) => l.filter(p => { const m = memoria[claveP(p)]; return m && m.d && m.d <= hasta; });
@@ -982,6 +1020,7 @@
         const ra = nuevo("div", "acc", r); if (hoy.length) btn(ra, `Repasar ${Math.min(hoy.length, 20)}`, () => { estudio = { vista: "repaso", lista: mezclar(hoy).slice(0, 20), idx: 0, bien: 0 }; renderMain(); aqui(); }, true);
         else if (prox) btn(ra, "Adelantar el repaso", () => { estudio = { vista: "repaso", lista: mezclar(porRepasar(todas, "9999")).slice(0, 20), idx: 0, bien: 0 }; renderMain(); aqui(); });
 
+        cajaNube(z);
         const e = nuevo("div", "caja", z), qs = preguntasDe(c); txt("h3", "", e, "Simulacro de examen");
         if (!qs.length) txt("p", "g", e, "Este curso todavía no tiene preguntas de quiz.");
         else {
@@ -1000,7 +1039,7 @@
         const l = DATA.courses.map(x => ({ x, k: cuentaP(preguntasDe(x)) })), vistos = l.filter(y => y.k.hechas).sort((p, q) => q.k.hechas - p.k.hechas);
         txt("p", "g", o, vistos.length ? `Has empezado ${vistos.length} de ${l.length} cursos.` : "Todavía no empiezas ninguno.");
         vistos.forEach(y => filaAvance(o, y.x.name, y.k, () => { activeCourse = y.x; renderAll(); aqui(); }));
-        txt("p", "g", z, "Tus respuestas se guardan solo en este equipo.");
+        txt("p", "g", z, nube() ? "Tus respuestas se guardan en este equipo y en tu Google Drive." : "Tus respuestas se guardan solo en este equipo.");
       }
 
       function renderRepaso() {
@@ -1068,6 +1107,153 @@
         txt("h3", "", k, "Fórmulas de " + c.name); txt("p", "g", k, n ? `${n} fórmulas sacadas de tus apuntes, ordenadas por clase. Para llevarla al celular o imprimirla, usa «Imprimir / PDF».` : "Los apuntes de este curso no tienen fórmulas.");
         g.forEach(x => { const d = nuevo("div", "caja", z); txt("h3", "", d, x.w.title); let s = null; const m = x.l.map(({ sec, f }) => { const t = sec !== s ? `\n\n**${sec}**\n\n` : "\n\n"; s = sec; return t + "$$" + f + "$$"; }).join(""); renderMarkdownInto(nuevo("div", "md-body", d), m); const a = nuevo("div", "acc", d); btn(a, "Ver la clase", () => irAClase(x.w)); });
       }
+
+      // ---------- Seguir donde se quedó: curso, pestaña, clase y párrafo ----------
+      let lugar = CUA.lee("cuaderno_lugar"), volviendo = false, tLugar = 0;
+      const enCelular = () => innerWidth <= 820, cajaMain = document.getElementById("contentWrap");
+      const bloques = () => [...(document.getElementById("mdTarget") || { children: [] }).children];
+      function ponerLugar(l) {
+        const c = l && DATA.courses.find(c => c.id === l.c); if (!c) return false;
+        activeCourse = c; activeWeek = l.w && c.weeks.find(w => w.id === l.w) || null;
+        activeTab = ["master", "weeks", "quiz", "ejercicios", "formulas", "avance"].includes(l.tab) ? l.tab : "master";
+        if (activeTab === "master" && !c.master_md) activeTab = "weeks";
+        return true;
+      }
+      function irAlBloque(l) {
+        if (!l || !l.b) return;
+        const ir = () => { const b = bloques()[l.b]; if (b) b.scrollIntoView({ block: "start" }); }, y = () => enCelular() ? scrollY : cajaMain.scrollTop;
+        volviendo = true; ir(); const antes = y();
+        setTimeout(() => { if (Math.abs(y() - antes) < 3) ir(); setTimeout(() => { volviendo = false; }, 200); }, 500);  // las imágenes que cargan después mueven el texto
+      }
+      function guardarLugar() {
+        if (volviendo || !CUA.toco()) return;  // al abrir, la página se acomoda sola: eso no es leer
+        const arriba = enCelular() ? 0 : cajaMain.getBoundingClientRect().top, l = bloques(), b = Math.max(0, l.findIndex(x => x.getBoundingClientRect().bottom > arriba + 8));
+        const n = { c: activeCourse.id, w: activeWeek ? activeWeek.id : "", tab: activeTab, b };
+        if (lugar && ["c", "w", "tab", "b"].every(k => lugar[k] === n[k])) return;
+        lugar = { ...n, t: Date.now() }; CUA.pon("cuaderno_lugar", lugar); porSubir(20000);
+      }
+      const verLugar = () => { clearTimeout(tLugar); tLugar = setTimeout(guardarLugar, 500); };
+      cajaMain.addEventListener("scroll", verLugar, { passive: true }); addEventListener("scroll", verLugar, { passive: true });
+      const pintaMain = renderMain;
+      renderMain = function () { pintaMain(); if (CUA.toco()) verLugar(); };
+      if (ponerLugar(lugar)) setTimeout(() => { irAlBloque(lugar); courseListEl.querySelector(".active")?.scrollIntoView({ block: "nearest" }); }, 0);
+
+      // ---------- Buscar dentro de las clases: una entrada por línea de cada apunte ----------
+      let indice = [], faltanI = null, tHalla = 0;
+      const plano = t => t.replace(/!\[[^\]]*\]\([^)]*\)/g, " ").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/\$[^$]+\$/g, " … ").replace(/<[^>]*>/g, " ").replace(/^[\s>#*+-]+|^\s*\d+\.\s/g, "").replace(/\*\*|`|__/g, "").replace(/\|/g, " ").replace(/\s+/g, " ").trim();
+      const letras = t => " " + sinTildes(t).replace(/[^a-z0-9ñ]+/g, " ").trim() + " ";
+      // Con "ms" avanza solo ese rato; sin él termina lo que falte
+      function indexar(ms = Infinity) {
+        faltanI ||= DATA.courses.flatMap(c => [...(c.master_md ? [null] : []), ...c.weeks].map(w => [c, w]));
+        const t0 = performance.now();
+        while (faltanI.length && performance.now() - t0 < ms) {
+          const [c, w] = faltanI.shift();
+          const md = String(w ? w.md : c.master_md || "").replace(/<svg[\s\S]*?<\/svg>|<style[\s\S]*?<\/style>|```[\s\S]*?```|\$\$[\s\S]*?\$\$/g, "\n");
+          let sec = "", secN = " ";
+          for (const ln of md.split("\n")) {
+            const tit = /^#{1,6}\s/.test(ln), t = plano(ln); if (t.length < 3 || /^[\s:|-]+$/.test(t)) continue;
+            if (tit) { sec = t; secN = letras(t); }
+            indice.push({ c, w, sec, secN, t, n: letras(t), tit });
+          }
+        }
+        return indice;
+      }
+      const palabras = q => letras(q).trim().split(" ").filter(p => p && !["de", "en", "la", "el", "los", "las", "y", "del", "a", "un", "una", "que", "es"].includes(p)).map(p => " " + (p.length >= 6 ? p.replace(/(es|os|as|s|o|a)$/, "") : p) + (p.length < 3 ? " " : ""));
+      function buscarDentro(q) {
+        const p = palabras(q); if (!p.length || p.join("").trim().length < 2) return [];
+        const mejor = new Map();
+        for (const x of indexar()) {
+          if (!p.some(w => x.n.includes(w)) || !p.every(w => x.n.includes(w) || x.secN.includes(w))) continue;
+          const v = (p.every(w => x.n.includes(w)) ? 2 : 0) + (x.tit ? 2 : 0) + (x.w && p.every(w => letras(x.w.title).includes(w)) ? 1 : 0) + (x.w ? 0 : .5), k = x.c.id + "|" + (x.w ? x.w.id : ""), y = mejor.get(k);
+          if (!y) mejor.set(k, { ...x, v, veces: 1 }); else { y.veces++; if (v > y.v) mejor.set(k, { ...x, v, veces: y.veces }); }
+        }
+        return [...mejor.values()].sort((a, b) => b.v - a.v || (b.c === activeCourse) - (a.c === activeCourse) || b.veces - a.veces);
+      }
+      const hallado = document.createElement("div"); hallado.className = "hallado"; hallado.id = "hallado"; hallado.hidden = true; hallado.setAttribute("aria-live", "polite"); tiposEl.after(hallado);
+      function marcar(padre, t, p) {  // resalta sin meter HTML del texto
+        const ini = p.map(w => { const m = sinTildes(t).search(new RegExp("(^|[^a-z0-9])" + w.trim())); return m; }).filter(i => i >= 0), desde = Math.max(0, Math.min(...ini, t.length) - 40), s = (desde ? "…" : "") + t.slice(desde, desde + 150) + (t.length > desde + 150 ? "…" : "");
+        let i = 0; const n = sinTildes(s);
+        if (n.length !== s.length) { padre.append(s); return; }
+        for (const m of n.matchAll(new RegExp("(?<![a-z0-9])(" + p.map(w => w.trim()).join("|") + ")[a-z0-9]*", "g"))) { padre.append(s.slice(i, m.index)); const k = document.createElement("mark"); k.textContent = s.slice(m.index, m.index + m[0].length); padre.append(k); i = m.index + m[0].length; }
+        padre.append(s.slice(i));
+      }
+      function pintarHallado(tope = 12) {
+        const q = searchQuery.trim(); if (q) tiposEl.hidden = true;
+        hallado.hidden = q.length < 2; hallado.textContent = ""; if (hallado.hidden) return;
+        const l = buscarDentro(q), p = palabras(q);
+        txt("div", "meta", hallado, l.length ? `Está en ${l.length} ${l.length === 1 ? "clase o resumen" : "clases y resúmenes"}` : "No aparece dentro de las clases. Prueba con menos palabras.");
+        for (const x of l.slice(0, tope)) {
+          const b = nuevo("button", "", hallado); b.type = "button";
+          txt("small", "", b, `${x.c.num}. ${x.c.name}`); txt("b", "", b, x.w ? x.w.title : "Resumen Maestro"); marcar(nuevo("span", "", b), x.t, p);
+          b.onclick = () => abrirHallado(x, p);
+        }
+        if (l.length > tope) { const b = txt("button", "", hallado, `Ver más (${l.length - tope})`); b.type = "button"; b.onclick = () => pintarHallado(tope + 20); }
+      }
+      function abrirHallado(x, p) {
+        activeCourse = x.c; activeWeek = x.w; activeTab = x.w ? "weeks" : "master"; renderAll();
+        const cand = [...document.querySelectorAll("#mdTarget :is(h1,h2,h3,h4,h5,h6,p,li,td,th,blockquote)")], ini = letras(x.t.split("…").sort((a, b) => b.length - a.length)[0]).trim().slice(0, 40);
+        const corto = l => l.sort((a, b) => a.textContent.length - b.textContent.length)[0], e = corto(cand.filter(e => letras(e.textContent).includes(ini))) || corto(cand.filter(e => p.every(w => letras(e.textContent).includes(w))));
+        if (!e) return aqui();
+        volviendo = true; const ir = () => e.scrollIntoView({ block: "center" }); ir(); e.classList.add("aqui");
+        setTimeout(() => { ir(); volviendo = false; verLugar(); }, 350); setTimeout(() => e.classList.remove("aqui"), 5000);
+      }
+      // Se prepara por partes al tocar el buscador, para que escribir no se trabe
+      const porPartes = () => { indexar(20); if (faltanI.length) setTimeout(porPartes, 10); };
+      searchInput.addEventListener("focus", porPartes, { once: true });
+      searchInput.addEventListener("input", () => { clearTimeout(tHalla); tHalla = setTimeout(pintarHallado, 250); });
+
+      // ---------- El mismo avance en el celular y la laptop: un archivo en el Drive de la persona ----------
+      // Por pregunta gana la respuesta más reciente (t); nada se borra, así que dos equipos a la vez no se pisan
+      const DRV = "https://www.googleapis.com/drive/v3/files", SUB = "https://www.googleapis.com/upload/drive/v3/files";
+      let tSube = 0, enviando = null, vistoN = "", falloN = "", sucio = true;
+      const nube = () => CUA.lee("cuaderno_nube"), fijarN = c => CUA.pon("cuaderno_nube", { ...nube(), ...c });
+      function porSubir(ms = 2500) { sucio = true; if (!nube() || !CUA.permiso()) return; clearTimeout(tSube); tSube = setTimeout(compartir, ms); }
+      async function apiN(url, op = {}) {
+        let r; try { r = await fetch(url, { ...op, cache: "no-store", headers: { Authorization: "Bearer " + CUA.permiso(), ...op.headers } }); } catch (_) { throw new Error("Sin conexión con Google. Se guardará cuando vuelva el internet."); }
+        if (r.status === 401) { CUA.quita("cuaderno_permiso"); throw new Error("Google pide que vuelvas a conectar."); }
+        if (r.status === 404) return null;
+        if (!r.ok) throw new Error(`Google no respondió bien (${r.status}). Se intentará otra vez.`);
+        return r.json();
+      }
+      const masNueva = (a, b) => (a.t || 0) - (b.t || 0) || (a.n || 0) - (b.n || 0);
+      function compartir() {
+        if (!nube() || !CUA.permiso()) return Promise.resolve();
+        return enviando ||= pasadaN().then(() => { falloN = ""; }, e => { falloN = e.message; }).finally(() => { enviando = null; if (activeTab === "avance" && !activeWeek && !estudio.vista && !document.activeElement?.matches("select")) { const y = cajaMain.scrollTop; pintaMain(); cajaMain.scrollTop = y; } });
+      }
+      async function pasadaN() {
+        const l = await apiN(`${DRV}?` + new URLSearchParams({ q: "appProperties has { key='cuaderno' and value='avance' } and trashed=false", orderBy: "createdTime", pageSize: 1, fields: "files(id,modifiedTime)" })), f = l && l.files[0];
+        if (f && f.modifiedTime === vistoN && !sucio) return;
+        const r = f ? await apiN(`${DRV}/${encodeURIComponent(f.id)}?alt=media`) : { v: 1, m: {} };
+        if (!r || r.v !== 1 || !r.m || typeof r.m !== "object") throw new Error("No pude leer tu avance en Google Drive. No se cambió nada.");
+        let subir = !f, cambio = false;
+        for (const [k, x] of Object.entries(r.m)) if (x && typeof x === "object" && (!memoria[k] || masNueva(x, memoria[k]) > 0)) { memoria[k] = { n: +x.n || 0, c: +x.c || 0, ok: x.ok ? 1 : 0, d: /^\d{4}-\d\d-\d\d$/.test(x.d) ? x.d : "", t: +x.t || 0 }; cambio = true; }
+        for (const [k, x] of Object.entries(memoria)) if (!r.m[k] || masNueva(x, r.m[k]) > 0) { subir = true; break; }
+        if (cambio) CUA.pon(LISTA_REP, memoria);
+        // Lo último que leías en el otro equipo solo se abre si aquí todavía no tocaste nada
+        if (r.y && r.y.t > (lugar ? lugar.t : 0)) { if (!CUA.toco() && ponerLugar(r.y)) { lugar = r.y; CUA.pon("cuaderno_lugar", lugar); renderAll(); irAlBloque(lugar); } }
+        else if (lugar && (!r.y || lugar.t > r.y.t)) subir = true;
+        sucio = false; vistoN = f ? f.modifiedTime : "";
+        if (subir) {
+          const sep = "cua" + crypto.randomUUID(), y = r.y && lugar && r.y.t > lugar.t ? r.y : lugar || r.y;
+          const n = await apiN(`${SUB}${f ? "/" + encodeURIComponent(f.id) : ""}?uploadType=multipart&fields=id,modifiedTime`, { method: f ? "PATCH" : "POST", headers: { "Content-Type": "multipart/related; boundary=" + sep }, body: new Blob([`--${sep}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(f ? {} : { name: "Cuaderno · mi avance (no borrar).json", mimeType: "application/json", appProperties: { cuaderno: "avance" } })}\r\n--${sep}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify({ v: 1, m: { ...r.m, ...memoria }, y })}\r\n--${sep}--`]) }).catch(e => { sucio = true; throw e; });
+          if (!n) { sucio = true; throw new Error("El archivo ya no está en tu Drive. Se intentará otra vez."); }
+          vistoN = n.modifiedTime;
+        }
+        fijarN({ fecha: Date.now() });
+        if (!nube().cuenta) { const q = await apiN("https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)").catch(() => null); if (q && q.user) fijarN({ cuenta: q.user.emailAddress || "" }); }
+      }
+      function cajaNube(z) {
+        if (!CUA.web) return;
+        const c = nube(), falta = c && !CUA.permiso(), k = nuevo("div", "caja", z); txt("h3", "", k, "El mismo avance en tu celular y tu laptop");
+        txt("p", "g", k, !c ? "Conecta los dos equipos con la misma cuenta de Google. Lo que respondas en uno contará en el otro, y podrás seguir leyendo donde te quedaste. Se guarda en un archivo de tu propio Drive; esta página solo puede ver los archivos que ella crea." : [c.cuenta ? `Conectado con ${c.cuenta}.` : "Conectado.", c.fecha ? "Última vez: " + new Date(c.fecha).toLocaleString("es-PE", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", hour12: false }) + "." : "", falta ? "Google pide que vuelvas a conectar; mientras tanto, tu avance se guarda aquí." : falloN].filter(Boolean).join(" "));
+        const a = nuevo("div", "acc", k); btn(a, !c ? "Conectar con Google" : falta ? "Reconectar" : "Actualizar ahora", () => { if (!nube() || !CUA.permiso()) return CUA.pedir(false); sucio = true; compartir(); }, true);
+        if (c) btn(a, "Desconectar este equipo", () => { if (!confirm("¿Desconectar este equipo? Tu avance se queda aquí y en tu Drive, pero lo nuevo ya no pasará al otro equipo.")) return; clearTimeout(tSube); CUA.quita("cuaderno_nube"); CUA.quita("cuaderno_permiso"); renderMain(); });
+      }
+      if (CUA.vuelta && !CUA.vuelta.solo) { activeTab = "avance"; activeWeek = null; if (CUA.vuelta.bien && !nube()) fijarN({}); }
+      setTimeout(() => { if (CUA.vuelta && !CUA.vuelta.solo && !CUA.vuelta.bien) alert("No se dio el permiso de Google, así que no se conectó."); compartir(); }, 300);
+      setInterval(() => { if (!document.hidden) compartir(); }, 45000);
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) compartir(); else if (nube() && sucio) compartir(); });
+      addEventListener("online", () => compartir());
 
 
       function renderAll() { renderSidebar(); renderMain(); }
