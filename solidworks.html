@@ -70,8 +70,9 @@ body.fijo{overflow:hidden}
 .cab h2 small{display:block;font-size:13px;font-weight:400;color:var(--s)}
 .cab .hecho{font-size:15px}
 #nota{padding:0 16px;text-align:center}
-#cuerpo{isolation:isolate;flex:1;min-height:0;position:relative;display:grid;place-items:center}
-#cuerpo iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#cuerpo{isolation:isolate;flex:1;min-height:0;position:relative;display:grid;place-items:center;overflow:hidden auto;container-type:size}
+/* Los PDF son de una hoja y Drive la dibuja de 800 px de ancho como máximo: con el alto completo, sube y baja esta página y no el visor */
+#cuerpo iframe{position:absolute;top:0;left:0;width:100%;height:max(100%,min(100cqw,800px)*1.3334 + 70px);border:0}
 #cuerpo iframe.oculto{opacity:0;pointer-events:none;z-index:-1}
 @media(max-width:640px){#ver{padding:0}#hoja{border-radius:0}.cab h2{order:-1;width:100%}.cab button{padding:0 8px}}
 </style>
@@ -243,7 +244,7 @@ function mostrar(id,modo){
  $('vt').innerHTML=`Ejercicio ${e.id}<small>Nivel ${e.n} · ${i+1} de ${visibles.length}</small>`;
  $('chk').checked=hechos.has(id);
  $('extra').innerHTML=e.zip?`<a href="${BASE}resources/${e.arch}.zip">Bajar piezas (ZIP)</a>`:'';
- $('ver').hidden=false;document.body.classList.add('fijo');
+ $('ver').hidden=false;document.body.classList.add('fijo');$('cuerpo').scrollTop=0;
  $('nota').innerHTML=`Cargando el PDF desde tu Drive… Si no aparece, <a href="https://drive.google.com/file/d/${DRIVE[id]}/view" target="_blank" rel="noopener">ábrelo en Drive</a> para revisar tu cuenta.`;
  // Drive tarda: mientras miras uno, se van cargando los de al lado. Solo se guardan el anterior, el actual y el siguiente
  const cerca=[visibles[i-1],e,visibles[i+1]].filter(x=>x&&DRIVE[x.id]).map(x=>x.id);
@@ -287,18 +288,20 @@ function mueveLista(va){
  }
  if(sig){sig.focus({preventScroll:true});sig.scrollIntoView({block:'nearest'})}
 }
-// Con un PDF abierto: → siguiente, ← anterior, ← dos veces (o Esc) sale a la lista
+// Con un PDF abierto: ↑ ↓ suben y bajan la hoja, → siguiente, ← anterior, ← dos veces (o Esc) sale a la lista
 let espera=0;
 addEventListener('keydown',ev=>{
  if(ev.ctrlKey||ev.altKey||ev.metaKey)return;
  const escribe=ev.target.closest?.('input:not([type=checkbox]),select'),va=escribe?'':TECLAS[ev.key.length>1?ev.key:ev.key.toLowerCase()];
  if(actual){
+  const hoja=$('cuerpo'),salto=va==='baja'?90:va==='sube'?-90:{PageDown:.9,PageUp:-.9}[ev.key]*hoja.clientHeight;
+  if(!escribe&&salto){ev.preventDefault();return hoja.scrollBy(0,salto)}
   if(!va&&ev.key!=='Escape')return;
   ev.preventDefault();if(ev.repeat||saliendo)return;
   const doble=va==='izq'&&espera;clearTimeout(espera);espera=0;
   if(doble||ev.key==='Escape')volver();
   else if(va==='izq')espera=setTimeout(()=>{espera=0;if(actual)mover(-1)},300); // espera por si es doble
-  else mover(va==='sube'?-1:1);
+  else mover(1);
  }else if(va){ev.preventDefault();mueveLista(va)}
 },true);
 history.scrollRestoration='manual';
