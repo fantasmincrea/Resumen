@@ -43,7 +43,7 @@ label{display:block;font-size:14px;color:var(--u);margin:13px 0 6px}input,select
 #desc{position:fixed;z-index:8;right:12px;bottom:calc(88px + env(safe-area-inset-bottom));background:var(--eje);color:#06101c;font-weight:700;min-height:44px}#desc[hidden],[hidden]{display:none!important}
 .ayu{gap:8px;margin-top:10px}.ayu .b{font-size:14px;min-height:44px;padding:8px 10px;flex:1 1 130px}
 .demo{text-align:center}.demo canvas{display:block;width:100%;height:min(46vh,380px);touch-action:pan-y;cursor:grab;border-radius:20px;background:radial-gradient(circle at 50% 38%,#1c2450,#0b0e1f 75%)}.fase{display:block;font-size:19px;margin:10px 0;color:var(--eje);min-height:27px}.demo .ops{justify-content:center;margin-bottom:8px}.paso{margin-top:12px}.paso b{color:var(--eje)}.paso p{margin:2px 0 10px}.paso p:last-child{margin:2px 0 0}
-.demo .op{padding:8px 10px;font-size:14px;flex:1 1 0;min-width:0}.demo .ops{gap:6px;flex-wrap:nowrap}
+.ancho canvas{height:min(36vh,270px)}.demo .op{padding:8px 4px;font-size:14px;flex:1 1 30%;min-width:0}.demo .ops{gap:6px}
 </style></head><body>
 <main id="app"></main><nav aria-label="Secciones"></nav><dialog id="hoja"></dialog><div id="tira" role="status" hidden></div><button id="desc" class="chip" data-a="irReloj" hidden></button><input type="file" id="archivo" hidden>
 <script>
@@ -429,10 +429,12 @@ function crearFigura(cv, ej) {
   const L = uni([.45, 1, .55]), [A, B] = posturas(ej);
   // La palma no se da vuelta a mitad del camino: el lado se decide en la primera postura
   const J0 = esqueleto(A), signo = {}; for (const k of ["i", "d"]) { const m = J0[k], f = uni(vr(m.mano, m.codo)); signo[k] = [Math.sign(pto(cruz(m.eje, f), m.pal)) || 1, Math.sign(pto(m.eje, k === "i" ? [-1, 0, .6] : [1, 0, .6])) || 1]; }
-  const puntos = [A, B].flatMap(p => { const J = esqueleto(p); return [J.cabeza, J.cad, ...["i", "d"].flatMap(k => [J[k].mano, J[k].codo, J[k].rod, J[k].tob])]; });
-  const lim = f => [0, 1, 2].map(i => f(...puntos.map(p => p[i]))), mn = lim(Math.min), mx = lim(Math.max), centro = medio(mn, mx), radio = Math.max(.72, lar(vr(mx, mn)) / 2 + (ej.eq ? .25 : .19));
-  const cam = { g: ej.v ?? 40, h: ej.h ?? 12, manos: 0, zoom: 0 }, fig = { cam, k: 0, sube: true };
-  let giro = cam.g, alto = cam.h;
+  // Encuadre: qué partes deben verse en todo el recorrido (punto y margen a su alrededor)
+  const PARTES = { arriba: ["hom", "codo", "mano"], piernas: ["ing", "rod", "tob"], pies: ["rod", "tob"], entero: ["hom", "codo", "mano", "rod", "tob"] }, foco = ej.ver || "entero";
+  const verPuntos = v => [0, .25, .5, .75, 1].flatMap(k => { const J = esqueleto(mezcla(A, B, k)); return [...["i", "d"].flatMap(s => PARTES[v].map(n => [J[s][n], n === "mano" ? .15 : n === "tob" ? .2 : .09])), ...(v === "arriba" || v === "entero" ? [[J.cabeza, .18], [J.cad, .1]] : []), ...(ej.aire ? [[[0, ej.aire, 0], .05]] : [])]; });
+  const vistas = { cerca: verPuntos(foco), entero: verPuntos("entero") }, centro = vistas.entero.reduce((s, p) => vm(s, p[0], 1 / vistas.entero.length), [0, 0, 0]);
+  const cam = { g: ej.v ?? 40, h: ej.h ?? 12, manos: 0, zoom: 0, lejos: 0 }, fig = { cam, foco };
+  let giro = cam.g, alto = cam.h, lejos = 0;
   fig.dibuja = (k, reloj = 0, brillo = .8) => {
     const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(cv.clientWidth * dpr), Hh = Math.round(cv.clientHeight * dpr);
     if (!W || gl.isContextLost()) return;
@@ -440,8 +442,14 @@ function crearFigura(cv, ej) {
     const J = esqueleto(mezcla(A, B, k)); for (const s of ["i", "d"]) [J[s].sig, J[s].pulgar] = signo[s];
     const o = piezas(J, ej.usa); ej.eq && ej.eq(cosas(o, J), J, k, reloj);
     const z = cam.zoom += (cam.manos - cam.zoom) * .16; giro += (cam.g - giro) * .18; alto += (cam.h - alto) * .18;
-    const c = medio(centro, J.i.mano, z), di = (radio / Math.sin(15 * GR) * Math.max(1, .86 * Hh / W)) * (1 - z) + 1.05 * z, a = giro * GR, h = alto * GR;
-    const ojo = vm(c, [Math.sin(a) * Math.cos(h), Math.sin(h), Math.cos(a) * Math.cos(h)], di), Z = uni(vr(ojo, c)), X = uni(cruz([0, 1, 0], Z)), Y = cruz(Z, X), f = 1 / Math.tan(16 * GR), n = .1, l = 30;
+    lejos += (cam.lejos - lejos) * .16;
+    const a = giro * GR, h = alto * GR, Z = [Math.sin(a) * Math.cos(h), Math.sin(h), Math.cos(a) * Math.cos(h)], X = uni(cruz([0, 1, 0], Z)), Y = cruz(Z, X), f = 1 / Math.tan(16 * GR), n = .1, l = 40;
+    // La distancia justa para que todos los puntos entren, se mire desde donde se mire
+    const encuadra = ps => {
+      const m = [X, Y, Z].map(e => [Math.min(...ps.map(([p, r]) => pto(p, e) - r)), Math.max(...ps.map(([p, r]) => pto(p, e) + r))]), md = m.map(([x, y]) => (x + y) / 2), c = vm(vm(ve(X, md[0]), Y, md[1]), Z, md[2]);
+      return [c, Math.max(...ps.map(([p, r]) => { const d = vr(p, c); return pto(d, Z) + Math.max((Math.abs(pto(d, Y)) + r) * f, (Math.abs(pto(d, X)) + r) * f * Hh / W); }))];
+    };
+    const [c1, d1] = encuadra(vistas.cerca), [c2, d2] = encuadra(vistas.entero), c = medio(medio(c1, c2, lejos), J.i.mano, z), di = (d1 + (d2 - d1) * lejos) * (1 - z) + 1.05 * z, ojo = vm(c, Z, di);
     const V = [X[0], Y[0], Z[0], 0, X[1], Y[1], Z[1], 0, X[2], Y[2], Z[2], 0, -pto(X, ojo), -pto(Y, ojo), -pto(Z, ojo), 1], P = [f * Hh / W, 0, 0, 0, 0, f, 0, 0, 0, 0, (l + n) / (n - l), -1, 0, 0, 2 * l * n / (n - l), 0], M = new Float32Array(16);
     for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let q = 0; q < 4; q++) M[i * 4 + j] += P[q * 4 + j] * V[i * 4 + q];
     gl.viewport(0, 0, W, Hh); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.uniformMatrix4fv(uf.M, false, M); gl.uniform3fv(uf.L, L);
@@ -456,7 +464,7 @@ function crearFigura(cv, ej) {
     gl.depthMask(true); gl.uniform1f(uf.som, 0); gl.uniform3fv(uf.ojo, ojo);
     for (const x of o) { gl.uniform3fv(uf.c, x.c); gl.uniform1f(uf.luz, (x.luz || 0) * brillo); pinta(x); }
   };
-  fig.salta = () => { giro = cam.g; alto = cam.h; cam.zoom = cam.manos; };
+  fig.salta = () => { giro = cam.g; alto = cam.h; cam.zoom = cam.manos; lejos = cam.lejos; };
   fig.cierra = () => gl.getExtension("WEBGL_lose_context")?.loseContext();
   return fig;
 }
@@ -578,6 +586,14 @@ const MOVS = {
     for (let i = 0; i < 22; i++) o_cuerda(g, p(i), p(i + 1)); for (const k of ["i", "d"]) g.cil(vm(J[k].mano, J[k].eje, -.07), vm(J[k].mano, J[k].eje, .07), .015, ROSA); }, usa: ["pantorrillas"], v: 34, h: 8, t: [.28, .02, .28, .02],
     f: ["Salta bajo", "Cae suave en puntas"], pos: "De pie, codos cerca del cuerpo.", man: "A la altura de la cadera; las muñecas mueven la cuerda.", ojo: "Saltos bajos y rodillas sueltas al caer." },
 };
+// Qué se enfoca. Los que no están aquí usan todo el cuerpo y se ven enteros
+for (const [v, l] of Object.entries({
+  arriba: "press-de-banca press-inclinado-con-mancuernas aperturas-con-mancuernas cruce-en-polea fondos-en-paralelas dominadas jalon-al-pecho remo-con-mancuerna remo-sentado-en-polea press-militar press-con-mancuernas elevaciones-laterales elevaciones-frontales pajaros curl-con-barra curl-con-mancuernas curl-martillo curl-en-polea extension-en-polea press-frances extension-sobre-la-cabeza abdominales giros-rusos",
+  piernas: "prensa-de-piernas extension-de-piernas curl-femoral", pies: "talones-de-pie talones-sentado",
+})) for (const id of l.split(" ")) MOVS[id].ver = v;
+// Con los brazos abiertos el cuadro es más ancho que alto; la cuerda necesita aire arriba
+for (const id of ["elevaciones-laterales", "pajaros", "aperturas-con-mancuernas", "cruce-en-polea"]) MOVS[id].ancho = 1;
+MOVS["saltos-de-cuerda"].aire = 2.2;
 const o_cuerda = (g, a, b) => g.cil(a, b, .009, CIAN);
 if (typeof module !== "undefined") module.exports = { MOVS };
 
@@ -1016,7 +1032,7 @@ const A = {
   demo: d => {
     const e = EJERCICIOS.find(e => e.id === d.id), m = MOVS[e.id], nom = { cuadriceps: "cuádriceps", femoral: "parte de atrás del muslo", gluteos: "glúteos", biceps: "bíceps", triceps: "tríceps" };
     const bot = (v, t, on) => `<button type="button" class="op ${on ? "on" : ""}" data-v="${v}" aria-pressed="${!!on}">${t}</button>`;
-    hoja(e.n, `<div class="demo"><canvas role="img" aria-label="Persona haciendo ${esc(e.n)}"></canvas><b class="fase"></b><div class="ops">${bot("frente", "Frente")}${bot("lado", "Lado")}${bot("manos", "Manos")}${bot("lento", "Lento")}${bot("pausa", "Pausa")}</div><small>Desliza el dedo sobre la figura para girarla. En naranja, lo que trabajas: ${m.usa.map(x => nom[x] || x).join(", ")}.</small></div>
+    hoja(e.n, `<div class="demo ${m.ancho ? "ancho" : ""}"><canvas role="img" aria-label="Persona haciendo ${esc(e.n)}"></canvas><b class="fase"></b><div class="ops">${bot("frente", "Frente")}${bot("lado", "Lado")}${bot("manos", "Manos")}${m.ver ? bot("lejos", "Entero") : ""}${bot("lento", "Lento")}${bot("pausa", "Pausa")}</div><small>Desliza el dedo sobre la figura para girarla. En naranja, lo que trabajas: ${m.usa.map(x => nom[x] || x).join(", ")}.</small></div>
       <div class="p paso"><b>Posición</b><p>${esc(m.pos)}</p><b>Manos</b><p>${esc(m.man)}</p><b>Movimiento</b><p>1. ${esc(m.f[0])}.<br>2. ${esc(m.f[1])}.</p><b>Cuidado</b><p>${esc(m.ojo)}</p></div>`, null, d.de ? { extra: `<button type="button" class="b" data-a="otros" data-id="${d.de}">Volver a las opciones</button>` } : {});
     $("#hoja").scrollTop = 0;
     const caja = $("#hoja .demo"), cv = caja.querySelector("canvas"), fase = caja.querySelector(".fase"), marca = (v, on) => { const b = caja.querySelector(`[data-v=${v}]`); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); };
@@ -1038,7 +1054,7 @@ const A = {
     caja.querySelector(".ops").onclick = ev => {
       const v = ev.target.dataset.v, cam = fig.cam; if (!v) return;
       if (v === "frente") { cam.g = 0; cam.manos = 0; marca("manos", false); } else if (v === "lado") { cam.g = 80; cam.manos = 0; marca("manos", false); }
-      else if (v === "manos") marca(v, !!(cam.manos = cam.manos ? 0 : 1)); else if (v === "lento") { vel = vel === 1 ? .4 : 1; marca(v, vel < 1); } else marca(v, para = !para);
+      else if (v === "manos") marca(v, !!(cam.manos = cam.manos ? 0 : 1)); else if (v === "lejos") { cam.manos = 0; marca("manos", false); marca(v, !!(cam.lejos = cam.lejos ? 0 : 1)); } else if (v === "lento") { vel = vel === 1 ? .4 : 1; marca(v, vel < 1); } else marca(v, para = !para);
     };
     cv.onpointerdown = ev => { x0 = ev.clientX; try { cv.setPointerCapture(ev.pointerId); } catch (_) {} };
     cv.onpointermove = ev => { if (x0 === null) return; fig.cam.g -= (ev.clientX - x0) * .7; x0 = ev.clientX; };
