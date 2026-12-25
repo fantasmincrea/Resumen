@@ -1051,7 +1051,7 @@
           const enEj = new Set((w.ej || []).flatMap(e => [e.a, e.b]).flatMap(r => r ? Array.from({ length: r[1] - r[0] }, (_, i) => r[0] + i) : [])), l = [], linea = []; let sec = "", dentro = null, salta = false;
           const pon = f => { f = f.trim().replace(/[.,]$/, ""); const k = limpia(f); if (general(f) && !vistas.has(k)) { vistas.add(k); l.push({ sec, f }); } };
           (w.md || "").split(/\r?\n/).forEach((x, i) => {
-            const h = x.match(/^#{1,5}\s+(.*)/); if (h && dentro === null) { sec = h[1].replace(/[*`]/g, "").replace(/^[\d.]+\s*/, "").trim(); salta = /ejercicio|ejemplo|problema|resoluci|soluci|pregunta/i.test(sec); return; }
+            const h = x.match(/^#{1,5}\s+(.*)/); if (h && dentro === null) { sec = h[1].replace(/\*\*|`/g, "").replace(/^[\d.]+\s*/, "").trim(); salta = /ejercicio|ejemplo|problema|resoluci|soluci|pregunta/i.test(sec); return; }
             if (enEj.has(i) || salta) { return; }
             let r = x; if (dentro !== null) { const j = r.indexOf("$$"); if (j < 0) { dentro += "\n" + r; return; } pon(dentro + "\n" + r.slice(0, j)); dentro = null; r = r.slice(j + 2); }
             r = r.replace(/\$\$(.+?)\$\$/g, (_, f) => { pon(f); return ""; }); const j = r.indexOf("$$"); if (j >= 0) { dentro = r.slice(j + 2); r = r.slice(0, j); }
@@ -1066,7 +1066,7 @@
       function renderFormulas(c) {
         mainContainer.innerHTML = '<div class="est"></div>'; const z = mainContainer.firstChild, g = c.formulas = c.formulas || formulasDe(c), n = g.reduce((t, x) => t + x.l.length, 0), k = nuevo("div", "caja", z);
         txt("h3", "", k, "Fórmulas de " + c.name); txt("p", "g", k, n ? `${n} fórmulas sacadas de tus apuntes, ordenadas por clase. Para llevarla al celular o imprimirla, usa «Imprimir / PDF».` : "Los apuntes de este curso no tienen fórmulas.");
-        g.forEach(x => { const d = nuevo("div", "caja", z); txt("h3", "", d, x.w.title); let s = null; const m = x.l.map(({ sec, f }) => { const t = sec !== s ? `\n\n**${sec.replace(/\*/g, "")}**\n\n` : "\n\n"; s = sec; return t + "$$" + f + "$$"; }).join(""); renderMarkdownInto(nuevo("div", "md-body", d), m); const a = nuevo("div", "acc", d); btn(a, "Ver la clase", () => irAClase(x.w)); });
+        g.forEach(x => { const d = nuevo("div", "caja", z); txt("h3", "", d, x.w.title); let s = null; const m = x.l.map(({ sec, f }) => { const t = sec !== s ? `\n\n**${sec}**\n\n` : "\n\n"; s = sec; return t + "$$" + f + "$$"; }).join(""); renderMarkdownInto(nuevo("div", "md-body", d), m); const a = nuevo("div", "acc", d); btn(a, "Ver la clase", () => irAClase(x.w)); });
       }
 
 
