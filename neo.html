@@ -154,7 +154,7 @@ function rutina(clave, equipo) {
   return r.map(e => e.id);
 }
 
-const VACIO = () => ({ v: 1, nombre: "", listo: false, movs: [], limites: {}, metas: [], deudas: [], acts: [], hechos: {}, semana: [...SEMANA], equipo: "gym", gym: {}, sesiones: [], cursos: [], clases: [], pend: [] });
+const VACIO = () => ({ v: 1, nombre: "", listo: false, movs: [], limites: {}, metas: [], deudas: [], acts: [], hechos: {}, semana: [...SEMANA], equipo: "gym", gym: {}, sesiones: [], cursos: [], clases: [], pend: [], fijos: [] });
 const toca = (a, dia) => (!a.desde || dia >= a.desde) && (!a.hasta || dia <= a.hasta) && (a.fecha ? a.fecha === dia : a.dias.includes(diaSem(dia)));
 const delDia = (s, dia) => s.acts.filter(a => toca(a, dia)).sort((a, b) => (a.hora || "99").localeCompare(b.hora || "99"));
 const hecha = (s, a, dia) => !!(s.hechos[dia] || {})[a.id];
@@ -166,7 +166,7 @@ function puntosDe(s) {
   const p = {}, mas = (d, n) => { p[d] = (p[d] || 0) + n; };
   for (const [d, h] of Object.entries(s.hechos)) mas(d, 20 * Object.values(h).filter(Boolean).length);
   const g = {};
-  for (const m of s.movs) if (!m.inicial && (g[m.fecha] = (g[m.fecha] || 0) + 1) <= 3) mas(m.fecha, 5);
+  for (const m of s.movs) if (!m.inicial && !m.fijo && (g[m.fecha] = (g[m.fecha] || 0) + 1) <= 3) mas(m.fecha, 5);
   for (const [d, x] of Object.entries(s.gym)) mas(d, 10 * Object.values(x.series || {}).filter(l => l.length).length);
   for (const x of s.sesiones) mas(x.fecha, 30);
   for (const x of s.pend) if (x.hecho) mas(x.hecho, 25);
@@ -214,7 +214,39 @@ function enlaceCalendario(titulo, dias, hora, min, hoy) {
 const quienEs = t => norm(t).trim().replace(/\s+/g, " ");
 const personas = s => { const m = new Map(); for (const d of s.deudas) if (!m.has(quienEs(d.quien))) m.set(quienEs(d.quien), d.quien.trim()); return [...m.values()].sort((a, b) => a.localeCompare(b, "es", { sensitivity: "base" })); };
 const porPersona = (s, yo) => personas(s).map(n => { const l = s.deudas.filter(d => d.yo === yo && !d.pagada && quienEs(d.quien) === quienEs(n)); return { nombre: n, deudas: l, total: l.reduce((t, d) => t + d.monto, 0) }; }).filter(p => p.deudas.length);
-if (typeof module !== "undefined") module.exports = { iso, sumar, diaSem, lunesDe, entre, soles, leerGasto, rutina, RUTINAS, EJERCICIOS, SEMANA, VACIO, delDia, puntosDe, racha, nivel, saldo, promedio, ritmo, leerIcs, enlaceCalendario, claveGym, listaGym, GRUPOS, personas, porPersona };
+// ---------- Gastos fijos: se anotan solos el día que toca, también los días en que no se abrió la app ----------
+const tocaFijo = (f, d) => f.dias.length ? f.dias.includes(diaSem(d)) : +d.slice(8) === Math.min(f.dia, new Date(+d.slice(0, 4), +d.slice(5, 7), 0).getDate());
+function anotarFijos(s, hoy, id) {
+  let n = 0;
+  for (const f of s.fijos) {
+    if (!f.pausa) for (let d = sumar(f.ult < sumar(hoy, -400) ? sumar(hoy, -400) : f.ult, 1); d <= hoy; d = sumar(d, 1)) if (tocaFijo(f, d)) { s.movs.push({ id: id(), monto: f.monto, ingreso: f.cat === "ingreso", cat: f.cat, motivo: f.motivo, fecha: d, fijo: f.id }); n++; }
+    if (f.ult < hoy) f.ult = hoy;
+  }
+  return n;
+}
+// ---------- Progreso en el gym ----------
+// Una fila por día: el mayor peso, y las repeticiones hechas con él. Sin peso, las repeticiones de la mejor serie
+const historial = (s, id) => Object.keys(s.gym).filter(d => serieHecha(s, d, id).length).sort().map(d => { const l = serieHecha(s, d, id), k = Math.max(...l.map(x => x.k || 0)), c = l.filter(x => (x.k || 0) === k); return { fecha: d, k, r: Math.max(...c.map(x => x.r)), min: Math.min(...c.map(x => x.r)), series: c.length }; });
+// Sube el peso solo cuando salieron todas las series con todas las repeticiones
+function sugerencia(s, e, antesDe) {
+  const h = historial(s, e.id).filter(x => x.fecha < antesDe), u = h[h.length - 1]; if (!u) return null;
+  const [q, r] = e.s.split("x").map(x => parseInt(x)), seg = e.s.includes("s"), logro = u.series >= q && u.min >= r;
+  if (!u.k) return logro ? { sube: true, r: u.min + (seg ? 5 : 2), texto: `Te salió completo. Hoy intenta ${u.min + (seg ? 5 : 2)} ${seg ? "segundos" : "repeticiones"} por serie.` } : { sube: false, r, texto: `Meta de hoy: ${q} series de ${r} ${seg ? "segundos" : "repeticiones"}.` };
+  const paso = e.e === "barra" && ["piernas", "gluteos", "espalda"].includes(e.g) ? 5 : e.e === "mancuernas" ? 2 : 2.5;
+  return logro ? { sube: true, k: u.k + paso, r, texto: `Ya dominas ${u.k} kg. Hoy sube a ${u.k + paso} kg.` } : { sube: false, k: u.k, r, texto: `Quédate en ${u.k} kg hasta que te salgan ${q} series de ${r}.` };
+}
+// ---------- Resumen de la semana ----------
+function resumenSemana(s, lunes, hoy) {
+  const dd = [0, 1, 2, 3, 4, 5, 6].map(i => sumar(lunes, i)), en = (f, a) => f >= a && f <= sumar(a, 6), gas = a => s.movs.filter(m => !m.ingreso && !m.inicial && en(m.fecha, a)), suma = l => l.reduce((t, m) => t + m.monto, 0), g = gas(lunes);
+  const top = CATS.map(c => ({ nombre: c.nombre, total: suma(g.filter(m => m.cat === c.id)) })).sort((a, b) => b.total - a.total)[0], falta = {};
+  let hechas = 0, total = 0;
+  for (const d of dd) if (d <= hoy) for (const a of delDia(s, d)) { total++; if (hecha(s, a, d)) hechas++; else if (d < hoy) (falta[a.nombre] ||= []).push(diaSem(d)); }
+  const ses = t => s.sesiones.filter(x => x.tipo === t && en(x.fecha, lunes));
+  return { gasto: suma(g), antes: suma(gas(sumar(lunes, -7))), top: top.total ? top : null, hechas, total, falta: Object.entries(falta).map(([nombre, dias]) => ({ nombre, dias })), gym: dd.filter(d => Object.values((s.gym[d] || {}).series || {}).some(l => l.length)).length, karate: ses("karate").reduce((t, x) => t + x.min, 0), km: ses("correr").reduce((t, x) => t + x.km, 0),
+    mejoras: EJERCICIOS.map(e => { const h = historial(s, e.id), a = h.filter(x => x.fecha < lunes), b = h.filter(x => en(x.fecha, lunes)); const m = l => Math.max(0, ...l.map(x => x.k)); return a.length && b.length && m(b) > m(a) ? { nombre: e.n, de: m(a), a: m(b) } : null; }).filter(Boolean),
+    vencidas: s.pend.filter(p => !p.hecho && p.fecha < hoy).length, vienen: s.pend.filter(p => !p.hecho && p.fecha >= hoy && p.fecha <= sumar(hoy, 7)).sort((a, b) => a.fecha.localeCompare(b.fecha)) };
+}
+if (typeof module !== "undefined") module.exports = { anotarFijos, historial, sugerencia, resumenSemana, iso, sumar, diaSem, lunesDe, entre, soles, leerGasto, rutina, RUTINAS, EJERCICIOS, SEMANA, VACIO, delDia, puntosDe, racha, nivel, saldo, promedio, ritmo, leerIcs, enlaceCalendario, claveGym, listaGym, GRUPOS, personas, porPersona };
 
 // ejercicio | reemplazos de la lista | cómo resolverlo con lo que haya
 const DETALLES = Object.fromEntries(`press-de-banca|press-inclinado-con-mancuernas,flexiones,fondos-en-paralelas|Con mancuernas haces el mismo empuje. En casa, haz flexiones con una mochila bien ajustada.
@@ -708,23 +740,26 @@ function crearExcel(S, mes, hoy) {
 const GOOGLE = "166514074560-rnv4koma4d2t0de2p8qorrpts2o1561v.apps.googleusercontent.com", DRIVE = "https://www.googleapis.com/drive/v3/files", SUBIR = "https://www.googleapis.com/upload/drive/v3/files", CAMPOS_G = "id,webViewLink,modifiedTime,trashed";
 const deGuarda = (k, d) => { try { return JSON.parse(d.getItem(k)); } catch (_) { return null; } }, enGuarda = (k, v, d) => { try { d.setItem(k, JSON.stringify(v)); } catch (_) {} };
 const permisoG = () => { const p = deGuarda("neo_google", sessionStorage); return p && p.vence > Date.now() + 60000 ? p.token : ""; };
-function pedirGoogle() {
+// para: "hoja", "copia", "restaurar" o "auto". Este último va y vuelve solo, sin preguntar nada
+function pedirGoogle(para = "hoja") {
   const estado = "neo-" + crypto.randomUUID();
-  enGuarda("neo_estado", { estado, mes: mesVer }, localStorage);
+  enGuarda("neo_estado", { estado, mes: mesVer, para }, localStorage);
   // Google regresa por la página del Radar, que ya está autorizada, y ella devuelve aquí
-  location.href = "https://accounts.google.com/o/oauth2/v2/auth?" + new URLSearchParams({ client_id: GOOGLE, redirect_uri: new URL("practicas.html", location.href).href.split("#")[0], response_type: "token", scope: "https://www.googleapis.com/auth/drive.file", state: estado });
+  const c = copia() || {}, u = "https://accounts.google.com/o/oauth2/v2/auth?" + new URLSearchParams({ client_id: GOOGLE, redirect_uri: new URL("practicas.html", location.href).href.split("#")[0], response_type: "token", scope: "https://www.googleapis.com/auth/drive.file", state: estado, ...(para === "auto" ? { prompt: "none" } : {}), ...(c.cuenta && para !== "restaurar" ? { login_hint: c.cuenta } : {}) });
+  if (para === "auto") location.replace(u); else location.href = u;
 }
 // El permiso vuelve en la dirección: se guarda hasta cerrar la app y se borra de la vista
 function vueltaGoogle() {
   const p = new URLSearchParams(location.hash.slice(1)), g = deGuarda("neo_estado", localStorage);
-  if (!(p.get("state") || "").startsWith("neo-")) return "";
-  history.replaceState(null, "", location.pathname + "#finanzas");
+  if (!(p.get("state") || "").startsWith("neo-")) return null;
+  const para = g && g.para || "hoja";
+  history.replaceState(null, "", location.pathname + ({ hoja: "#finanzas", copia: "#ajustes" }[para] || ""));
   try { localStorage.removeItem("neo_estado"); } catch (_) {}
-  if (!g || g.estado !== p.get("state")) return "";
+  if (!g || g.estado !== p.get("state")) return null;
   if (/^\d{4}-\d\d$/.test(g.mes)) mesVer = g.mes;
-  if (!p.get("access_token") || !(p.get("scope") || "").includes("drive.file")) return "no";
+  if (!p.get("access_token") || !(p.get("scope") || "").includes("drive.file")) return { para, bien: false };
   enGuarda("neo_google", { token: p.get("access_token"), vence: Date.now() + p.get("expires_in") * 1000 }, sessionStorage);
-  return "si";
+  return { para, bien: true };
 }
 async function api(url, op = {}) {
   let r;
@@ -754,7 +789,7 @@ const irAHoja = h => { if (!/^https:\/\/docs\.google\.com\//.test(h.webViewLink)
 async function abrirHoja(modo = "") {
   if (ocupadaG) return;
   if (!GOOGLE || !enWeb) { bajar(crearExcel(S, mesVer, hoy), `finanzas-neo-${mesVer}.xlsx`); return tira("Aquí no se puede conectar con Google. Se guardó en Descargas."); }
-  if (!permisoG()) return hoja("Abrir en Google Sheets", '<p class="p" style="margin-top:14px">Google te pedirá elegir tu cuenta y dar permiso. NEO solo podrá tocar la hoja que cree, nada más de tu Drive.<br><br>Tus movimientos, ahorros y deudas se copiarán a esa hoja, en tu propia cuenta.</p>', () => { pedirGoogle(); }, { boton: "Continuar con Google" });
+  if (!permisoG()) return hoja("Abrir en Google Sheets", '<p class="p" style="margin-top:14px">Google te pedirá elegir tu cuenta y dar permiso. NEO solo podrá tocar la hoja que cree, nada más de tu Drive.<br><br>Tus movimientos, ahorros y deudas se copiarán a esa hoja, en tu propia cuenta.</p>', () => { pedirGoogle("hoja"); }, { boton: "Continuar con Google" });
   ocupadaG = true;
   hoja("Preparando tu hoja", '<p class="p cen" style="margin-top:14px">Pasando tus datos a Google Sheets...</p>', null);
   try {
@@ -768,6 +803,82 @@ async function abrirHoja(modo = "") {
     hoja("No se pudo abrir tu hoja", `<p class="p" style="margin-top:14px">${esc(err.message)}</p>`, null, { extra: '<button type="button" class="b pri" data-a="hojaG">Probar otra vez</button><button type="button" class="b" data-a="excel">Descargar una copia</button>' });
   } finally { ocupadaG = false; }
 }
+
+// ---------- Respaldo automático: un archivo en el Drive de la persona, que se actualiza después de cada cambio ----------
+// neo_copia: { id, mod, fecha, cuenta }. Si "mod" no coincide con el de Google, otro celular escribió ahí: se pregunta antes de pisar
+const copia = () => deGuarda("neo_copia", localStorage), sinCopiar = () => !!deGuarda("neo_sucio", localStorage), quitarClave = k => { try { localStorage.removeItem(k); } catch (_) {} };
+let tCopia = 0, copiando = null;
+function porCopiar() {
+  if (!copia()) return;
+  enGuarda("neo_sucio", 1, localStorage);
+  if (!permisoG()) return;
+  clearTimeout(tCopia); tCopia = setTimeout(() => { subirCopia().then(verCopia, () => {}); }, 3000);  // si falla queda pendiente para la próxima
+}
+const verCopia = () => { if (["ajustes", "inicio"].includes(ruta()) && !$("#hoja").open) pintar(); };
+const buscarCopia = async () => { const l = await api(`${DRIVE}?` + new URLSearchParams({ q: "appProperties has { key='neo' and value='respaldo' } and trashed=false", orderBy: "modifiedTime desc", pageSize: 1, fields: `files(${CAMPOS_G})` })); return l && l.files[0] || null; };
+// Una a la vez: dos subidas juntas crearían dos archivos
+const subirCopia = pisar => copiando ||= subirYa(pisar).finally(() => { copiando = null; });
+async function subirYa(pisar) {
+  const c = copia() || {}, texto = JSON.stringify(S), sep = "neo" + crypto.randomUUID();
+  let h = c.id && await api(`${DRIVE}/${encodeURIComponent(c.id)}?fields=${CAMPOS_G}`);
+  if (h && h.trashed) h = null;
+  if (h && h.modifiedTime !== c.mod && !pisar) { enGuarda("neo_copia", { ...c, choque: h.modifiedTime }, localStorage); return "choque"; }
+  const n = await api(`${SUBIR}${h ? "/" + encodeURIComponent(h.id) : ""}?uploadType=multipart&fields=${CAMPOS_G}`, { method: h ? "PATCH" : "POST", headers: { "Content-Type": "multipart/related; boundary=" + sep }, body: new Blob([`--${sep}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(h ? {} : { name: "NEO · respaldo (no borrar).json", mimeType: "application/json", appProperties: { neo: "respaldo" } })}\r\n--${sep}\r\nContent-Type: application/json\r\n\r\n`, texto, `\r\n--${sep}--`]) });
+  if (!n) throw new Error("No encontré el respaldo en tu Drive. Prueba de nuevo.");
+  enGuarda("neo_copia", { id: n.id, mod: n.modifiedTime, fecha: Date.now(), cuenta: c.cuenta || "" }, localStorage);
+  if (JSON.stringify(S) === texto) quitarClave("neo_sucio"); else porCopiar();
+  return "bien";
+}
+const cuandoG = f => new Date(f).toLocaleString("es-PE", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", hour12: false });
+const explicaG = { copia: "Tus gastos, entrenamientos y cursos se guardarán en un archivo de tu propio Drive y se actualizarán solos.", restaurar: "Elige la misma cuenta de Google que usabas en tu otro celular." };
+// modo: "copia" activa o actualiza el respaldo, "restaurar" trae lo guardado y "pisar" reemplaza lo de Google
+async function respaldoG(modo) {
+  if (ocupadaG) return;
+  if (!GOOGLE || !enWeb) return tira("Aquí no se puede conectar con Google. Abre NEO desde su página.");
+  if (!permisoG()) return hoja(modo.startsWith("restaurar") ? "Traer mis datos de Google" : "Respaldo automático", `<p class="p" style="margin-top:14px">${explicaG[modo] || explicaG.copia}<br><br>Google te pedirá permiso. NEO solo puede ver los archivos que él mismo creó, nada más de tu Drive.</p>`, () => { pedirGoogle(modo.startsWith("restaurar") ? "restaurar" : "copia"); }, { boton: "Continuar con Google", extra: S.listo ? "" : '<button type="button" class="b" data-a="empezar">Volver</button>' });
+  ocupadaG = true;
+  hoja("Un momento", '<p class="p cen" style="margin-top:14px">Hablando con Google...</p>', null);
+  try {
+    const c = copia(), h = modo === "pisar" ? null : await buscarCopia();
+    if (modo.startsWith("restaurar")) {
+      if (!h) return hoja("No hay respaldo ahí", '<p class="p" style="margin-top:14px">Esa cuenta de Google no tiene un respaldo de NEO. Quizá usaste otra cuenta.</p>', null, { extra: '<button type="button" class="b pri" data-a="otraCuenta">Probar con otra cuenta</button>' + (S.listo ? "" : '<button type="button" class="b" data-a="empezar">Empezar de cero</button>') });
+      if (S.listo && modo !== "restaurarYa") return hoja("¿Traer el respaldo?", `<p class="p" style="margin-top:14px">Es del ${esc(cuandoG(h.modifiedTime))}. Reemplaza todo lo que hay ahora en este celular.</p>`, null, { extra: '<button type="button" class="b pri" data-a="respaldoG" data-m="restaurarYa">Sí, traerlo</button><button type="button" class="b" data-a="cerrar">No</button>' });
+      const d = await api(`${DRIVE}/${encodeURIComponent(h.id)}?alt=media`);
+      let n; try { n = revisarRespaldo(JSON.stringify(d)); } catch (err) { throw new Error("El respaldo no se pudo leer: " + err.message + "."); }
+      cerrar(); cambio(() => { S = n; }, "¡Listo! Tus datos ya están aquí.", false); antes = "";
+      enGuarda("neo_copia", { id: h.id, mod: h.modifiedTime, fecha: Date.parse(h.modifiedTime), cuenta: "" }, localStorage); quitarClave("neo_sucio"); clearTimeout(tCopia);
+    } else {
+      if (h && modo !== "pisar" && !(c && c.id === h.id && c.mod === h.modifiedTime)) return hoja("Ya hay un respaldo en Google", `<p class="p" style="margin-top:14px">Es del ${esc(cuandoG(h.modifiedTime))}. ¿Con cuál te quedas?<br><br>El otro se reemplaza.</p>`, null, { extra: '<button type="button" class="b pri" data-a="respaldoG" data-m="restaurarYa">El de Google</button><button type="button" class="b" data-a="respaldoG" data-m="pisar">El de este celular</button>' });
+      if (modo === "pisar" && !(c && c.id)) { const v = await buscarCopia(); if (v) enGuarda("neo_copia", { id: v.id, mod: v.modifiedTime }, localStorage); }
+      await subirCopia(true); cerrar(); pintar(); tira("Respaldo guardado en tu Google Drive.");
+    }
+    // La cuenta sirve para renovar el permiso sin volver a preguntar cuál es
+    const q = await api("https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)").catch(() => null);
+    if (q && q.user && copia()) enGuarda("neo_copia", { ...copia(), cuenta: q.user.emailAddress || "" }, localStorage);
+    pintar();
+  } catch (err) {
+    if (err.permiso) { ocupadaG = false; return respaldoG(modo); }
+    hoja("No se pudo", `<p class="p" style="margin-top:14px">${esc(err.message)}</p>`, null, { extra: `<button type="button" class="b pri" data-a="respaldoG" data-m="${modo}">Probar otra vez</button>` + (S.listo ? "" : '<button type="button" class="b" data-a="empezar">Empezar de cero</button>') });
+  } finally { ocupadaG = false; }
+}
+// El permiso de Google dura una hora. Una vez al día, al abrir la app con cambios sin respaldar, se renueva solo: va a Google y vuelve
+const porCopiarSiFalta = () => { if (sinCopiar()) porCopiar(); };
+let tocado = false;
+addEventListener("pointerdown", () => { tocado = true; }, { once: true }); addEventListener("keydown", () => { tocado = true; }, { once: true });
+async function renovarSolo() {
+  const c = copia();
+  if (!c || !c.cuenta || c.choque || !sinCopiar() || !enWeb || !GOOGLE || !S.listo) return;
+  if (permisoG()) return porCopiar();
+  if (!navigator.onLine || document.hidden || Date.now() - (deGuarda("neo_intento", localStorage) || 0) < 20 * 36e5) return;
+  // Primero se comprueba que hay internet de verdad, para no dejar a la persona en una página de error
+  try { await fetch("https://www.googleapis.com/discovery/v1/apis/drive/v3/rest?fields=id", { signal: AbortSignal.timeout(3000) }); } catch (_) { return; }
+  if (tocado || $("#hoja").open || document.hidden) return;
+  enGuarda("neo_intento", Date.now(), localStorage); pedirGoogle("auto");
+}
+const cajaRespaldo = () => {
+  const c = copia(), viejo = c && sinCopiar() && Date.now() - c.fecha > 3 * 864e5;
+  return !c ? ["", "Guarda todo en tu Google Drive y se actualiza solo. Si cambias de celular, abres NEO, eliges tu cuenta y vuelve todo.", "Activar respaldo automático"] : c.choque ? ["mal", "Otro celular guardó datos en tu respaldo. Elige con cuál te quedas; mientras tanto no se cambia nada.", "Elegir"] : viejo ? ["mal", `El último respaldo es del ${cuandoG(c.fecha)}. Toca el botón para ponerlo al día.`, "Respaldar ahora"] : ["fin", `Activado. Último respaldo: ${cuandoG(c.fecha)}.${sinCopiar() ? " Hay cambios nuevos que se guardarán pronto." : ""}`, "Respaldar ahora"];
+};
 
 const $ = s => document.querySelector(s), esc = t => String(t ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const IC = { vid: '<rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/>', des: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>', fin: '<path d="M3 7a2 2 0 0 1 2-2h13v4M3 7v10a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14" r="1"/>', rum: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>', eje: '<path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/>', uni: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c2 2.5 10 2.5 12 0v-4.5M22 9v6"/>', fue: '<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 1-3-1-5 1-9z"/>', ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', mas: '<path d="M12 5v14M5 12h14"/>', sol: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>', lun: '<path d="M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z"/>', cas: '<path d="M4 11l8-7 8 7v9H4z"/>', gra: '<path d="M5 20V11M12 20V5M19 20v-7"/>', est: '<path d="M12 3l2.7 6 6.3.6-4.8 4.3 1.4 6.3L12 17l-5.6 3.200 1.4-6.3L3 9.600 9.300 9z"/>', atr: '<path d="M15 5l-7 7 7 7"/>', sig: '<path d="M9 5l7 7-7 7"/>', aju: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>', cam: '<path d="M18 9a6 6 0 0 0-12 0c0 6-2 7-2 7h16s-2-1-2-7M10 20a2 2 0 0 0 4 0"/>', rel: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>', cor: '<path d="M12 20S4 15 4 9a4 4 0 0 1 8-1.500A4 4 0 0 1 20 9c0 6-8 11-8 11z"/>', bus: '<rect x="4" y="4" width="16" height="13" rx="3"/><path d="M4 11h16M8 17v3M16 17v3"/>', comi: '<path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-3 1-4 5-4 9h4"/>', pun: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>', run: '<circle cx="15" cy="4" r="2"/><path d="M6 10l4-3 4 2 2 3h3M14 9l-3 5 4 3v5M11 14l-2 4H4"/>', kar: '<circle cx="8" cy="4" r="2"/><path d="M8 8v6l-3 7M8 14l4 7M8 9l5 1 3-3M8 14h6l6-5"/>', lib: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5"/>' };
@@ -783,7 +894,7 @@ try { const g = JSON.parse(localStorage.getItem("neo")); if (g) S = { ...VACIO()
 let hoy = iso(new Date()), dia = hoy, mesVer = hoy.slice(0, 7), sub = {}, antes = "";
 const nid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 function guardar() {
-  try { localStorage.setItem("neo", JSON.stringify(S)); guarda = true; } catch (_) { guarda = false; tira("No se pudo guardar. Haz un respaldo en Ajustes."); }
+  try { localStorage.setItem("neo", JSON.stringify(S)); guarda = true; porCopiar(); } catch (_) { guarda = false; tira("No se pudo guardar. Haz un respaldo en Ajustes."); }
 }
 // Cada cambio pasa por aquí: guarda, celebra si subiste de nivel y permite deshacer
 function cambio(f, aviso, deshacer = true) {
@@ -823,7 +934,7 @@ function filaAct(a, f) {
 const filaPend = p => { const c = S.cursos.find(c => c.id === p.curso), n = entre(hoy, p.fecha); return `<div class="fila ${p.hecho ? "si" : ""}" style="--c:${c ? c.color : "var(--uni)"}"><span class="ic">${ic(p.tipo === "examen" ? "est" : "lib", 22)}</span><button class="x" data-a="edPend" data-id="${p.id}"><b>${esc(p.titulo)}</b><small>${esc([c && c.nombre, p.tipo === "examen" ? "Examen" : "Tarea", fechaBonita(p.fecha), p.hora].filter(Boolean).join(" · "))}</small>${p.hecho ? "" : `<small style="color:${n < 0 ? "var(--mal)" : n < 3 ? "var(--eje)" : "var(--fin)"}">${faltan(p.fecha)}</small>`}</button><button class="mar" data-a="pendOk" data-id="${p.id}" aria-pressed="${!!p.hecho}" aria-label="Marcar ${esc(p.titulo)}">${p.hecho ? ic("ok") : "+25"}</button></div>`; };
 function frase() {
   const l = delDia(S, hoy), q = l.filter(a => !hecha(S, a, hoy)), h = new Date().getHours(), r = racha(puntosDe(S), hoy), p = S.pend.filter(p => !p.hecho && entre(hoy, p.fecha) >= 0 && entre(hoy, p.fecha) <= 2).sort((a, b) => a.fecha.localeCompare(b.fecha))[0];
-  return [p && `Ojo: ${p.titulo}. ${faltan(p.fecha)}.`, l.length && !q.length && "¡Terminaste todo lo de hoy!", q.length && `Sigue: ${q[0].nombre}${q[0].hora ? " a las " + q[0].hora : ""}.`, r > 1 && `Llevas ${r} días seguidos. ¡No pares!`, h < 12 ? "Buenos días. ¿Empezamos?" : h < 19 ? "Buenas tardes. Vamos bien." : "Buenas noches. ¿Anotaste tus gastos?", "Tócame cuando quieras ánimo."].filter(Boolean);
+  return [p && `Ojo: ${p.titulo}. ${faltan(p.fecha)}.`, delDia(S, hoy).some(a => a.tipo === "gym" && hecha(S, a, hoy)) && !Object.values((S.gym[hoy] || {}).series || {}).some(l => l.length) && "Entrenaste hoy. Anota tus pesos en Ejercicios para no olvidarlos.", l.length && !q.length && "¡Terminaste todo lo de hoy!", q.length && `Sigue: ${q[0].nombre}${q[0].hora ? " a las " + q[0].hora : ""}.`, r > 1 && `Llevas ${r} días seguidos. ¡No pares!`, h < 12 ? "Buenos días. ¿Empezamos?" : h < 19 ? "Buenas tardes. Vamos bien." : "Buenas noches. ¿Anotaste tus gastos?", "Tócame cuando quieras ánimo."].filter(Boolean);
 }
 let nFrase = 0;
 
@@ -836,9 +947,9 @@ const V = {
     const pr = S.pend.filter(x => !x.hecho && x.fecha >= hoy).sort((a, b) => a.fecha.localeCompare(b.fecha))[0], g = RUTINAS[claveGym(S, hoy)][0];
     const mod = (k, t, d, c) => `<button class="p neon mod" style="--c:var(--${c})" data-ir="${k}"><span class="ic">${ic(c, 26)}</span><b>${t}</b><small>${esc(d)}</small></button>`;
     return cab(S.nombre ? "Hola, " + S.nombre : "Hola", "", `<button class="red" data-ir="ajustes" aria-label="Ajustes">${ic("aju")}</button>`) + (guarda ? "" : `<div class="p" style="border-color:var(--mal)">Aquí no se puede guardar. Abre el archivo con Chrome.</div>`) +
-      (enWeb && instalador && !instalada ? `<button class="b pri" style="margin-bottom:12px" data-a="instalar">Instalar app</button>` : "") + `<div class="p neon heroe"><button class="bot" data-a="robot" aria-label="Pedir ánimo al robot">${ROBOT}</button><div><div class="globo" role="status">${esc(f[nFrase % f.length])}</div><b>Nivel ${n.n}</b>${barra(n.resto / POR_NIVEL * 100, "", "xp")}<small>${POR_NIVEL - n.resto} puntos para subir</small><div class="chips" style="margin-top:8px"><span class="chip">${ic("fue", 16)} ${r} día${r === 1 ? "" : "s"}</span><span class="chip">${ic("est", 16)} ${n.total}</span></div></div></div>
+      (enWeb && instalador && !instalada ? `<button class="b pri" style="margin-bottom:12px" data-a="instalar">Instalar app</button>` : "") + `${copia() && cajaRespaldo()[0] === "mal" ? `<button class="fila" style="--c:var(--mal)" data-ir="ajustes"><span class="ic">${ic("des", 22)}</span><span class="x"><b>Revisa tu respaldo</b><small>Toca para ponerlo al día</small></span>${ic("sig", 18)}</button>` : ""}<div class="p neon heroe"><button class="bot" data-a="robot" aria-label="Pedir ánimo al robot">${ROBOT}</button><div><div class="globo" role="status">${esc(f[nFrase % f.length])}</div><b>Nivel ${n.n}</b>${barra(n.resto / POR_NIVEL * 100, "", "xp")}<small>${POR_NIVEL - n.resto} puntos para subir</small><div class="chips" style="margin-top:8px"><span class="chip">${ic("fue", 16)} ${r} día${r === 1 ? "" : "s"}</span><span class="chip">${ic("est", 16)} ${n.total}</span></div></div></div>
       <div class="dos">${mod("finanzas", "Finanzas", gasto ? soles(gasto) + " este mes" : "Anota tu primer gasto", "fin")}${mod("dia", "Rumbo", l.length ? `${h} de ${l.length} hoy` : "Arma tu día", "rum")}${mod("ejercicios", "Ejercicios", "Hoy: " + g, "eje")}${mod("uni", "Universidad", pr ? faltan(pr.fecha) + ": " + pr.titulo : "Sin entregas anotadas", "uni")}</div>
-      <h2>${ic("rum", 18)} Lo de hoy</h2>${l.length ? l.map(a => filaAct(a, hoy)).join("") : `<div class="p vac">Hoy no tienes actividades.<div class="bs"><button class="b pri" style="--c:var(--rum)" data-a="edAct">${ic("mas")} Agregar una</button></div></div>`}`;
+      ${[6, 0].includes(diaSem(hoy)) ? `<button class="fila" style="--c:#ffd23f;margin-top:12px" data-a="resumen" data-l="${diaSem(hoy) ? lunesDe(hoy) : sumar(hoy, -7)}"><span class="ic">${ic("gra", 22)}</span><span class="x"><b>Resumen de tu semana</b><small>Gastos, entrenamientos y lo que faltó</small></span>${ic("sig", 18)}</button>` : ""}<h2>${ic("rum", 18)} Lo de hoy</h2>${l.length ? l.map(a => filaAct(a, hoy)).join("") : `<div class="p vac">Hoy no tienes actividades.<div class="bs"><button class="b pri" style="--c:var(--rum)" data-a="edAct">${ic("mas")} Agregar una</button></div></div>`}`;
   },
   dia() {
     const l = delDia(S, dia), de = a => !a.hora ? 3 : a.hora < "12:00" ? 0 : a.hora < "19:00" ? 1 : 2, h = l.filter(a => hecha(S, a, dia)).length;
@@ -847,7 +958,7 @@ const V = {
   },
   finanzas() {
     const t = sub.fin || "anotar", mes = delMes(S, mesVer), gas = mes.filter(m => !m.ingreso), suma = l => l.reduce((a, m) => a + m.monto, 0);
-    let h = cab("Finanzas", "inicio") + tabs("fin", [["anotar", "Anotar"], ["mes", "Mes"], ["ahorros", "Ahorros"], ["deudas", "Deudas"]]);
+    let h = cab("Finanzas", "inicio") + tabs("fin", [["anotar", "Anotar"], ["mes", "Mes"], ["fijos", "Fijos"], ["ahorros", "Ahorros"], ["deudas", "Deudas"]]);
     if (t === "anotar") {
       const l = [...S.movs].sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id.localeCompare(a.id)).slice(0, 8);
       h += `<div class="p neon cen"><small>Tienes</small><div class="num">${soles(saldo(S))}</div><button class="chip" data-a="saldoIni" style="min-height:36px">Corregir saldo</button></div>
@@ -861,6 +972,9 @@ const V = {
       <button class="b pri" data-a="hojaG">${ic("fin", 20)} Abrir en Google Sheets</button><p class="g" style="margin:8px 0 14px">Abre tu hoja en internet con el dashboard, todos tus movimientos, ahorros y deudas. Cada vez que pulsas, se actualiza la misma hoja.</p>
       <div class="p"><small>Toca una categoría para ponerle un límite al mes</small>${CATS.map(c => { const s = suma(gas.filter(x => x.cat === c.id)), li = S.limites[c.id], pasa = li && s > li; return `<button style="display:block;width:100%;padding:9px 0;min-height:44px" data-a="limite" data-c="${c.id}"><span class="fx"><span class="x">${c.nombre}</span><b style="${pasa ? "color:var(--mal)" : ""}">${soles(s)}${li ? " de " + soles(li) : ""}</b></span>${barra(s / (li || max) * 100, pasa ? "var(--mal)" : c.color)}${pasa ? `<small style="color:var(--mal)">Te pasaste por ${soles(s - li)}</small>` : ""}</button>`; }).join("")}</div>
       <h2>Movimientos del mes</h2>${mes.length ? [...mes].sort((x, y) => y.fecha.localeCompare(x.fecha)).map(filaMov).join("") : '<div class="p vac">Nada este mes.</div>'}`;
+    } else if (t === "fijos") {
+      const cada = f => f.dias.length ? f.dias.length === 7 ? "Todos los días" : f.dias.map(i => DIAS[i]).join(", ") : `El ${f.dia} de cada mes`;
+      h += `<p class="g" style="margin-bottom:12px">Lo que pagas siempre, se anota solo el día que toca. Si por un tiempo no lo gastas, ponlo en pausa.</p>${S.fijos.map(f => { const c = CATS.find(c => c.id === f.cat) || { color: "var(--fin)", icono: "mas" }; return `<div class="fila" style="--c:${c.color};${f.pausa ? "opacity:.6" : ""}"><span class="ic">${ic(c.icono, 21)}</span><button class="x" data-a="edFijo" data-id="${f.id}"><b>${esc(f.motivo)} · ${soles(f.monto)}</b><small>${f.pausa ? "En pausa" : cada(f)}</small></button><button class="chip" style="min-height:44px" data-a="pausa" data-id="${f.id}">${f.pausa ? "Reanudar" : "Pausar"}</button></div>`; }).join("") || '<div class="p vac">Todavía no tienes gastos fijos.</div>'}<button class="b pri" data-a="edFijo">${ic("mas")} Nuevo gasto fijo</button>`;
     } else if (t === "ahorros") h += (S.metas.map(m => `<div class="p neon"><div class="fx"><b class="x">${esc(m.nombre)}</b><b>${Math.min(100, Math.floor(m.va / m.meta * 100))}%</b></div>${barra(m.va / m.meta * 100)}<small>${soles(m.va)} de ${soles(m.meta)}${m.va >= m.meta ? ". ¡Lo lograste!" : `. Faltan ${soles(m.meta - m.va)}`}</small><div class="bs"><button class="b pri" data-a="ahorrar" data-id="${m.id}">Agregar o sacar</button><button class="b" data-a="edMeta" data-id="${m.id}">Editar</button></div></div>`).join("") || '<div class="p vac">¿Para qué quieres ahorrar? Crea tu primera meta.</div>') + `<button class="b pri" data-a="edMeta">${ic("mas")} Nueva meta</button><p class="g" style="margin-top:12px">Lo que ahorras no se resta de tu saldo: sirve para ver cuánto llevas.</p>`;
     else {
       const l = y => S.deudas.filter(d => d.yo === y && !d.pagada), lis = (y, tt) => `<h2>${tt} <span class="fin">${soles(suma(l(y)))}</span></h2>` + (porPersona(S, y).map(p => `<button class="fila" style="--c:${y ? "var(--mal)" : "var(--fin)"};width:100%;text-align:left" data-a="persona" data-y="${y ? 1 : 0}" data-p="${esc(p.nombre)}"><span class="x"><b>${esc(p.nombre)}</b><small>${p.deudas.length > 1 ? p.deudas.length + " deudas" : esc(p.deudas[0].motivo || "1 deuda")}</small></span><b>${soles(p.total)}</b>${ic("sig", 20)}</button>`).join("") || '<div class="p vac">Nada pendiente.</div>');
@@ -870,18 +984,21 @@ const V = {
   },
   ejercicios() {
     const t = sub.eje || "hoy", l = listaGym(S, dia);
-    let h = cab("Ejercicios", "inicio") + tabs("eje", [["hoy", "Mi rutina"], ["cuerpo", "Cuerpo"], ["semana", "Semana"], ["correr", "Correr"], ["karate", "Karate"], ["reloj", "Reloj"]]);
+    let h = cab("Ejercicios", "inicio") + tabs("eje", [["hoy", "Mi rutina"], ["cuerpo", "Cuerpo"], ["progreso", "Progreso"], ["semana", "Semana"], ["correr", "Correr"], ["karate", "Karate"], ["reloj", "Reloj"]]);
     if (t === "hoy") {
       const n = l.filter(id => serieHecha(S, dia, id).length).length;
       h += tiraDias() + `<div class="p neon"><b style="font-size:20px">${RUTINAS[claveGym(S, dia)][0]}</b>${l.length ? barra(n / l.length * 100) + `<small>${n} de ${l.length} ejercicios</small>` : "<br><small>Día sin gym. Puedes agregar ejercicios desde Cuerpo.</small>"}<div class="bs"><button class="b" data-a="mover">Pasar a otro día</button></div></div>` + l.map(id => {
         const e = EJERCICIOS.find(e => e.id === id); if (!e) return "";
-        const s = serieHecha(S, dia, id), [q, r] = e.s.split("x"), ult = ultima(id, dia);
-        return `<div class="p" style="${s.length ? "border-color:var(--c)" : ""}"><div class="fx"><span class="ic">${ic("eje", 22)}</span><div class="x"><b>${esc(e.n)}</b><br><small>${GRUPOS[e.g]} · ${q} series de ${r}</small></div><button class="red" data-a="quitaEj" data-id="${id}" aria-label="Quitar ${esc(e.n)}">✕</button></div><p class="g" style="margin-top:8px">${esc(e.como)}${ult ? `<br><b>La última vez: ${esc(ult)}</b>` : ""}</p><div class="ser">${s.map((x, i) => `<button class="si" data-a="serie" data-id="${id}" data-i="${i}">${x.k ? x.k + " kg<br>" : ""}${x.r}${r.includes("s") ? " s" : " rep"}</button>`).join("")}<button data-a="serie" data-id="${id}" data-i="${s.length}">+ Serie ${s.length + 1}</button></div>${ayudaEj(e)}</div>`;
+        const s = serieHecha(S, dia, id), [q, r] = e.s.split("x"), ult = ultima(id, dia), sug = sugerencia(S, e, dia);
+        return `<div class="p" style="${s.length ? "border-color:var(--c)" : ""}"><div class="fx"><span class="ic">${ic("eje", 22)}</span><div class="x"><b>${esc(e.n)}</b><br><small>${GRUPOS[e.g]} · ${q} series de ${r}</small></div><button class="red" data-a="quitaEj" data-id="${id}" aria-label="Quitar ${esc(e.n)}">✕</button></div><p class="g" style="margin-top:8px">${esc(e.como)}${ult ? `<br><b>La última vez: ${esc(ult)}</b>` : ""}${sug ? `<br><b style="color:${sug.sube ? "var(--fin)" : "var(--c)"}">${sug.texto}</b>` : ""}</p><div class="ser">${s.map((x, i) => `<button class="si" data-a="serie" data-id="${id}" data-i="${i}">${x.k ? x.k + " kg<br>" : ""}${x.r}${r.includes("s") ? " s" : " rep"}</button>`).join("")}<button data-a="serie" data-id="${id}" data-i="${s.length}">+ Serie ${s.length + 1}</button></div>${ayudaEj(e)}</div>`;
       }).join("") + `<button class="b pri" data-a="tab" data-k="eje" data-v="cuerpo">${ic("mas")} Agregar ejercicio</button>`;
     } else if (t === "cuerpo") {
       const q = norm(sub.busca), g = sub.grupo, r = EJERCICIOS.filter(e => q ? norm(e.n + GRUPOS[e.g] + e.e).includes(q) : e.g === g);
       h += `<div class="p"><p class="cen g" style="margin-bottom:8px">Toca la parte que quieres trabajar</p>${cuerpo(g)}<div class="ops" style="justify-content:center;margin-top:12px">${Object.entries(GRUPOS).map(([k, n]) => `<button class="op ${g === k ? "on" : ""}" data-a="grupo" data-g="${k}">${n}</button>`).join("")}</div></div><input id="busca" value="${esc(sub.busca || "")}" placeholder="Buscar entre ${EJERCICIOS.length} ejercicios" aria-label="Buscar ejercicio" autocomplete="off">
       <h2 id="lej">${q ? "Resultados" : g ? GRUPOS[g] : "Elige una parte"} <span class="fin">${r.length || ""}</span></h2>${r.map(e => `<div class="fila"><div class="x"><b>${esc(e.n)}</b><small>${e.s} · ${e.e}</small><small>${esc(e.como)}</small>${ayudaEj(e)}</div><button class="mar ${l.includes(e.id) ? "si" : ""}" data-a="ponEj" data-id="${e.id}" aria-label="Agregar ${esc(e.n)}">${ic(l.includes(e.id) ? "ok" : "mas")}</button></div>`).join("")}<p class="g cen">Se agregan a: ${fechaBonita(dia)}</p>`;
+    } else if (t === "progreso") {
+      const con = EJERCICIOS.map(e => ({ e, h: historial(S, e.id) })).filter(x => x.h.length).sort((a, b) => b.h[b.h.length - 1].fecha.localeCompare(a.h[a.h.length - 1].fecha));
+      h += con.map(({ e, h: l }) => { const p = l.some(x => x.k), v = x => p ? x.k : x.r, u = p ? "kg" : e.s.includes("s") ? "s" : "rep", mejor = Math.max(...l.map(v)), sube = v(l[l.length - 1]) - v(l[0]), sug = sugerencia(S, e, sumar(hoy, 1)); return `<div class="p"><div class="fx"><div class="x"><b>${esc(e.n)}</b><br><small>${GRUPOS[e.g]} · ${l.length} ${l.length === 1 ? "día" : "días"}</small></div><div class="cen"><b style="font-size:20px">${mejor} ${u}</b><br><small>tu mejor</small></div></div>${l.length > 1 ? lineaProg(l.slice(-12), v, u) + `<small>${sube > 0 ? `Subiste ${+sube.toFixed(2)} ${u} desde que empezaste.` : sube < 0 ? `Vas ${+(-sube).toFixed(2)} ${u} por debajo de tu primer día.` : "Igual que tu primer día."}</small>` : "<small>Desde el segundo día verás tu gráfica.</small>"}<p style="margin-top:6px;color:${sug.sube ? "var(--fin)" : "var(--c)"}"><b>${sug.texto.replace("Hoy", "La próxima")}</b></p></div>`; }).join("") || `<div class="p vac">Anota el peso de tus series en Mi rutina y aquí verás cómo subes.<div class="bs"><button class="b pri" data-a="tab" data-k="eje" data-v="hoy">Ir a mi rutina</button></div></div>`;
     } else if (t === "semana") h += `<div class="p"><b>Tu semana de gym</b><br><small>Toca un día para cambiar qué trabajas</small></div>${S.semana.map((k, i) => { const x = delDia(S, sumar(hoy, (i - diaSem(hoy) + 7) % 7)).filter(a => a.tipo && a.tipo !== "gym").map(a => a.nombre + (a.hora ? " " + a.hora : "")); return `<button class="fila ${diaSem(hoy) === i ? "si" : ""}" data-a="rutDia" data-i="${i}"><span class="ic"><b>${"LMMJVSD"[i]}</b></span><span class="x"><b>${RUTINAS[k][0]}</b><small>${esc([DIAS[i], ...x].join(" · "))}</small></span>${ic("sig", 18)}</button>`; }).join("")}<h2>¿Dónde entrenas?</h2><div class="ops"><button class="op ${S.equipo === "gym" ? "on" : ""}" data-a="equipo" data-v="gym">En el gym</button><button class="op ${S.equipo === "casa" ? "on" : ""}" data-a="equipo" data-v="casa">En casa, sin equipo</button></div>`;
     else if (t === "reloj") h += `<div class="p neon"><div class="reloj" id="cuenta">${mmss(reloj.queda)}</div><div class="ops" style="justify-content:center;margin:12px 0">${[30, 60, 90, 120, 180].map(s => `<button class="op ${reloj.de === s ? "on" : ""}" data-a="pon" data-s="${s}">${mmss(s)}</button>`).join("")}</div><div class="bs"><button class="b pri" data-a="corre">${reloj.id ? "Pausar" : "Empezar"}</button><button class="b" data-a="pon" data-s="${reloj.de}">Reiniciar</button></div></div><p class="g cen">Al guardar una serie, el descanso empieza solo.</p>`;
     else {
@@ -903,19 +1020,25 @@ const V = {
   avance() {
     const p = puntosDe(S), n = nivel(p), [a, m] = mesVer.split("-").map(Number), d1 = mesVer + "-01", tot = new Date(a, m, 0).getDate(), l = lunesDe(hoy), max = Math.max(60, ...[0, 1, 2, 3, 4, 5, 6].map(i => p[sumar(l, i)] || 0)), nh = Object.values(S.hechos).reduce((t, x) => t + Object.values(x).filter(Boolean).length, 0);
     const lo = [["Primer paso", "Marca 1 actividad", nh, 1], ["Constante", "7 días seguidos", racha(p, hoy), 7], ["Imparable", "50 actividades", nh, 50], ["Ordenado", "30 gastos anotados", S.movs.filter(x => !x.inicial).length, 30], ["Guerrero", "10 sesiones de karate", S.sesiones.filter(x => x.tipo === "karate").length, 10], ["Fondista", "25 km corridos", S.sesiones.reduce((t, x) => t + (x.km || 0), 0), 25]];
-    return cab("Tu avance", "") + `<div class="p neon"><div class="fx"><b class="x num">Nivel ${n.n}</b><span class="chip">${ic("fue", 16)} ${racha(p, hoy)}</span></div>${barra(n.resto / POR_NIVEL * 100, "", "xp")}<small>${n.total} puntos en total</small></div><h2>Esta semana</h2><div class="p gra">${[0, 1, 2, 3, 4, 5, 6].map(i => { const v = p[sumar(l, i)] || 0; return `<div>${v || ""}<i style="height:${v / max * 78}%"></i>${"LMMJVSD"[i]}</div>`; }).join("")}</div>
+    return cab("Tu avance", "") + `<div class="p neon"><div class="fx"><b class="x num">Nivel ${n.n}</b><span class="chip">${ic("fue", 16)} ${racha(p, hoy)}</span></div>${barra(n.resto / POR_NIVEL * 100, "", "xp")}<small>${n.total} puntos en total</small></div><button class="b" data-a="resumen" data-l="${l}">${ic("gra", 20)} Resumen de esta semana</button><h2>Esta semana</h2><div class="p gra">${[0, 1, 2, 3, 4, 5, 6].map(i => { const v = p[sumar(l, i)] || 0; return `<div>${v || ""}<i style="height:${v / max * 78}%"></i>${"LMMJVSD"[i]}</div>`; }).join("")}</div>
     <h2><button class="red" data-a="mes" data-n="-1" aria-label="Mes anterior">${ic("atr")}</button><span style="flex:1;text-align:center">${MESES[m - 1]} de ${a}</span><button class="red" data-a="mes" data-n="1" aria-label="Mes siguiente">${ic("sig")}</button></h2><div class="p cal">${[..."LMMJVSD"].map(x => `<span class="n">${x}</span>`).join("")}${"<span style='border:0'></span>".repeat(diaSem(d1))}${Array.from({ length: tot }, (_, i) => { const f = `${mesVer}-${dos(i + 1)}`, v = p[f] || 0; return `<button data-a="verDia" data-f="${f}" class="${f === hoy ? "h" : ""}" aria-label="${i + 1}: ${v} puntos" style="${v ? `background:color-mix(in srgb,var(--ac) ${Math.min(75, 18 + v / 2)}%,transparent);font-weight:700` : ""}">${i + 1}</button>`; }).join("")}</div>
     <h2>Logros</h2>${lo.map(([t, d, v, q]) => `<div class="fila ${v >= q ? "si" : ""}" style="--c:#ffd23f"><span class="ic">${ic("est", 22)}</span><span class="x"><b>${t}</b><small>${d}</small>${barra(v / q * 100)}</span><small>${Math.min(q, Math.floor(v))}/${q}</small></div>`).join("")}`;
   },
   ajustes() {
     return cab("Ajustes", "inicio") + `<form class="p" data-f="nombre"><label for="nom" style="margin-top:0">¿Cómo te llamo?</label><div class="fx"><input id="nom" name="n" value="${esc(S.nombre)}" maxlength="24"><button class="b pri" style="width:auto">Guardar</button></div></form>
-    ${enWeb && !instalada ? `<div class="p neon"><b>Tener NEO como app</b><p class="g" style="margin-top:6px">Con su ícono y abre sin internet.</p><div class="bs"><button class="b pri" data-a="instalar">Instalar app</button></div></div>` : ""}<div class="p"><b>Recordatorios</b><p class="g" style="margin:6px 0">Se crean en Google Calendar y suenan aunque la app esté cerrada. Se abre ya lleno: solo pulsa Guardar. Si luego cambias la hora aquí, cámbiala también allá.</p><div class="bs"><button class="b" data-a="calManana">${ic("cam", 20)} Resumen cada mañana</button></div>${S.acts.filter(a => a.hora && !a.fecha && !a.hasta).map(a => `<div class="bs"><button class="b" data-a="calAct" data-id="${a.id}">${ic("cam", 20)} ${esc(a.nombre)} ${a.hora}</button></div>`).join("")}</div>
-    <div class="p"><b>Respaldo</b><p class="g" style="margin:6px 0">Tus datos están solo en este celular, salvo la hoja que abras en tu Google Sheets. La app se actualiza sola sin borrarlos. Guarda un respaldo de vez en cuando, por si cambias de celular o borras los datos de Chrome.</p><div class="bs"><button class="b pri" data-a="respaldo">Guardar respaldo</button><button class="b" data-a="recuperar">Recuperar</button></div></div>
-    <div class="p"><b>Empezar de cero</b><div class="bs"><button class="b mal" data-a="cero">Borrar todos mis datos</button></div></div><p class="g cen">NEO · versión 2</p>`;
+    ${enWeb && !instalada ? `<div class="p neon"><b>Tener NEO como app</b><p class="g" style="margin-top:6px">Con su ícono y abre sin internet.</p><div class="bs"><button class="b pri" data-a="instalar">Instalar app</button></div></div>` : ""}<div class="p"><b>Recordatorios</b><p class="g" style="margin:6px 0">Se crean en Google Calendar y suenan aunque la app esté cerrada. Se abre ya lleno: solo pulsa Guardar. Si luego cambias la hora aquí, cámbiala también allá.</p><div class="bs"><button class="b" data-a="calManana">${ic("cam", 20)} Resumen cada mañana</button></div><div class="bs"><button class="b" data-a="calDomingo">${ic("cam", 20)} Resumen del domingo</button></div>${S.acts.filter(a => a.hora && !a.fecha && !a.hasta).map(a => `<div class="bs"><button class="b" data-a="calAct" data-id="${a.id}">${ic("cam", 20)} ${esc(a.nombre)} ${a.hora}</button></div>`).join("")}</div>
+    <div class="p neon" style="--c:${{ mal: "var(--mal)", fin: "var(--fin)" }[cajaRespaldo()[0]] || "var(--ac)"}"><b>Respaldo automático</b><p class="g" style="margin:6px 0">${esc(cajaRespaldo()[1])}</p><div class="bs"><button class="b pri" data-a="respaldoG" data-m="copia">${cajaRespaldo()[2]}</button></div>${copia() ? '<div class="bs"><button class="b" data-a="apagarG">Desactivar</button></div>' : '<div class="bs"><button class="b" data-a="respaldoG" data-m="restaurar">Traer mis datos de Google</button></div>'}</div>
+    <div class="p"><b>Copia en un archivo</b><p class="g" style="margin:6px 0">Otra forma, sin Google: guarda un archivo en tu celular y recupéralo cuando quieras.</p><div class="bs"><button class="b pri" data-a="respaldo">Guardar respaldo</button><button class="b" data-a="recuperar">Recuperar</button></div></div>
+    <div class="p"><b>Empezar de cero</b><div class="bs"><button class="b mal" data-a="cero">Borrar todos mis datos</button></div></div><p class="g cen">NEO · versión 3</p>`;
   },
 };
 const filaMov = m => { const c = CATS.find(c => c.id === m.cat) || { nombre: "Ingreso", color: "var(--fin)", icono: "mas" }; return `<button class="fila" style="--c:${c.color}" data-a="edMov" data-id="${m.id}"><span class="ic">${ic(c.icono, 21)}</span><span class="x"><b>${esc(m.motivo || c.nombre)}</b><small>${c.nombre} · ${fechaBonita(m.fecha)}</small></span><b style="${m.ingreso ? "color:var(--fin)" : ""}">${m.ingreso ? "+" : "-"}${soles(m.monto)}</b></button>`; };
 function ultima(id, antesDe) { const f = Object.keys(S.gym).filter(d => d < antesDe && serieHecha(S, d, id).length).sort().pop(); return f && serieHecha(S, f, id).map(x => (x.k ? x.k + " kg x " : "") + x.r).join(", "); }
+// Línea del peso por día; los puntos se separan según el tiempo que pasó
+function lineaProg(l, v, u) {
+  const a = Math.min(...l.map(v)), b = Math.max(...l.map(v)), t = entre(l[0].fecha, l[l.length - 1].fecha) || 1, X = x => 14 + entre(l[0].fecha, x.fecha) / t * 272, Y = x => b === a ? 45 : 72 - (v(x) - a) / (b - a) * 48, corta = f => +f.slice(8) + " " + MESES[+f.slice(5, 7) - 1].slice(0, 3), z = l[l.length - 1];
+  return `<svg viewBox="0 0 300 104" style="width:100%;margin-top:8px" role="img" aria-label="${corta(l[0].fecha)}: ${v(l[0])} ${u}. ${corta(z.fecha)}: ${v(z)} ${u}"><path d="M14 84h272" stroke="var(--b)"/><polyline points="${l.map(x => X(x).toFixed(1) + "," + Y(x).toFixed(1)).join(" ")}" fill="none" stroke="var(--c)" stroke-width="3" stroke-linejoin="round"/>${l.map(x => `<circle cx="${X(x).toFixed(1)}" cy="${Y(x).toFixed(1)}" r="4" fill="var(--c)"><title>${corta(x.fecha)}: ${v(x)} ${u}</title></circle>`).join("")}<g fill="var(--t)" font-size="13" font-weight="700"><text x="8" y="${(Y(l[0]) - 10).toFixed(1)}">${v(l[0])}</text><text x="292" y="${(Y(z) - 10).toFixed(1)}" text-anchor="end">${v(z)} ${u}</text></g><g fill="var(--u)" font-size="12"><text x="8" y="100">${corta(l[0].fecha)}</text><text x="292" y="100" text-anchor="end">${corta(z.fecha)}</text></g></svg>`;
+}
 function cuerpo(g) {
   const m = (k, d) => d.split("|").map(x => `<path class="m ${g === k ? "on" : ""}" data-a="grupo" data-g="${k}" d="${x}"/>`).join(""), base = '<ellipse class="q" cx="60" cy="18" rx="12" ry="15"/><path class="q" d="M54 32h12v9H54zM16 128l9 1-2 15-8-2zM104 128l-9 1 2 15 8-2zM42 236h13l1 12H37zM78 236H65l-1 12h19z"/>';
   const bra = '<path class="q" d="M24 96l10 3-9 28-9-1zM96 96l-10 3 9 28 9-1z"/>';
@@ -933,7 +1056,7 @@ function pintar() {
 }
 const ir = k => { if (ruta() === k) pintar(); else location.hash = k; scrollTo(0, 0); };
 addEventListener("hashchange", () => { cerrar(); pintar(); scrollTo(0, 0); });
-document.addEventListener("visibilitychange", () => { const h = iso(new Date()); if (!document.hidden && h !== hoy) { if (dia === hoy) dia = h; hoy = h; mesVer = h.slice(0, 7); if (!$("#hoja").open) pintar(); } });
+document.addEventListener("visibilitychange", () => { const h = iso(new Date()); if (!document.hidden && h !== hoy) { if (dia === hoy) dia = h; hoy = h; mesVer = h.slice(0, 7); ponerFijos(); if (!$("#hoja").open) pintar(); } });
 
 // ---------- Ventana de abajo ----------
 let alGuardar = null;
@@ -1024,9 +1147,11 @@ function bajar(blob, nombre) {
 function respaldar() {
   bajar(new Blob([JSON.stringify(S)], { type: "application/json" }), `respaldo-neo-${hoy}.json`); tira("Respaldo guardado en Descargas.");
 }
+function ponerFijos() { if (!S.fijos.length) return; const n = anotarFijos(S, hoy, nid); if (n) { guardar(); antes = ""; tira(n === 1 ? "Se anotó 1 gasto fijo." : `Se anotaron ${n} gastos fijos.`); } }
 const LIBRES = new Set(["nombre", "motivo", "titulo", "quien", "nota", "aula", "unidad", "uid"]);
 function revisarRespaldo(t) {
   const d = JSON.parse(t), b = VACIO();
+  if (d && !d.fijos) d.fijos = [];  // los respaldos anteriores no lo tenían
   if (!d || d.v !== 1) throw new Error("no es un respaldo de esta app");
   for (const k of Object.keys(b)) if (d[k] === undefined || typeof d[k] !== typeof b[k] || Array.isArray(d[k]) !== Array.isArray(b[k])) throw new Error("está incompleto");
   // Solo los textos escritos por la persona pueden llevar cualquier signo; el resto va directo a la pantalla
@@ -1090,6 +1215,31 @@ const A = {
     try { r.start(); } catch (_) { no(); }
   },
   hojaG: d => { abrirHoja(d.m || ""); },
+  respaldoG: d => { respaldoG(d.m); }, otraCuenta: () => { try { sessionStorage.removeItem("neo_google"); } catch (_) {} respaldoG("restaurar"); }, empezar: () => bienvenida(),
+  apagarG: () => hoja("¿Desactivar el respaldo?", '<p class="p" style="margin-top:14px">Tus cambios nuevos ya no se guardarán en Google. Lo que ya está en tu Drive no se borra.</p>', () => { ["neo_copia", "neo_sucio", "neo_intento"].forEach(quitarClave); pintar(); }, { boton: "Sí, desactivar" }),
+  edFijo: d => {
+    const x = S.fijos.find(x => x.id === d.id) || { dias: [] }, sem = !!x.dias.length; editando = x.id;
+    hoja(x.id ? "Editar gasto fijo" : "Nuevo gasto fijo", campo("motivo", "¿Qué es?", x.motivo || "", 'maxlength="60" placeholder="Pasajes, gym, plan del celular..."') + campo("monto", "Monto en soles cada vez", x.monto ? x.monto / 100 : "", MONTO) + lista("cat", "Categoría", [...CATS.map(c => [c.id, c.nombre]), ["ingreso", "Es un ingreso"]], x.cat || "transporte") +
+      `<label>¿Cada cuánto?</label><div class="ops"><button type="button" class="op ${sem ? "" : "on"}" data-a="una" data-v="1">Una vez al mes</button><button type="button" class="op ${sem ? "on" : ""}" data-a="una" data-v="0">Ciertos días de la semana</button></div><div id="rep" ${sem ? "" : "hidden"}>${dias("d", "Días", x.dias)}</div><div id="unaF" ${sem ? "hidden" : ""}>${campo("dia", "Día del mes", x.dia || +hoy.slice(8), 'inputmode="numeric"')}</div>` + (x.id ? "" : campo("desde", "Desde cuándo", hoy, `type="date" min="${hoy.slice(0, 8)}01"`)),
+      f => {
+        const s = !$("#rep").hidden, l = elegidos("d"), n = parseInt(f.dia); if (s && !l.length) throw "Elige al menos un día."; if (!s && !(n >= 1 && n <= 31)) throw "El día va de 1 a 31.";
+        if (!x.id && !(f.desde >= hoy.slice(0, 8) + "01")) throw "Puede empezar como máximo desde el primer día de este mes.";
+        const y = { motivo: pide(f.motivo, "qué es"), monto: plata(f.monto), cat: f.cat, dias: s ? l : [], dia: s ? 1 : n };
+        cambio(() => { poner(S.fijos, x.id, x.id ? y : { ...y, pausa: false, ult: sumar(f.desde, -1) }); anotarFijos(S, hoy, nid); }, "Gasto fijo guardado.");
+      }, { extra: x.id ? borrar("delFijo") : "" });
+  },
+  delFijo: () => { cerrar(); cambio(() => quitar(S.fijos, editando), "Eliminado. Lo que ya se anotó se queda."); },
+  pausa: d => cambio(() => { const f = S.fijos.find(f => f.id === d.id); if (f.pausa && f.ult < hoy) f.ult = hoy; f.pausa = !f.pausa; }, S.fijos.find(f => f.id === d.id).pausa ? "Se anotará otra vez desde el próximo día que toque." : "En pausa: no se anotará."),
+  resumen: d => {
+    const r = resumenSemana(S, d.l, hoy), dif = r.gasto - r.antes, f = (c, i, t, x) => `<div class="fila" style="--c:var(--${c})"><span class="ic">${ic(i, 22)}</span><span class="x"><b>${t}</b>${x ? `<small>${x}</small>` : ""}</span></div>`, D = i => DIAS[i].toLowerCase();
+    hoja("Tu semana", `<p class="g" style="margin-bottom:10px">Del ${+d.l.slice(8)} de ${MESES[+d.l.slice(5, 7) - 1]} al ${+sumar(d.l, 6).slice(8)} de ${MESES[+sumar(d.l, 6).slice(5, 7) - 1]}</p>` +
+      f("fin", "fin", `Gastaste ${soles(r.gasto)}`, [r.antes ? dif === 0 ? "Igual que la semana anterior" : `${soles(Math.abs(dif))} ${dif > 0 ? "más" : "menos"} que la semana anterior` : "", r.top ? `Lo que más: ${r.top.nombre.toLowerCase()}, ${soles(r.top.total)}` : ""].filter(Boolean).join(". ")) +
+      f("eje", "eje", `Gym: ${r.gym} ${r.gym === 1 ? "día" : "días"}`, [r.karate && `Karate: ${r.karate} min`, r.km && `Corriste ${+r.km.toFixed(1)} km`, ...r.mejoras.slice(0, 3).map(m => `${esc(m.nombre)}: de ${m.de} a ${m.a} kg`)].filter(Boolean).join(". ")) +
+      f("rum", "rum", r.total ? `Cumpliste ${r.hechas} de ${r.total} actividades` : "Sin actividades esta semana", "") +
+      (r.falta.length ? `<h2>Lo que faltó</h2><div class="p">${r.falta.map(x => `<p><b>${esc(x.nombre)}</b>: ${x.dias.map(D).join(", ")}</p>`).join("")}</div>` : r.total ? '<p class="p cen"><b>¡No te faltó nada!</b></p>' : "") +
+      (r.vencidas || r.vienen.length ? `<h2>Universidad</h2><div class="p">${r.vencidas ? `<p style="color:var(--mal)">${r.vencidas} ${r.vencidas === 1 ? "entrega vencida" : "entregas vencidas"} sin marcar</p>` : ""}${r.vienen.slice(0, 5).map(p => `<p><b>${esc(p.titulo)}</b>: ${fechaBonita(p.fecha).toLowerCase()}</p>`).join("")}</div>` : ""), null);
+  },
+  calDomingo: () => hoja("Resumen del domingo", campo("h", "¿A qué hora?", "19:00", 'type="time"'), f => { open(enlaceCalendario("Mira el resumen de tu semana en NEO", [6], f.h || "19:00", 10, hoy), "_blank", "noopener"); }, { boton: "Abrir calendario" }),
   excel: () => { bajar(crearExcel(S, mesVer, hoy), `finanzas-neo-${mesVer}.xlsx`); tira("Excel guardado en Descargas."); },
   // Ejercicios
   grupo: d => { sub.grupo = d.g; sub.busca = ""; pintar(); $("#lej").scrollIntoView({ behavior: "smooth", block: "start" }); },
@@ -1136,7 +1286,7 @@ const A = {
   cambiaEj: d => { cerrar(); const l = listaGym(S, dia); if (serieHecha(S, dia, d.id).length) return tira("Ya anotaste series de ese ejercicio. Agrega el otro desde Cuerpo."); cambio(() => { enGym(dia).lista = l.includes(d.id) ? l.map(x => x === d.id ? d.n : x) : [...l, d.n]; }, "Rutina actualizada."); },
   serie: d => {
     if (dia > hoy) return tira("Ese día todavía no llega.");
-    const s = serieHecha(S, dia, d.id), i = +d.i, e = EJERCICIOS.find(e => e.id === d.id), ya = s[i], pre = ya || s[i - 1] || {}, seg = e.s.includes("s"); editando = d;
+    const s = serieHecha(S, dia, d.id), i = +d.i, e = EJERCICIOS.find(e => e.id === d.id), ya = s[i], sug = sugerencia(S, e, dia), pre = ya || s[i - 1] || (sug ? { k: sug.k, r: sug.r } : {}), seg = e.s.includes("s"); editando = d;
     hoja(`${e.n}: serie ${i + 1}`, (e.e === "sin equipo" ? "" : campo("k", "Peso en kg", pre.k || "", MONTO)) + campo("r", seg ? "Segundos" : "Repeticiones", pre.r || parseInt(e.s.split("x")[1]), MONTO.replace("decimal", "numeric")), f => {
       const r = parseInt(f.r), k = f.k ? numero(f.k) : 0; if (!(r > 0)) throw "Escribe cuántas hiciste."; if (!(k >= 0)) throw "El peso debe ser un número.";
       cambio(() => { const g = enGym(dia); g.lista = listaGym(S, dia); g.rutina = claveGym(S, dia); g.series ||= {}; (g.series[d.id] ||= [])[i] = { k, r }; if (g.lista.every(x => (g.series[x] || []).length)) autoMarcar("gym", dia); }, "Serie guardada.");
@@ -1168,9 +1318,10 @@ const A = {
   // Ajustes
   instalar: () => instalador ? instalador.prompt() : hoja("Instalar NEO", '<p class="p" style="margin-top:14px">En Android: abre el menú ⋮ de Chrome y elige «Instalar app» o «Agregar a pantalla principal».<br><br>En iPhone: en Safari, pulsa Compartir y luego «Agregar a inicio».</p>', null),
   calManana: () => hoja("Resumen de la mañana", campo("h", "¿A qué hora?", "07:00", 'type="time"'), f => { open(enlaceCalendario("Revisa tu día en NEO", [0, 1, 2, 3, 4, 5, 6], f.h || "07:00", 10, hoy), "_blank", "noopener"); }, { boton: "Abrir calendario" }),
+  tengo: () => hoja("Traer mis datos", '<p class="g" style="margin-top:10px">¿Dónde está tu respaldo?</p>', null, { extra: '<button type="button" class="b pri" data-a="respaldoG" data-m="restaurar">En Google</button><button type="button" class="b" data-a="recuperar">En un archivo</button><button type="button" class="b" data-a="empezar">Volver</button>' }),
   calAct: d => { const a = S.acts.find(a => a.id === d.id); open(enlaceCalendario(a.nombre, a.dias, a.hora, a.min, hoy), "_blank", "noopener"); },
   respaldo: respaldar, recuperar: () => elegirArchivo(".json,application/json", t => { const n = revisarRespaldo(t); cerrar(); cambio(() => { S = n; }, "Respaldo recuperado."); }),
-  cero: () => hoja("¿Borrar todo?", '<p>Se borran tus gastos, actividades, entrenamientos y cursos de este celular. Sin un respaldo, no se pueden recuperar.</p>', () => { S = VACIO(); antes = ""; guardar(); ir("inicio"); bienvenida(); }, { boton: "Sí, borrar todo", extra: '<button type="button" class="b" data-a="cerrar">No</button>' }),
+  cero: () => hoja("¿Borrar todo?", '<p>Se borran tus gastos, actividades, entrenamientos y cursos de este celular. Sin un respaldo, no se pueden recuperar. Si tienes uno en Google, ese no se borra.</p>', () => { ["neo_copia", "neo_sucio", "neo_intento"].forEach(quitarClave); S = VACIO(); antes = ""; guardar(); ir("inicio"); bienvenida(); }, { boton: "Sí, borrar todo", extra: '<button type="button" class="b" data-a="cerrar">No</button>' }),
 };
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-a],[data-ir]");
@@ -1197,7 +1348,7 @@ function bienvenida() {
     f => {
       const mk = (t, d, color, hora = "") => { const p = PLANTILLAS[t]; if (d.length) S.acts.push({ id: nid(), nombre: p[0], icono: p[1], min: p[2], tipo: t, color, dias: d, hora, fecha: "", meta: 0, unidad: "", desde: hoy }); }, k = elegidos("k"), g = elegidos("g"), c = elegidos("c");
       cambio(() => { S.nombre = f.nombre.trim(); S.listo = true; mk("karate", k, "#ff6b81", f.hk); mk("gym", g, "#ffb02e"); mk("correr", c, "#c6f03c"); S.semana = S.semana.map((r, i) => g.includes(i) ? (r === "libre" ? "pecho" : r) : "libre"); }, "¡Listo! Tu semana está armada.", false);
-    }, { boton: "Empezar", extra: '<button type="button" class="b" data-a="recuperar">Tengo un respaldo</button>' });
+    }, { boton: "Empezar", extra: '<button type="button" class="b" data-a="tengo">Ya usaba NEO</button>' });
 }
 // ---------- App instalable ----------
 let instalador = null, desde = Date.now();
@@ -1209,8 +1360,10 @@ addEventListener("appinstalled", () => { instalador = null; pintar(); });
 document.addEventListener("visibilitychange", () => { if (document.hidden) desde = Date.now(); else if (enWeb && Date.now() - desde > 30 * 60000 && !$("#hoja").open && !reloj.id) location.reload(); });
 
 const vueltaG = vueltaGoogle();
+ponerFijos();
+if (vueltaG && vueltaG.para === "hoja") sub.fin = "mes";
 pintar();
-if (!S.listo) bienvenida();
-else if (vueltaG) { sub.fin = "mes"; ir("finanzas"); vueltaG === "si" ? abrirHoja() : tira("Google no dio el permiso. Puedes intentarlo otra vez."); }
+if (!S.listo && !(vueltaG && vueltaG.bien && vueltaG.para === "restaurar")) bienvenida();
+if (vueltaG && vueltaG.para !== "auto") { if (!vueltaG.bien) tira("Google no dio el permiso. Puedes intentarlo otra vez."); else if (vueltaG.para !== "hoja") respaldoG(vueltaG.para); else if (S.listo) { abrirHoja(); porCopiarSiFalta(); } } else if (vueltaG && vueltaG.bien) porCopiarSiFalta(); else renovarSolo();
 try { navigator.storage.persist(); } catch (_) {}
 </script></body></html>
