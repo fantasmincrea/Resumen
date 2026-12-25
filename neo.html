@@ -42,6 +42,8 @@ label{display:block;font-size:14px;color:var(--u);margin:13px 0 6px}input,select
 @media(max-width:350px){.cats{grid-template-columns:repeat(3,1fr)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #desc{position:fixed;z-index:8;right:12px;bottom:calc(88px + env(safe-area-inset-bottom));background:var(--eje);color:#06101c;font-weight:700;min-height:44px}#desc[hidden],[hidden]{display:none!important}
 .ayu{gap:8px;margin-top:10px}.ayu .b{font-size:14px;min-height:44px;padding:8px 10px;flex:1 1 130px}
+.demo{text-align:center}.demo canvas{display:block;width:100%;height:min(46vh,380px);touch-action:pan-y;cursor:grab;border-radius:20px;background:radial-gradient(circle at 50% 38%,#1c2450,#0b0e1f 75%)}.fase{display:block;font-size:19px;margin:10px 0;color:var(--eje);min-height:27px}.demo .ops{justify-content:center;margin-bottom:8px}.paso{margin-top:12px}.paso b{color:var(--eje)}.paso p{margin:2px 0 10px}.paso p:last-child{margin:2px 0 0}
+.demo .op{padding:8px 10px;font-size:14px;flex:1 1 0;min-width:0}.demo .ops{gap:6px;flex-wrap:nowrap}
 </style></head><body>
 <main id="app"></main><nav aria-label="Secciones"></nav><dialog id="hoja"></dialog><div id="tira" role="status" hidden></div><button id="desc" class="chip" data-a="irReloj" hidden></button><input type="file" id="archivo" hidden>
 <script>
@@ -214,59 +216,370 @@ const personas = s => { const m = new Map(); for (const d of s.deudas) if (!m.ha
 const porPersona = (s, yo) => personas(s).map(n => { const l = s.deudas.filter(d => d.yo === yo && !d.pagada && quienEs(d.quien) === quienEs(n)); return { nombre: n, deudas: l, total: l.reduce((t, d) => t + d.monto, 0) }; }).filter(p => p.deudas.length);
 if (typeof module !== "undefined") module.exports = { iso, sumar, diaSem, lunesDe, entre, soles, leerGasto, rutina, RUTINAS, EJERCICIOS, SEMANA, VACIO, delDia, puntosDe, racha, nivel, saldo, promedio, ritmo, leerIcs, enlaceCalendario, claveGym, listaGym, GRUPOS, personas, porPersona };
 
-// ejercicio | video de YouTube | reemplazos de la lista | cómo resolverlo con lo que haya
-const DETALLES = Object.fromEntries(`press-de-banca|TAH8RxOS0VI|press-inclinado-con-mancuernas,flexiones,fondos-en-paralelas|Con mancuernas haces el mismo empuje. En casa, haz flexiones con una mochila bien ajustada.
-press-inclinado-con-mancuernas|MkMf308jXww|press-de-banca,flexiones|En casa, haz flexiones con los pies sobre una silla firme: también trabajan la parte alta del pecho.
-aperturas-con-mancuernas|OrlXQdNwNwM|cruce-en-polea,flexiones|Usa dos botellas de agua iguales y échate en el piso.
-cruce-en-polea|LplGU0IwUdM|aperturas-con-mancuernas,flexiones|Con una liga amarrada a algo que no se mueva haces el mismo recorrido.
-flexiones|b2UagYWNErY|flexiones-inclinadas,press-de-banca|Si aún no te salen, apoya las rodillas o hazlas contra la pared.
-flexiones-inclinadas|uCTbmCjiF7Y|flexiones,press-de-banca|Sirve una mesa firme, una grada o la pared.
-fondos-en-paralelas|CkX5QdEz4IE|flexiones,press-de-banca,fondos-en-banco|Si aún no te salen, baja lento y ayúdate con los pies.
-dominadas|ZZbQ8x9BW4U|jalon-al-pecho,remo-bajo-la-mesa,remo-con-mancuerna|Si aún no te salen, usa una liga de ayuda o solo baja lento desde arriba.
-jalon-al-pecho|oLQj4fySWQQ|dominadas,remo-con-mancuerna,remo-bajo-la-mesa|Con una liga fija en alto haces el mismo recorrido, de rodillas.
-remo-con-barra|3uiWjik2yEQ|remo-con-mancuerna,remo-sentado-en-polea,remo-bajo-la-mesa|En casa, usa una mochila con libros y jálala al ombligo.
-remo-con-mancuerna|9J9FdHOzt0M|remo-con-barra,remo-sentado-en-polea,remo-bajo-la-mesa|Usa una mochila con libros o un bidón de agua con asa.
-remo-sentado-en-polea|JtTusrYzAos|remo-con-barra,remo-con-mancuerna,remo-bajo-la-mesa|Siéntate en el piso, pasa una liga por los pies y jala.
-superman|6IojLNZWVP8|angeles-boca-abajo,peso-muerto|Si te molesta la espalda, levanta solo un brazo y la pierna contraria.
-angeles-boca-abajo|b3e9rENJGCE|superman,pajaros|Si te cuesta, haz el recorrido más corto.
-remo-bajo-la-mesa|Eh5FY4dpC3c|remo-con-mancuerna,remo-con-barra|Prueba primero que la mesa aguante. Si se mueve, usa una mochila con libros.
-peso-muerto|0XL4cZR2Ink|peso-muerto-rumano,superman|Hazlo con mancuernas o con una mochila cargada, siempre con la espalda recta.
-sentadilla-con-barra|dsCuiccYNGs|prensa-de-piernas,sentadilla-bulgara,sentadilla-sin-peso|Abraza una mochila con libros contra el pecho y baja igual.
-prensa-de-piernas|xvCynwyNoP4|sentadilla-con-barra,sentadilla-bulgara,zancadas|En casa, haz sentadillas abrazando una mochila con libros.
-zancadas|uqvt79Uh4o4|sentadilla-bulgara,sentadilla-sin-peso,prensa-de-piernas|Hazlas sin peso o con una botella de agua en cada mano.
-extension-de-piernas|DI34ngDC8FU|sentadilla-bulgara,zancadas,sentadilla-sin-peso|Siéntate en una silla y estira la rodilla con una liga amarrada al tobillo.
-curl-femoral|kmtn5RJkvVE|peso-muerto-rumano,puente-de-gluteos|Boca arriba, con los talones sobre una toalla en piso liso: sube la cadera y desliza los pies.
-sentadilla-sin-peso|BjixzWEw4EY|zancadas,sentadilla-con-barra|Si te cuesta, siéntate y párate de una silla firme.
-sentadilla-bulgara|x_k90ghjPPw|zancadas,prensa-de-piernas,sentadilla-sin-peso|Apoya el pie de atrás en una silla firme contra la pared, sin peso.
-hip-thrust|zIIl1CINi84|puente-de-gluteos,peso-muerto-rumano|Apoya la espalda en un sofá que no se mueva y pon una mochila sobre la cadera.
-puente-de-gluteos|oDXM-a-gBt8|hip-thrust,patada-de-gluteo|Para que cueste más, hazlo con una sola pierna.
-peso-muerto-rumano|99aPIw8XxRg|hip-thrust,puente-de-gluteos,curl-femoral|Hazlo con mancuernas, dos botellas grandes o una mochila.
-patada-de-gluteo|jX4ojYiFYAg|puente-de-gluteos,hip-thrust|Hazla en el piso, en cuatro apoyos, como en el video. Una liga la hace más difícil.
-press-militar|HJaNjIyf6mg|press-con-mancuernas,flexiones-en-pica|Usa dos botellas de agua iguales o una mochila con libros.
-press-con-mancuernas|GELRUlUSxeI|press-militar,flexiones-en-pica|Usa dos botellas de agua iguales.
-elevaciones-laterales|hgLpdwMtEEs|press-con-mancuernas,flexiones-en-pica|Usa dos botellas de agua o pisa una liga y sube los brazos.
-elevaciones-frontales|vcJm1sFxNco|press-militar,flexiones-en-pica|Usa botellas de agua o sube una mochila con las dos manos.
-pajaros|OpHqGI6A1bY|angeles-boca-abajo,remo-con-mancuerna|Usa dos botellas pequeñas de agua o separa una liga con los brazos estirados.
-flexiones-en-pica|4IQAbNVgPG8|press-con-mancuernas,press-militar|Si te cuesta, apoya las manos en una grada o un banco firme.
-curl-con-barra|PY9QylAMtyE|curl-con-mancuernas,curl-en-polea,curl-martillo|Sostén una mochila con libros por el asa y sube.
-curl-con-mancuernas|96O5mvyblQM|curl-con-barra,curl-en-polea,curl-martillo|Usa botellas de agua, una mochila o una liga pisada.
-curl-martillo|RHdacbwKbTo|curl-con-mancuernas,curl-en-polea|Usa dos botellas de agua o toma una toalla con una mochila colgada.
-curl-en-polea|R2qbWC6pngo|curl-con-barra,curl-con-mancuernas|Pisa una liga y sube las manos: es el mismo recorrido.
-extension-en-polea|HAS8uy73HqM|extension-sobre-la-cabeza,press-frances,flexiones-cerradas|Amarra una liga en alto a algo que no se mueva y estira hacia abajo.
-press-frances|VN_QtPv4Ugo|extension-sobre-la-cabeza,extension-en-polea,flexiones-cerradas|Con mancuernas se hace igual, echado en el banco o en el piso.
-extension-sobre-la-cabeza|fQ-KB40W3d8|extension-en-polea,press-frances,flexiones-cerradas|Usa una botella grande de agua con las dos manos.
-fondos-en-banco|H6r0fh2-YNU|flexiones-cerradas,extension-en-polea|Usa una silla firme pegada a la pared. Si te duele el hombro, cámbialo.
-flexiones-cerradas|NO3fnbQr5nk|fondos-en-banco,extension-en-polea|Si te cuesta, apoya las rodillas.
-plancha|zfY5XXa26ug|plancha-lateral,elevacion-de-piernas|Si te cuesta, apoya las rodillas y aguanta menos tiempo.
-plancha-lateral|zfiOU4yxLKo|plancha,giros-rusos|Si te cuesta, dobla las rodillas y apóyalas.
-abdominales|CwhxepX7aR8|bicicleta,plancha|Si te molesta el cuello, cámbialo por la plancha.
-elevacion-de-piernas|oxJj5FoBycQ|bicicleta,plancha|Si te cuesta, dobla las rodillas o sube una pierna a la vez.
-bicicleta|dYxamPVcKvk|giros-rusos,abdominales|Si te cuesta, hazla lento y con los pies más altos.
-giros-rusos|GaS6v-9Rs2k|bicicleta,plancha-lateral|Deja los talones en el piso. Para que cueste más, sostén una botella.
-talones-de-pie|6tqRg_tsi3o|talones-sentado,saltos-de-cuerda|Hazlo en una grada, agarrándote de la pared, para bajar más el talón.
-talones-sentado|wRRYk709cYk|talones-de-pie,saltos-de-cuerda|Siéntate en una silla y pon una mochila con libros sobre las rodillas.
-saltos-de-cuerda|9X5TFAetIOA|talones-de-pie|Salta igual, moviendo las muñecas como si tuvieras la cuerda.`.split("\n").map(l => { const [id, v, o, casa] = l.split("|"); return [id, { video: "https://www.youtube.com/watch?v=" + v, otros: o.split(","), casa }]; }));
+// ejercicio | reemplazos de la lista | cómo resolverlo con lo que haya
+const DETALLES = Object.fromEntries(`press-de-banca|press-inclinado-con-mancuernas,flexiones,fondos-en-paralelas|Con mancuernas haces el mismo empuje. En casa, haz flexiones con una mochila bien ajustada.
+press-inclinado-con-mancuernas|press-de-banca,flexiones|En casa, haz flexiones con los pies sobre una silla firme: también trabajan la parte alta del pecho.
+aperturas-con-mancuernas|cruce-en-polea,flexiones|Usa dos botellas de agua iguales y échate en el piso.
+cruce-en-polea|aperturas-con-mancuernas,flexiones|Con una liga amarrada a algo que no se mueva haces el mismo recorrido.
+flexiones|flexiones-inclinadas,press-de-banca|Si aún no te salen, apoya las rodillas o hazlas contra la pared.
+flexiones-inclinadas|flexiones,press-de-banca|Sirve una mesa firme, una grada o la pared.
+fondos-en-paralelas|flexiones,press-de-banca,fondos-en-banco|Si aún no te salen, baja lento y ayúdate con los pies.
+dominadas|jalon-al-pecho,remo-bajo-la-mesa,remo-con-mancuerna|Si aún no te salen, usa una liga de ayuda o solo baja lento desde arriba.
+jalon-al-pecho|dominadas,remo-con-mancuerna,remo-bajo-la-mesa|Con una liga fija en alto haces el mismo recorrido, de rodillas.
+remo-con-barra|remo-con-mancuerna,remo-sentado-en-polea,remo-bajo-la-mesa|En casa, usa una mochila con libros y jálala al ombligo.
+remo-con-mancuerna|remo-con-barra,remo-sentado-en-polea,remo-bajo-la-mesa|Usa una mochila con libros o un bidón de agua con asa.
+remo-sentado-en-polea|remo-con-barra,remo-con-mancuerna,remo-bajo-la-mesa|Siéntate en el piso, pasa una liga por los pies y jala.
+superman|angeles-boca-abajo,peso-muerto|Si te molesta la espalda, levanta solo un brazo y la pierna contraria.
+angeles-boca-abajo|superman,pajaros|Si te cuesta, haz el recorrido más corto.
+remo-bajo-la-mesa|remo-con-mancuerna,remo-con-barra|Prueba primero que la mesa aguante. Si se mueve, usa una mochila con libros.
+peso-muerto|peso-muerto-rumano,superman|Hazlo con mancuernas o con una mochila cargada, siempre con la espalda recta.
+sentadilla-con-barra|prensa-de-piernas,sentadilla-bulgara,sentadilla-sin-peso|Abraza una mochila con libros contra el pecho y baja igual.
+prensa-de-piernas|sentadilla-con-barra,sentadilla-bulgara,zancadas|En casa, haz sentadillas abrazando una mochila con libros.
+zancadas|sentadilla-bulgara,sentadilla-sin-peso,prensa-de-piernas|Hazlas sin peso o con una botella de agua en cada mano.
+extension-de-piernas|sentadilla-bulgara,zancadas,sentadilla-sin-peso|Siéntate en una silla y estira la rodilla con una liga amarrada al tobillo.
+curl-femoral|peso-muerto-rumano,puente-de-gluteos|Boca arriba, con los talones sobre una toalla en piso liso: sube la cadera y desliza los pies.
+sentadilla-sin-peso|zancadas,sentadilla-con-barra|Si te cuesta, siéntate y párate de una silla firme.
+sentadilla-bulgara|zancadas,prensa-de-piernas,sentadilla-sin-peso|Apoya el pie de atrás en una silla firme contra la pared, sin peso.
+hip-thrust|puente-de-gluteos,peso-muerto-rumano|Apoya la espalda en un sofá que no se mueva y pon una mochila sobre la cadera.
+puente-de-gluteos|hip-thrust,patada-de-gluteo|Para que cueste más, hazlo con una sola pierna.
+peso-muerto-rumano|hip-thrust,puente-de-gluteos,curl-femoral|Hazlo con mancuernas, dos botellas grandes o una mochila.
+patada-de-gluteo|puente-de-gluteos,hip-thrust|Hazla en el piso, en cuatro apoyos. Una liga la hace más difícil.
+press-militar|press-con-mancuernas,flexiones-en-pica|Usa dos botellas de agua iguales o una mochila con libros.
+press-con-mancuernas|press-militar,flexiones-en-pica|Usa dos botellas de agua iguales.
+elevaciones-laterales|press-con-mancuernas,flexiones-en-pica|Usa dos botellas de agua o pisa una liga y sube los brazos.
+elevaciones-frontales|press-militar,flexiones-en-pica|Usa botellas de agua o sube una mochila con las dos manos.
+pajaros|angeles-boca-abajo,remo-con-mancuerna|Usa dos botellas pequeñas de agua o separa una liga con los brazos estirados.
+flexiones-en-pica|press-con-mancuernas,press-militar|Si te cuesta, apoya las manos en una grada o un banco firme.
+curl-con-barra|curl-con-mancuernas,curl-en-polea,curl-martillo|Sostén una mochila con libros por el asa y sube.
+curl-con-mancuernas|curl-con-barra,curl-en-polea,curl-martillo|Usa botellas de agua, una mochila o una liga pisada.
+curl-martillo|curl-con-mancuernas,curl-en-polea|Usa dos botellas de agua o toma una toalla con una mochila colgada.
+curl-en-polea|curl-con-barra,curl-con-mancuernas|Pisa una liga y sube las manos: es el mismo recorrido.
+extension-en-polea|extension-sobre-la-cabeza,press-frances,flexiones-cerradas|Amarra una liga en alto a algo que no se mueva y estira hacia abajo.
+press-frances|extension-sobre-la-cabeza,extension-en-polea,flexiones-cerradas|Con mancuernas se hace igual, echado en el banco o en el piso.
+extension-sobre-la-cabeza|extension-en-polea,press-frances,flexiones-cerradas|Usa una botella grande de agua con las dos manos.
+fondos-en-banco|flexiones-cerradas,extension-en-polea|Usa una silla firme pegada a la pared. Si te duele el hombro, cámbialo.
+flexiones-cerradas|fondos-en-banco,extension-en-polea|Si te cuesta, apoya las rodillas.
+plancha|plancha-lateral,elevacion-de-piernas|Si te cuesta, apoya las rodillas y aguanta menos tiempo.
+plancha-lateral|plancha,giros-rusos|Si te cuesta, dobla las rodillas y apóyalas.
+abdominales|bicicleta,plancha|Si te molesta el cuello, cámbialo por la plancha.
+elevacion-de-piernas|bicicleta,plancha|Si te cuesta, dobla las rodillas o sube una pierna a la vez.
+bicicleta|giros-rusos,abdominales|Si te cuesta, hazla lento y con los pies más altos.
+giros-rusos|bicicleta,plancha-lateral|Deja los talones en el piso. Para que cueste más, sostén una botella.
+talones-de-pie|talones-sentado,saltos-de-cuerda|Hazlo en una grada, agarrándote de la pared, para bajar más el talón.
+talones-sentado|talones-de-pie,saltos-de-cuerda|Siéntate en una silla y pon una mochila con libros sobre las rodillas.
+saltos-de-cuerda|talones-de-pie|Salta igual, moviendo las muñecas como si tuvieras la cuerda.`.split("\n").map(l => { const [id, o, casa] = l.split("|"); return [id, { otros: o.split(","), casa }]; }));
 if (typeof module !== "undefined") module.exports = { DETALLES };
+
+// ---------- Persona en 3D que hace el ejercicio. Todo se dibuja aquí: funciona sin internet ----------
+// Ejes: x hacia los lados, y hacia arriba, z hacia donde mira la persona. Medidas en metros
+const GR = Math.PI / 180, vm = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k], vr = (a, b) => vm(a, b, -1), ve = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+const pto = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cruz = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], lar = a => Math.hypot(...a), uni = a => ve(a, 1 / (lar(a) || 1));
+const medio = (a, b, k = .5) => vm(ve(a, 1 - k), b, k), esp = p => [-p[0], p[1], p[2]];
+// [ángulo visto de costado, apertura]: 0 abajo, 90 al frente, 180 arriba, -90 atrás
+const dirA = ([g, o = 0]) => [Math.sin(o * GR), -Math.cos(g * GR) * Math.cos(o * GR), Math.sin(g * GR) * Math.cos(o * GR)];
+const perp = (a, n) => uni(vr(a, ve(n, pto(a, n))));
+const mezcla = (a, b, k) => b === undefined ? a : typeof a === "number" ? a + (b - a) * k : Array.isArray(a) ? a.map((x, i) => mezcla(x, b[i], k)) : a && typeof a === "object" ? Object.fromEntries(Object.keys({ ...a, ...b }).map(c => [c, a[c] === undefined ? b[c] : mezcla(a[c], b[c], k)])) : a;
+
+// La postura inicial se completa con lo normal; si no, tomaría de la final lo que no dice (la espalda ya doblada, por ejemplo)
+function posturas(ej) {
+  const de = (p, o) => ({ gir: 0, cab: 0, lat: 0, ...o, ...p, pec: p.pec ?? p.inc ?? o.pec ?? 0 }), pie = (q, o) => q && ({ ...q, pie: q.pie || (q.c ? [q.c[0] + 90, 0] : o?.pie || [90, 8]) });
+  const con = (p, o) => { const r = { ...p, pi: pie(p.pi, o?.pi) }; if (p.pd) r.pd = pie(p.pd, o?.pd); if (!p.pi) delete r.pi; return r; }, a = con(de(ej.a, {}));
+  return [a, mezcla(a, { ...con(ej.b, a), pec: ej.b.pec ?? ej.b.inc ?? a.pec }, 1)];
+}
+
+// De los números de una postura salen todos los puntos del cuerpo
+function esqueleto(p) {
+  const giro = (inc, gir = 0, lat = 0) => {
+    const a = inc * GR, g = gir * GR, l = lat * GR, rz = v => [v[0] * Math.cos(l) + v[1] * Math.sin(l), -v[0] * Math.sin(l) + v[1] * Math.cos(l), v[2]];
+    const U = [0, Math.cos(a), Math.sin(a)], F = [0, -Math.sin(a), Math.cos(a)], X = vm(ve([1, 0, 0], Math.cos(g)), F, -Math.sin(g)), F2 = vm(ve([1, 0, 0], Math.sin(g)), F, Math.cos(g));
+    return { X: rz(X), U: rz(U), F: rz(F2) };
+  };
+  const en = (o, m, v) => vm(vm(vm(o, m.X, v[0]), m.U, v[1]), m.F, v[2]);
+  const inc = p.inc || 0, C = giro(inc, 0, p.lat), T = giro(p.pec ?? inc, p.gir, p.lat), H = giro((p.pec ?? inc) + (p.cab || 0), p.gir, p.lat), cad = p.pel, cin = vm(cad, C.U, .17), cue = vm(cin, T.U, .33);
+  const J = { cad, cin, cue, C, T, H, nuca: vm(cue, medio(T.U, H.U), .07), cabeza: vm(vm(cue, medio(T.U, H.U), .06), H.U, .108), enPecho: v => en(cin, T, v), enCadera: v => en(cad, C, v) };
+  const dosHuesos = (a, fin, l1, l2, polo) => {
+    let d = lar(vr(fin, a)); const n = uni(vr(fin, a)); d = Math.min(l1 + l2 - .002, Math.max(Math.abs(l1 - l2) + .02, d));
+    const c = (l1 * l1 + d * d - l2 * l2) / (2 * d), h = Math.sqrt(Math.max(0, l1 * l1 - c * c));
+    return [vm(vm(a, n, c), perp(polo, n), h), vm(a, n, d)];
+  };
+  for (const [s, r] of [["i", x => x], ["d", esp]]) {
+    const b = p["b" + s] || p.bi, q = p["p" + s] || p.pi, g = b.palma ? .27 : .33;
+    const hom = r(en(cin, T, r([.183, .265, 0]))), ing = r(en(cad, C, r([.095, -.03, 0])));
+    let codo, mano;
+    if (b.b) { codo = vm(hom, dirA(b.b), .28); mano = vm(codo, dirA(b.a), g); }
+    else [codo, mano] = dosHuesos(hom, b.mc ? r(J.enPecho(r(b.mc))) : b.mp ? r(J.enCadera(r(b.mp))) : b.m, .28, g, b.polo || [.5, -.3, -1]);
+    let rod, tob;
+    if (q.m) { rod = vm(ing, dirA(q.m), .43); tob = vm(rod, dirA(q.c), .42); } else [rod, tob] = dosHuesos(ing, q.p, .43, .42, q.polo || [.2, 0, 1]);
+    const f = uni(vr(mano, codo)), eje = b.eje === "costado" ? perp(cruz([1, 0, 0], f), f) : perp(b.eje || [1, 0, 0], f);
+    J[s] = { hom: r(hom), codo: r(codo), mano: r(mano), mun: r(vm(codo, f, .25)), eje: r(eje), pal: r(perp(b.pal || [0, 0, 1], f)), palma: b.palma, ing: r(ing), rod: r(rod), tob: r(tob), pie: r(dirA(q.pie || [q.c ? q.c[0] + 90 : 90, 8])) };
+  }
+  J.manos = medio(J.i.mano, J.d.mano);
+  return J;
+}
+
+const PIEL = [.80, .55, .41], ROPA = [.13, .16, .33], CORTO = [.10, .11, .20], NEG = [.07, .07, .09], METAL = [.72, .77, .86], DISCO = [.15, .17, .26], CIAN = [.15, .91, 1], ROSA = [1, .31, .76], TELA = [.25, .22, .45];
+// Cada pieza es una cápsula: punta, punta, gruesos, color y cuánto se aplana
+function piezas(J, usa) {
+  const o = [], cap = (p, q, a, b, c, x = {}) => o.push({ p, q, a, b, c, ...x }), { T, C, H } = J, P = J.enPecho, K = J.enCadera;
+  const mus = (n, p, q, a, b, c, x = {}) => cap(p, q, a, b, c, { ...x, luz: usa.includes(n) ? 1 : 0 });
+  const tor = { u: T.X, v: T.F }, pel = { u: C.X, v: C.F };
+  // Tronco
+  cap(K([-.045, -.02, -.005]), K([.045, -.02, -.005]), .115, .115, CORTO);
+  cap(K([0, 0, 0]), J.cin, .135, .122, CORTO, { ...pel, sv: .8, pun: .5 });
+  cap(P([0, -.05, 0]), P([0, .19, 0]), .128, .168, ROPA, { ...tor, sv: .68, pun: .45 });
+  cap(P([-.105, .245, -.012]), P([.105, .245, -.012]), .073, .073, ROPA);
+  mus("abdomen", P([0, -.09, .052]), P([0, .09, .066]), .068, .072, ROPA, { ...tor, su: 1.15, sv: .55, pun: .8 });
+  for (const s of [1, -1]) {
+    mus("pecho", P([s * .045, .185, .073]), P([s * .105, .2, .055]), .066, .058, ROPA, { sv: .75 });
+    mus("espalda", P([s * .075, .02, -.045]), P([s * .105, .19, -.055]), .05, .075, ROPA, { ...tor, sv: .7 });
+    mus("espalda", P([s * .02, .33, -.03]), P([s * .12, .27, -.04]), .04, .04, ROPA);
+    mus("gluteos", K([s * .066, -.055, -.055]), K([s * .06, -.01, -.052]), .083, .075, CORTO);
+    cap(P([s * .07, .262, .06]), P([s * .075, .3, -.02]), .018, .018, CIAN);
+  }
+  // Cabeza
+  cap(J.cue, vm(J.cabeza, H.U, -.04), .056, .053, PIEL);
+  const h = v => vm(vm(vm(J.cabeza, H.X, v[0]), H.U, v[1]), H.F, v[2]), ca = { u: H.X, v: H.F };
+  cap(h([0, -.045, .012]), h([0, .035, 0]), .066, .083, PIEL, { ...ca, su: .92, sv: 1.05 });
+  cap(h([0, .03, -.022]), h([0, .055, -.008]), .088, .084, NEG, { ...ca, su: .96, sv: 1.02 });
+  cap(h([0, -.012, .082]), h([0, .012, .078]), .013, .008, PIEL);
+  cap(h([-.02, -.052, .072]), h([.02, -.052, .072]), .006, .006, [.55, .27, .25]);
+  for (const s of [1, -1]) {
+    cap(h([s * .078, -.008, 0]), h([s * .08, .014, -.004]), .015, .017, PIEL);
+    cap(h([s * .029, .016, .076]), h([s * .031, .016, .076]), .0095, .0095, [.96, .96, .98]); cap(h([s * .029, .016, .082]), h([s * .03, .016, .082]), .0055, .0055, NEG);
+    cap(h([s * .017, .034, .078]), h([s * .043, .034, .07]), .0045, .004, NEG);
+  }
+  for (const k of ["i", "d"]) {
+    const m = J[k], ab = uni(vr(m.codo, m.hom)), f = uni(vr(m.mano, m.codo)), L = v => v, en = (a, b, t, d, x) => vm(medio(a, b, t), d, x);
+    // Hacia dónde dobla el codo: por delante va el bíceps y por detrás el tríceps
+    const dob = perp(vm(vr(f, ve(ab, pto(f, ab))), vm(T.F, T.X, .001), .12), ab), fue = k === "i" ? T.X : ve(T.X, -1);
+    mus("hombros", vm(m.hom, fue, -.012), vm(m.hom, ab, .055), .07, .05, PIEL);
+    cap(m.hom, m.codo, .048, .037, PIEL);
+    mus("biceps", en(m.hom, m.codo, .38, dob, .018), en(m.hom, m.codo, .74, dob, .014), .036, .031, PIEL);
+    mus("triceps", en(m.hom, m.codo, .3, dob, -.02), en(m.hom, m.codo, .68, dob, -.015), .037, .03, PIEL);
+    mus("antebrazo", m.codo, medio(m.codo, m.mun, .45), .037, .041, PIEL); cap(medio(m.codo, m.mun, .4), m.mun, .041, .026, PIEL);
+    cap(medio(m.codo, m.mun, .86), medio(m.codo, m.mun, .93), .031, .03, CIAN);
+    if (m.palma) {  // mano abierta sobre el piso
+      const d = uni(m.palma === "puno" ? f : k === "d" ? esp(m.palma) : m.palma), l = uni(cruz([0, 1, 0], d));
+      cap(m.mun, vm(m.mano, d, .035), .025, .03, PIEL);
+      cap(vm(m.mano, d, .02), vm(m.mano, d, .055), .042, .04, PIEL, { u: l, v: [0, 1, 0], sv: .45 });
+      for (let i = 0; i < 4; i++) { const b = vm(vm(m.mano, d, .07), l, (i - 1.5) * .021); cap(b, vm(vm(b, d, .062 - Math.abs(i - 1.4) * .008), l, (i - 1.5) * .006), .0105, .008, PIEL); }
+      const t = k === "i" ? -1 : 1, s = Math.sign(pto(l, [1, 0, 0])) || 1; cap(vm(vm(m.mano, d, .015), l, t * s * .03), vm(vm(m.mano, d, .055), l, t * s * .062), .013, .009, PIEL);
+    } else {  // mano cerrada: la palma mira a «pal» y los dedos rodean la barra
+      const a = m.eje, n = m.sig * pto(cruz(a, f), [1, 1, 1]) === 0 ? m.pal : ve(uni(cruz(a, f)), m.sig), z = m.mano;
+      cap(m.mun, vm(vm(z, f, -.03), n, -.018), .025, .028, PIEL);
+      cap(vm(vm(z, a, -.026), n, -.026), vm(vm(z, a, .026), n, -.026), .027, .027, PIEL, { u: f, v: n, su: 1.35, sv: .72 });
+      for (let i = 0; i < 4; i++) {
+        const b = vm(z, a, (i - 1.5) * .0215), p1 = vm(vm(b, f, .03), n, -.024), p2 = vm(vm(b, f, .033), n, .012), p3 = vm(vm(b, f, .004), n, .03);
+        cap(p1, p2, .0115, .0112, PIEL); cap(p2, p3, .0112, .0095, PIEL);
+      }
+      const lado = m.pulgar, b = vm(z, a, lado * .036); cap(vm(vm(b, f, -.03), n, -.012), vm(vm(b, f, -.012), n, .024), .014, .012, PIEL); cap(vm(vm(b, f, -.012), n, .024), vm(vm(vm(b, a, -lado * .02), f, .014), n, .036), .012, .0095, PIEL);
+    }
+    // Pierna
+    const mu = uni(vr(m.rod, m.ing)), pa = uni(vr(m.tob, m.rod)), del = perp(vm(vr(ve(mu, pto(pa, mu)), pa), C.F, .12), mu), del2 = perp(vm(vr(mu, ve(pa, pto(pa, mu))), C.F, .12), pa);
+    cap(medio(m.ing, m.rod, .4), m.rod, .073, .052, PIEL); cap(m.ing, medio(m.ing, m.rod, .5), .092, .083, CORTO, { pun: .9 });
+    mus("cuadriceps", en(m.ing, m.rod, .26, del, .03), en(m.ing, m.rod, .8, del, .022), .07, .045, usa.includes("cuadriceps") ? PIEL : CORTO, usa.includes("cuadriceps") ? {} : { oculto: 1 });
+    mus("femoral", en(m.ing, m.rod, .3, del, -.032), en(m.ing, m.rod, .78, del, -.022), .066, .042, PIEL, usa.includes("femoral") ? {} : { oculto: 1 });
+    cap(m.rod, vm(m.rod, del, .012), .05, .042, PIEL);
+    cap(m.rod, m.tob, .049, .032, PIEL); mus("pantorrillas", en(m.rod, m.tob, .16, del2, -.02), en(m.rod, m.tob, .46, del2, -.016), .043, .036, PIEL);
+    cap(medio(m.rod, m.tob, .84), m.tob, .036, .037, [.9, .92, .97]);
+    const pie = m.pie, sub = perp(ve(pa, -1), pie), pl = uni(cruz(sub, pie)), z = (a, b) => vm(vm(m.tob, pie, a), sub, b), su = { u: pl, v: sub };
+    cap(z(-.035, -.022), z(.12, -.034), .042, .036, [.92, .94, .98], { ...su, sv: .8 }); cap(z(-.04, -.052), z(.145, -.054), .043, .042, ROSA, { ...su, sv: .38 });
+  }
+  return o.filter(x => !x.oculto);
+}
+
+// Aparatos que se repiten en varios ejercicios
+const cosas = (o, J) => {
+  const X = [1, 0, 0], g = {
+    cil: (p, q, r, c = METAL, luz = 0) => o.push({ p, q, a: r, b: r, c, pun: .12, luz }),
+    caja: (c, t, inc = 0, col = TELA) => { const a = inc * GR; o.push({ caja: 1, p: c, q: c, a: 1, b: 1, c: col, u: [1, 0, 0], v: [0, Math.cos(a), Math.sin(a)], w: [0, -Math.sin(a), Math.cos(a)], su: t[0] / 2, sv: t[1] / 2, pun: t[2] / 2 }); },
+    disco: (c, e, r, g = .035, col = DISCO) => { o.push({ p: vm(c, e, -g / 2), q: vm(c, e, g / 2), a: r, b: r, c: col, pun: .05 }); o.push({ p: vm(c, e, -g / 2 - .007), q: vm(c, e, g / 2 + .007), a: r * .62, b: r * .62, c: CIAN, pun: .03 }); o.push({ p: vm(c, e, -g / 2 - .013), q: vm(c, e, g / 2 + .013), a: r * .52, b: r * .52, c: col, pun: .03 }); },
+    barra: (c, r = .21, l = 1.5) => { g.cil(vm(c, X, -l / 2), vm(c, X, l / 2), .0145); if (r) for (const s of [1, -1]) { g.disco(vm(c, X, s * (l / 2 - .1)), X, r); g.cil(vm(c, X, s * (l / 2 - .14)), vm(c, X, s * l / 2), .024); } },
+    manc: (c, e) => { g.cil(vm(c, e, -.09), vm(c, e, .09), .0145); for (const s of [1, -1]) { g.disco(vm(c, e, s * .088), e, .062, .035); g.disco(vm(c, e, s * .118), e, .05, .022); } },
+    mancs: () => { for (const k of ["i", "d"]) g.manc(J[k].mano, J[k].eje); },
+    cable: (a, b) => o.push({ p: a, q: b, a: .006, b: .006, c: [.6, .66, .8] }),
+    banco: (z0, z1, y = .43, x = 0, w = .3) => { g.caja([x, y - .035, (z0 + z1) / 2], [w, .07, z1 - z0]); for (const z of [z0 + .12, z1 - .12]) { g.cil([x, .02, z], [x, y - .07, z], .025); g.cil([x - .2, .02, z], [x + .2, .02, z], .022); } },
+    torre: (x, z, h) => { g.cil([x, 0, z], [x, h, z], .032, DISCO); g.disco([x, h - .03, z], X, .055, .03); },
+  };
+  return g;
+};
+
+const VERT = `attribute vec3 d,n;attribute float t;uniform mat4 M;uniform vec3 p,q,u,v,w,s,L;uniform vec2 r;uniform float som;varying vec3 N,W;
+void main(){float g=mix(r.x,r.y,t);vec3 a=mix(p,q,t)+(u*d.x*s.x+v*d.y*s.y+w*d.z*s.z)*g;float e=length(q-p);N=u*n.x/s.x+v*n.y/s.y+w*(n.z/s.z+(e>.001?(r.x-r.y)/e*length(n.xy):0.));if(som>.5){a-=L*(a.y/L.y);a.y=.003;}W=a;gl_Position=M*vec4(a,1.);}`;
+const FRAG = `precision highp float;uniform vec3 c,ojo,L;uniform float luz,som;varying vec3 N,W;
+void main(){if(som>1.5){float f=length(W.xz-ojo.xz)/1.45;gl_FragColor=vec4(c,1.)*smoothstep(1.,.25,f);return;}if(som>.5){gl_FragColor=vec4(c,1.);return;}
+vec3 n=normalize(N),e=normalize(ojo-W);float k=dot(n,L)*.5+.5,b=pow(1.-max(dot(n,e),0.),3.);vec3 x=c*(.30+.85*k*k)+c*vec3(.10,.12,.22)*(n.y*.5+.5);
+x=mix(x,x*.45+vec3(1.,.42,.10)*(.45+.45*k),luz);x+=mix(vec3(.12,.55,.85),vec3(.85,.25,.65),n.x*.5+.5)*b*.55;x+=vec3(.16)*pow(max(dot(n,normalize(L+e)),0.),28.);gl_FragColor=vec4(x,1.);}`;
+
+function crearFigura(cv, ej) {
+  const gl = cv.getContext("webgl", { antialias: true, alpha: true, premultipliedAlpha: true });
+  if (!gl) return null;
+  const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(gl.getShaderInfoLog(x)); return x; }, pr = gl.createProgram();
+  gl.attachShader(pr, sh(gl.VERTEX_SHADER, VERT)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FRAG)); gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(gl.getProgramInfoLog(pr)); gl.useProgram(pr);
+  const uf = Object.fromEntries("M p q u v w s L r som c ojo luz".split(" ").map(n => [n, gl.getUniformLocation(pr, n)]));
+  // Una sola malla de cápsula y una de caja sirven para todo
+  const v = [], ix = [], NA = 20, an = [-90, -65, -40, -18, 0, 0, 18, 40, 65, 90];
+  an.forEach((f, j) => { for (let i = 0; i <= NA; i++) { const a = i / NA * 2 * Math.PI, x = [Math.cos(f * GR) * Math.cos(a), Math.cos(f * GR) * Math.sin(a), Math.sin(f * GR)]; v.push(...x, ...x, j > 4 ? 1 : 0); } });
+  for (let j = 0; j < an.length - 1; j++) for (let i = 0; i < NA; i++) { const a = j * (NA + 1) + i, b = a + NA + 1; ix.push(a, a + 1, b, b, a + 1, b + 1); }
+  const nCap = ix.length;
+  for (let e = 0; e < 3; e++) for (const s of [1, -1]) { const b = v.length / 7; for (const [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const d = [0, 0, 0], n = [0, 0, 0]; d[e] = s; n[e] = s; d[(e + 1) % 3] = i; d[(e + 2) % 3] = j; v.push(...d, ...n, 0); } ix.push(b, b + 1, b + 2, b, b + 2, b + 3); }
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(ix), gl.STATIC_DRAW);
+  for (const [n, t, o] of [["d", 3, 0], ["n", 3, 12], ["t", 1, 24]]) { const l = gl.getAttribLocation(pr, n); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, t, gl.FLOAT, false, 28, o); }
+  gl.enable(gl.DEPTH_TEST); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  const L = uni([.45, 1, .55]), [A, B] = posturas(ej);
+  // La palma no se da vuelta a mitad del camino: el lado se decide en la primera postura
+  const J0 = esqueleto(A), signo = {}; for (const k of ["i", "d"]) { const m = J0[k], f = uni(vr(m.mano, m.codo)); signo[k] = [Math.sign(pto(cruz(m.eje, f), m.pal)) || 1, Math.sign(pto(m.eje, k === "i" ? [-1, 0, .6] : [1, 0, .6])) || 1]; }
+  const puntos = [A, B].flatMap(p => { const J = esqueleto(p); return [J.cabeza, J.cad, ...["i", "d"].flatMap(k => [J[k].mano, J[k].codo, J[k].rod, J[k].tob])]; });
+  const lim = f => [0, 1, 2].map(i => f(...puntos.map(p => p[i]))), mn = lim(Math.min), mx = lim(Math.max), centro = medio(mn, mx), radio = Math.max(.72, lar(vr(mx, mn)) / 2 + (ej.eq ? .25 : .19));
+  const cam = { g: ej.v ?? 40, h: ej.h ?? 12, manos: 0, zoom: 0 }, fig = { cam, k: 0, sube: true };
+  let giro = cam.g, alto = cam.h;
+  fig.dibuja = (k, reloj = 0, brillo = .8) => {
+    const dpr = Math.min(2, window.devicePixelRatio || 1), W = Math.round(cv.clientWidth * dpr), Hh = Math.round(cv.clientHeight * dpr);
+    if (!W || gl.isContextLost()) return;
+    if (cv.width !== W || cv.height !== Hh) { cv.width = W; cv.height = Hh; }
+    const J = esqueleto(mezcla(A, B, k)); for (const s of ["i", "d"]) [J[s].sig, J[s].pulgar] = signo[s];
+    const o = piezas(J, ej.usa); ej.eq && ej.eq(cosas(o, J), J, k, reloj);
+    const z = cam.zoom += (cam.manos - cam.zoom) * .16; giro += (cam.g - giro) * .18; alto += (cam.h - alto) * .18;
+    const c = medio(centro, J.i.mano, z), di = (radio / Math.sin(15 * GR) * Math.max(1, .86 * Hh / W)) * (1 - z) + 1.05 * z, a = giro * GR, h = alto * GR;
+    const ojo = vm(c, [Math.sin(a) * Math.cos(h), Math.sin(h), Math.cos(a) * Math.cos(h)], di), Z = uni(vr(ojo, c)), X = uni(cruz([0, 1, 0], Z)), Y = cruz(Z, X), f = 1 / Math.tan(16 * GR), n = .1, l = 30;
+    const V = [X[0], Y[0], Z[0], 0, X[1], Y[1], Z[1], 0, X[2], Y[2], Z[2], 0, -pto(X, ojo), -pto(Y, ojo), -pto(Z, ojo), 1], P = [f * Hh / W, 0, 0, 0, 0, f, 0, 0, 0, 0, (l + n) / (n - l), -1, 0, 0, 2 * l * n / (n - l), 0], M = new Float32Array(16);
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let q = 0; q < 4; q++) M[i * 4 + j] += P[q * 4 + j] * V[i * 4 + q];
+    gl.viewport(0, 0, W, Hh); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.uniformMatrix4fv(uf.M, false, M); gl.uniform3fv(uf.L, L);
+    const pinta = x => {
+      const e = x.w || (lar(vr(x.q, x.p)) > 1e-4 ? uni(vr(x.q, x.p)) : [0, 1, 0]), u = x.w ? x.u : perp(x.u || (Math.abs(e[1]) < .9 ? [0, 1, 0] : [1, 0, 0]), e), vv = x.w ? x.v : x.v ? perp(x.v, e) : cruz(e, u);
+      gl.uniform3fv(uf.p, x.p); gl.uniform3fv(uf.q, x.q); gl.uniform3fv(uf.u, u); gl.uniform3fv(uf.v, vv); gl.uniform3fv(uf.w, e); gl.uniform3f(uf.s, x.su || 1, x.sv || 1, x.pun || 1); gl.uniform2f(uf.r, x.a, x.b);
+      gl.drawElements(gl.TRIANGLES, x.caja ? 36 : nCap, gl.UNSIGNED_SHORT, x.caja ? nCap * 2 : 0);
+    };
+    // Piso que se desvanece, sombras y al final las piezas
+    gl.enable(gl.BLEND); gl.depthMask(false); gl.uniform1f(uf.som, 2); gl.uniform3f(uf.c, .13, .16, .32); gl.uniform3f(uf.ojo, centro[0], 0, centro[2]); pinta({ p: [centro[0], -.02, centro[2]], q: [centro[0], -.001, centro[2]], a: 1.45, b: 1.45, c: 0, pun: .001 });
+    gl.disable(gl.BLEND); gl.uniform1f(uf.som, 1); gl.uniform3f(uf.c, .055, .07, .15); o.forEach(pinta);
+    gl.depthMask(true); gl.uniform1f(uf.som, 0); gl.uniform3fv(uf.ojo, ojo);
+    for (const x of o) { gl.uniform3fv(uf.c, x.c); gl.uniform1f(uf.luz, (x.luz || 0) * brillo); pinta(x); }
+  };
+  fig.salta = () => { giro = cam.g; alto = cam.h; cam.zoom = cam.manos; };
+  fig.cierra = () => gl.getExtension("WEBGL_lose_context")?.loseContext();
+  return fig;
+}
+if (typeof module !== "undefined") module.exports = { posturas, esqueleto, mezcla, piezas, cosas, lar, vr, vm, ve, medio, METAL, DISCO, CIAN, ROSA, TELA };
+
+// Cada ejercicio: postura inicial (a), lo que cambia al final (b), aparatos (eq), músculos que se encienden (usa), cámara (v giro, h altura) y consejos
+// t: segundos de ida, pausa, vuelta, pausa. f: qué se hace en cada fase
+const PIES = { p: [.13, .075, 0], polo: [.22, 0, 1] }, PARADO = { pel: [0, .945, 0], inc: 0, pi: PIES }, SOLTO = { b: [3, 7], a: [10, 3], eje: "costado", pal: [-1, 0, 0] };
+const ECHADO = { pel: [0, .555, .25], inc: -90, pi: { p: [.25, .075, .62], polo: [.25, 1, .5] } }, SENTADO = { pel: [0, .575, 0], inc: -4, pi: { p: [.17, .075, .43], polo: [.15, 1, .6] } };
+const PISO = { pel: [0, .12, 0], inc: -90, pi: { p: [.14, .075, .4], polo: [.15, 1, 0] } }, NUCA = { mc: [.115, .47, -.02], polo: [1, .1, .25], eje: [0, 1, 0], pal: [-1, 0, .3] };
+// Cuerpo recto apoyado en la punta de los pies, con el hombro a la altura que se pida
+const recto = (hombro, z = -1, tob = .13) => { const s = (hombro - tob) / 1.31, c = Math.sqrt(1 - s * s); return { pel: [0, tob + .87 * s, z + .87 * c], inc: 90 - Math.asin(s) * 180 / Math.PI, pi: { p: [.09, tob, z], polo: [0, -.3, 1], pie: [28] } }; };
+const plana = (x, z, y = .045, polo = [.7, .5, -.7]) => ({ m: [x, y, z], palma: [0, 0, 1], polo });
+const abrir = o => ({ b: [0, o], a: [6, o - 4], eje: [0, 0, 1], pal: [-1, 0, 0] });
+
+const MOVS = {
+  "press-de-banca": { a: { ...ECHADO, bi: { m: [.31, 1.13, -.17], polo: [1, -.6, .4] } }, b: { bi: { m: [.31, .715, -.02] } }, eq: (g, J) => { g.banco(-.68, .42); g.barra(J.manos); }, usa: ["pecho", "triceps"], v: 48, h: 20,
+    f: ["Baja la barra al pecho", "Empuja hacia arriba"], pos: "Échate con los ojos debajo de la barra, pies firmes en el piso.", man: "Un poco más abiertas que los hombros, palmas hacia los pies y pulgar rodeando la barra.", ojo: "No rebotes la barra en el pecho. Con peso alto, pide que alguien te cuide." },
+  "press-inclinado-con-mancuernas": { a: { pel: [0, .555, .2], inc: -58, pi: { p: [.24, .075, .62], polo: [.25, 1, .5] }, bi: { m: [.2, 1.36, -.12], polo: [1, -.7, .3] } }, b: { bi: { m: [.36, .95, .02] } }, eq: (g, J) => { g.caja([0, .4, .24], [.32, .07, .34]); g.caja([0, .67, -.2], [.32, .78, .07], -58 + 0); g.cil([0, .02, .3], [0, .37, .3], .03); g.cil([0, .02, -.36], [0, .72, -.36], .03); g.mancs(); }, usa: ["pecho", "hombros"], v: 52, h: 16,
+    f: ["Baja al costado del pecho", "Sube y junta un poco"], pos: "Banco a unos 30°, espalda y cabeza apoyadas.", man: "Palmas hacia adelante, muñecas rectas encima de los codos.", ojo: "Si sientes más el hombro que el pecho, baja la inclinación." },
+  "aperturas-con-mancuernas": { a: { ...ECHADO, bi: { b: [180, 14], a: [180, -10], eje: [0, 0, 1], pal: [-1, 0, 0] } }, b: { bi: { b: [180, 84], a: [180, 62] } }, eq: (g) => { g.banco(-.68, .42); g.mancs(); }, usa: ["pecho"], v: 28, h: 22,
+    f: ["Abre los brazos", "Ciérralos como un abrazo"], pos: "Echado, mancuernas encima del pecho.", man: "Palmas mirándose, codos siempre un poco doblados.", ojo: "No bajes más allá de la línea del hombro. Usa poco peso." },
+  "cruce-en-polea": { a: { pel: [0, .93, 0], inc: 6, pec: 14, pi: { p: [.1, .075, .2], polo: [.1, 0, 1] }, pd: { p: [.12, .1, -.28], polo: [.1, 0, 1], pie: [75] }, bi: { b: [35, 72], a: [55, 50], eje: [0, 1, 0], pal: [-1, 0, .4] } }, b: { bi: { b: [48, 8], a: [58, -30] } }, eq: (g, J) => { for (const [k, s] of [["i", 1], ["d", -1]]) { g.torre(s * 1.05, -.15, 1.95); g.cable([s * 1.03, 1.85, -.15], J[k].mano); g.cil([J[k].mano[0], J[k].mano[1] - .06, J[k].mano[2]], [J[k].mano[0], J[k].mano[1] + .06, J[k].mano[2]], .014); } }, usa: ["pecho"], v: 30, h: 10,
+    f: ["Junta las manos al frente", "Vuelve lento"], pos: "Un pie adelante y el tronco apenas inclinado.", man: "Una manija en cada mano, palmas mirándose, codos un poco doblados.", ojo: "Muévete desde el hombro: el codo no se dobla más." },
+  flexiones: { a: { ...recto(.6), bi: plana(.26, .24) }, b: { ...recto(.21), bi: plana(.26, .24) }, usa: ["pecho", "triceps"], v: 62, h: 14,
+    f: ["Baja con el cuerpo recto", "Empuja el piso"], pos: "Cuerpo en línea recta, de la cabeza a los talones.", man: "Abiertas en el piso, un poco más anchas que los hombros, dedos hacia adelante.", ojo: "No hundas la cadera ni saques los codos en cruz: llévalos hacia atrás." },
+  "flexiones-inclinadas": { a: { ...recto(1, -.9), bi: plana(.26, .24, .475) }, b: { ...recto(.64, -.9), bi: plana(.26, .24, .475) }, eq: g => g.caja([0, .215, .38], [.95, .43, .42]), usa: ["pecho", "triceps"], v: 62, h: 14,
+    f: ["Acerca el pecho al borde", "Empuja y estira"], pos: "Manos sobre un banco o mesa firme, cuerpo recto.", man: "Palmas completas en el borde, un poco más anchas que los hombros.", ojo: "Revisa que el apoyo no se mueva." },
+  "fondos-en-paralelas": { a: { pel: [0, 1.27, -.04], inc: 14, pi: { m: [5, 3], c: [-75, 0] }, bi: { m: [.27, 1.115, .06], polo: [.25, .1, -1], eje: [0, 0, 1], pal: [-1, 0, 0] } }, b: { pel: [0, .97, -.08], inc: 24 }, eq: g => { for (const s of [1, -1]) { g.cil([s * .27, 1.115, -.35], [s * .27, 1.115, .4], .02); for (const z of [-.33, .38]) g.cil([s * .27, 0, z], [s * .27, 1.115, z], .022, DISCO); } }, usa: ["pecho", "triceps"], v: 55, h: 8,
+    f: ["Baja con control", "Empuja hasta estirar"], pos: "Sostente con los brazos estirados y el pecho un poco adelante.", man: "Una en cada barra, palmas mirando al cuerpo.", ojo: "Baja solo hasta que el codo haga 90°." },
+  dominadas: { a: { pel: [0, 1.15, -.02], inc: 0, pi: { m: [4, 3], c: [-55, 0] }, bi: { m: [.32, 2.15, 0], polo: [1, -.7, .15], pal: [0, 0, 1] } }, b: { pel: [0, 1.52, -.1], inc: -10 }, eq: g => { g.cil([-.75, 2.15, 0], [.75, 2.15, 0], .018); for (const s of [1, -1]) g.cil([s * .75, 0, 0], [s * .75, 2.2, 0], .03, DISCO); }, usa: ["espalda", "biceps"], v: 28, h: 4,
+    f: ["Sube hasta pasar la barbilla", "Baja lento"], pos: "Cuélgate con los brazos estirados.", man: "Palmas hacia adelante, un poco más abiertas que los hombros.", ojo: "Lleva los codos hacia las costillas, sin balancearte." },
+  "jalon-al-pecho": { a: { ...SENTADO, inc: -8, bi: { m: [.36, 1.55, .1], polo: [.7, -1, -.2], pal: [0, 0, 1] } }, b: { inc: -16, bi: { m: [.36, 1.07, .1] } }, eq: (g, J) => { g.caja([0, .44, -.02], [.36, .08, .34]); g.cil([0, 0, -.02], [0, .4, -.02], .04, DISCO); g.cil([-.28, .645, .3], [.28, .645, .3], .05, TELA); g.cil([0, .3, .72], [0, 2.2, .72], .035, DISCO); g.cil([0, 2.2, .72], [0, 2.2, .06], .03, DISCO); g.cil(vm(J.manos, [-.5, 0, 0]), vm(J.manos, [.5, 0, 0]), .015); g.cable([0, 2.18, .08], J.manos); }, usa: ["espalda", "biceps"], v: 38, h: 8,
+    f: ["Jala la barra al pecho", "Sube lento, sin soltar"], pos: "Sentado, muslos sujetos y pecho arriba.", man: "Palmas hacia adelante, más abiertas que los hombros.", ojo: "La barra va al pecho, nunca detrás de la nuca." },
+  "remo-con-barra": { a: { pel: [0, .83, -.17], inc: 60, pec: 58, cab: -18, pi: PIES, bi: { m: [.25, .49, .2], polo: [.4, .7, -1], pal: [0, 0, -1] } }, b: { bi: { m: [.25, .84, .06] } }, eq: (g, J) => g.barra(J.manos, .19), usa: ["espalda", "biceps"], v: 62, h: 10,
+    f: ["Jala la barra al ombligo", "Baja sin soltar la espalda"], pos: "Rodillas un poco dobladas, cadera atrás y espalda recta.", man: "Palmas hacia ti, un poco más abiertas que las rodillas.", ojo: "La espalda no se mueve: solo suben los codos." },
+  "remo-con-mancuerna": { a: { pel: [0, .93, -.22], inc: 80, cab: -15, pi: { p: [.2, .075, -.15], polo: [.1, 0, 1] }, pd: { m: [0, 2], c: [-90, 0] }, bi: { m: [.2, .44, .25], polo: [.15, .8, -1], eje: [0, 0, 1], pal: [-1, 0, 0] }, bd: { m: [.17, .475, .27], palma: [0, 0, 1], polo: [.4, 0, -1] } }, b: { bi: { m: [.2, .86, .02] } }, eq: (g, J) => { g.banco(-.8, .5, .43, -.13); g.manc(J.i.mano, J.i.eje); }, usa: ["espalda", "biceps"], v: 62, h: 12,
+    f: ["Lleva el codo hacia atrás", "Baja estirando el brazo"], pos: "Una rodilla y una mano sobre el banco, espalda plana.", man: "Palma mirando al cuerpo; la otra mano, abierta en el banco.", ojo: "No gires el tronco para subir el peso." },
+  "remo-sentado-en-polea": { a: { pel: [0, .42, 0], inc: 6, pi: { p: [.12, .36, .76], polo: [.1, 1, .2], pie: [165] }, bi: { m: [.055, .74, .57], polo: [.3, -.4, -1], eje: [0, 1, 0], pal: [-1, 0, 0] } }, b: { inc: -5, bi: { m: [.075, .66, .17] } }, eq: (g, J) => { g.caja([0, .27, -.05], [.36, .08, .5]); g.cil([0, 0, -.05], [0, .23, -.05], .05, DISCO); g.caja([0, .36, .87], [.5, .34, .03], 0, DISCO); g.torre(0, 1.3, 1); for (const k of ["i", "d"]) g.cil(vm(J[k].mano, [0, 1, 0], -.06), vm(J[k].mano, [0, 1, 0], .06), .014); const p = vm(J.manos, [0, 0, 1], .13); g.cable(J.i.mano, p); g.cable(J.d.mano, p); g.cable(p, [0, .72, 1.3]); }, usa: ["espalda", "biceps"], v: 58, h: 12,
+    f: ["Jala al abdomen", "Estira sin encorvarte"], pos: "Sentado con la espalda recta y las rodillas un poco dobladas.", man: "Palmas mirándose, codos pegados al cuerpo.", ojo: "No te eches hacia atrás para ayudarte." },
+  superman: { a: { pel: [0, .13, 0], inc: 90, cab: -6, pi: { m: [-90, 5], c: [-90, 3] }, bi: { b: [89, 10], a: [89, 4], palma: [0, 0, 1] } }, b: { pec: 68, pi: { m: [-107, 5], c: [-107, 3] }, bi: { b: [112, 10], a: [112, 4] } }, usa: ["espalda", "gluteos"], v: 66, h: 14, t: [1.2, 1, 1.4, .4],
+    f: ["Levanta brazos y piernas", "Baja despacio"], pos: "Boca abajo, brazos y piernas estirados.", man: "Abiertas, palmas hacia el piso, brazos al lado de las orejas.", ojo: "Mira al piso para no forzar el cuello." },
+  "angeles-boca-abajo": { a: { pel: [0, .13, 0], inc: 90, pec: 78, cab: 0, pi: { m: [-90, 5], c: [-90, 3] }, bi: { b: [-90, 16], a: [-90, 10], palma: [0, 0, 1] } }, b: { bi: { b: [-90, 160], a: [-90, 170] } }, usa: ["espalda", "hombros"], v: 40, h: 34, t: [2, .3, 2, .3],
+    f: ["Lleva los brazos a la cabeza", "Regresa a la cadera"], pos: "Boca abajo con el pecho un poco levantado.", man: "Abiertas, sin tocar el piso, brazos estirados.", ojo: "Hazlo lento: los brazos dibujan medio círculo." },
+  "remo-bajo-la-mesa": { a: { pel: [0, .13, .13], inc: -88, pi: { p: [.1, .09, .97], polo: [0, 1, 0], pie: [172] }, bi: { m: [.26, .7, -.27], polo: [.8, -.6, .3], pal: [0, 0, 1] } }, b: { pel: [0, .32, .13], inc: -66 }, eq: g => { g.caja([0, .725, .2], [1.1, .045, .96], 0, [.35, .25, .2]); for (const s of [1, -1]) for (const z of [-.2, .62]) g.cil([s * .5, 0, z], [s * .5, .7, z], .028, [.3, .21, .17]); }, usa: ["espalda", "biceps"], v: 74, h: 5,
+    f: ["Lleva el pecho a la mesa", "Baja estirando los brazos"], pos: "Debajo de una mesa firme, cuerpo recto y talones en el piso.", man: "Tomadas del borde, un poco más abiertas que los hombros.", ojo: "Prueba antes que la mesa no se mueva ni se voltee." },
+  "peso-muerto": { a: { pel: [0, .57, -.29], inc: 54, pec: 50, cab: -14, pi: { p: [.12, .075, 0], polo: [.2, 0, 1] }, bi: { m: [.27, .235, .13], polo: [1, 0, -.4], pal: [0, 0, -1] } }, b: { pel: [0, .945, -.01], inc: 0, pec: 0, cab: 0, bi: { m: [.25, .8, .12] } }, eq: (g, J) => g.barra(J.manos, .22, 1.6), usa: ["espalda", "gluteos", "femoral"], v: 58, h: 10, t: [1.6, .5, 1.6, .5],
+    f: ["Empuja el piso y párate", "Baja con la cadera atrás"], pos: "Pies debajo de la barra, pecho arriba y espalda recta.", man: "Por fuera de las rodillas, palmas hacia ti y brazos estirados.", ojo: "La barra sube pegada a las piernas. Nunca redondees la espalda." },
+  "sentadilla-con-barra": { a: { pel: [0, .94, 0], inc: 4, pi: { p: [.19, .075, .02], polo: [.45, 0, 1], pie: [90, 18] }, bi: { mc: [.36, .275, -.115], polo: [.5, -1, -.35], pal: [0, 0, 1] } }, b: { pel: [0, .5, -.27], inc: 36, cab: -14 }, eq: (g, J) => g.barra(J.enPecho([0, .275, -.115]), .21, 1.6), usa: ["cuadriceps", "gluteos"], v: 52, h: 10, t: [1.8, .3, 1.4, .4],
+    f: ["Baja como si te sentaras", "Sube empujando el piso"], pos: "Barra sobre la espalda alta, pies al ancho de los hombros.", man: "Un poco más abiertas que los hombros, sujetando la barra atrás.", ojo: "Talones en el piso y rodillas hacia donde apuntan los pies." },
+  "prensa-de-piernas": { a: { pel: [0, .4, 0], inc: -48, cab: 12, pi: { p: [.13, .93, .56], polo: [.25, 1, -.4], pie: [222] }, bi: { m: [.27, .42, .06], polo: [.6, .2, -1], eje: [0, 0, 1], pal: [-1, 0, 0] } }, b: { pi: { p: [.15, .74, .33] } }, eq: (g, J) => { g.caja([0, .29, .02], [.42, .08, .4], 0); g.caja([0, .52, -.33], [.42, .82, .08], -48); const p = medio(J.i.tob, J.d.tob), n = [0, .69, .72]; g.caja(vm(vm(p, n, .11), [0, .72, -.69], .05), [.62, .5, .05], -46, DISCO); for (const s of [1, -1]) { g.cil([s * .36, .3, .02], [s * .36, 1.35, 1.12], .022, METAL); g.cil([s * .27, .42, -.06], [s * .27, .42, .16], .016); g.cil([s * .36, 0, 1.1], [s * .36, 1.35, 1.12], .025, DISCO); } g.cil([0, 0, -.1], [0, .27, -.1], .05, DISCO); }, usa: ["cuadriceps", "gluteos"], v: 66, h: 12, t: [1.8, .3, 1.4, .3],
+    f: ["Baja doblando las rodillas", "Empuja la plataforma"], pos: "Espalda y cadera pegadas al asiento, pies al ancho de los hombros.", man: "En las manijas, al costado de la cadera.", ojo: "No estires las rodillas de golpe ni despegues la cadera." },
+  zancadas: { a: { pel: [0, .84, 0], inc: 3, pi: { p: [.1, .075, .4], polo: [.05, .1, 1] }, pd: { p: [.1, .14, -.42], polo: [0, -.2, 1], pie: [42] }, bi: SOLTO }, b: { pel: [0, .5, 0], inc: 5 }, eq: g => g.mancs(), usa: ["cuadriceps", "gluteos"], v: 60, h: 10,
+    f: ["Baja la rodilla de atrás", "Empuja con el pie de adelante"], pos: "Da un paso largo y deja el tronco derecho. Luego cambia de pierna.", man: "Una mancuerna a cada lado, palmas mirando al cuerpo.", ojo: "La rodilla de atrás baja casi al piso, sin golpearlo." },
+  "extension-de-piernas": { a: { pel: [0, .62, 0], inc: -10, pi: { m: [90, 5], c: [2, 2] }, bi: { m: [.27, .57, .02], polo: [.4, .2, -1], eje: [0, 0, 1], pal: [-1, 0, 0] } }, b: { pi: { m: [90, 5], c: [82, 2] } }, eq: (g, J) => { g.caja([0, .48, .16], [.42, .09, .44]); g.caja([0, .83, -.2], [.42, .66, .08], -10); g.cil([0, 0, .1], [0, .44, .1], .06, DISCO); const p = medio(medio(J.i.rod, J.i.tob, .86), medio(J.d.rod, J.d.tob, .86)), f = J.i.pie; g.cil(vm(vm(p, f, .085), [1, 0, 0], -.22), vm(vm(p, f, .085), [1, 0, 0], .22), .05, TELA); for (const s of [1, -1]) { g.cil([s * .27, .57, -.08], [s * .27, .57, .1], .016); g.cil([s * .24, .52, .42], vm(vm(p, f, .085), [1, 0, 0], s * .24), .016); } }, usa: ["cuadriceps"], v: 60, h: 10,
+    f: ["Estira las rodillas", "Baja lento"], pos: "Espalda apoyada y el rodillo sobre los tobillos.", man: "En las manijas del asiento, para no levantarte.", ojo: "Sube sin dar patadas y baja con control." },
+  "curl-femoral": { a: { pel: [0, .6, 0], inc: 90, pec: 86, cab: -10, pi: { m: [-90, 4], c: [-92, 2] }, bi: { m: [.2, .4, .66], polo: [.8, 0, .2], eje: [0, 1, 0], pal: [-1, 0, 0] } }, b: { pi: { m: [-90, 4], c: [-195, 2] } }, eq: (g, J) => { g.banco(-.42, .72, .49, 0, .36); const p = medio(medio(J.i.rod, J.i.tob, .9), medio(J.d.rod, J.d.tob, .9)), n = ve(J.i.pie, -1); const c = vm(p, n, .09); g.cil(vm(c, [1, 0, 0], -.22), vm(c, [1, 0, 0], .22), .05, TELA); for (const s of [1, -1]) { g.cil([s * .24, .52, -.44], vm(c, [1, 0, 0], s * .24), .016); g.cil([s * .2, .32, .66], [s * .2, .47, .66], .016); } }, usa: ["femoral"], v: 62, h: 14,
+    f: ["Lleva los talones al glúteo", "Baja lento"], pos: "Boca abajo, rodillas justo fuera del borde y rodillo sobre los tobillos.", man: "En las manijas de adelante.", ojo: "La cadera se queda pegada al banco." },
+  "sentadilla-sin-peso": { a: { pel: [0, .94, 0], inc: 2, pi: { p: [.18, .075, .02], polo: [.45, 0, 1], pie: [90, 16] }, bi: { b: [40, 4], a: [55, -4], palma: "puno" } }, b: { pel: [0, .5, -.27], inc: 32, cab: -12, bi: { b: [88, 4], a: [92, -4] } }, usa: ["cuadriceps", "gluteos"], v: 52, h: 10,
+    f: ["Baja como si te sentaras", "Sube apretando los glúteos"], pos: "Pies al ancho de los hombros, puntas un poco hacia afuera.", man: "Brazos al frente, para no perder el equilibrio.", ojo: "Talones en el piso, pecho arriba." },
+  "sentadilla-bulgara": { a: { pel: [0, .87, .06], inc: 8, pi: { p: [.1, .075, .28], polo: [.05, .1, 1] }, pd: { p: [.1, .54, -.52], polo: [0, -1, .5], pie: [-72] }, bi: SOLTO }, b: { pel: [0, .56, -.02], inc: 14 }, eq: g => { g.banco(-.78, -.46, .45, 0, .6); g.mancs(); }, usa: ["cuadriceps", "gluteos"], v: 64, h: 10,
+    f: ["Baja recto", "Sube con la pierna de adelante"], pos: "El empeine de atrás sobre un banco, casi todo el peso adelante. Luego cambia de pierna.", man: "Una mancuerna a cada lado, brazos estirados.", ojo: "Si pierdes el equilibrio, hazla sin peso y cerca de una pared." },
+  "hip-thrust": { a: { pel: [0, .24, 0], inc: -53, cab: 14, pi: { p: [.16, .075, .5], polo: [.2, 1, .3] }, bi: { mp: [.31, .01, .175], polo: [1, .2, -.2], pal: [0, -1, 0] } }, b: { pel: [0, .5, .08], inc: -90, cab: 26 }, eq: (g, J) => { g.caja([0, .2, -.52], [1, .4, .36]); g.barra(J.enCadera([0, .01, .175]), .21, 1.6); const p = J.enCadera([0, .01, .175]); g.cil(vm(p, [1, 0, 0], -.17), vm(p, [1, 0, 0], .17), .042, TELA); }, usa: ["gluteos", "femoral"], v: 62, h: 12, t: [1.2, .8, 1.5, .3],
+    f: ["Sube la cadera y aprieta", "Baja con control"], pos: "Espalda alta en el banco y barra sobre la cadera, con una almohadilla.", man: "Sujetan la barra a los lados, para que no ruede.", ojo: "Arriba, el tronco y los muslos forman una mesa. No arquees la cintura." },
+  "puente-de-gluteos": { a: { ...PISO, bi: { b: [89, 14], a: [89, 8], palma: [0, 0, 1] } }, b: { pel: [0, .335, -.085], inc: -121, pec: -112, cab: 32 }, usa: ["gluteos", "femoral"], v: 64, h: 14, t: [1.2, 1, 1.4, .3],
+    f: ["Sube la cadera y aguanta", "Baja despacio"], pos: "Boca arriba, rodillas dobladas y pies cerca del glúteo.", man: "Al costado del cuerpo, palmas en el piso.", ojo: "Empuja con los talones, sin arquear la cintura." },
+  "peso-muerto-rumano": { a: { ...PARADO, pi: { p: [.12, .075, 0], polo: [.1, 0, 1] }, bi: { m: [.23, .8, .12], polo: [1, 0, -.4], pal: [0, 0, -1] } }, b: { pel: [0, .87, -.24], inc: 74, pec: 72, cab: -14, bi: { m: [.23, .42, .13] } }, eq: (g, J) => g.barra(J.manos, .18, 1.5), usa: ["femoral", "gluteos"], v: 66, h: 9, t: [2, .3, 1.5, .3],
+    f: ["Lleva la cadera atrás", "Sube apretando los glúteos"], pos: "De pie, rodillas apenas dobladas todo el tiempo.", man: "Al ancho de los hombros, palmas hacia ti.", ojo: "Baja solo hasta sentir el estiramiento, con la espalda recta." },
+  "patada-de-gluteo": { a: { pel: [0, .54, -.2], inc: 83, cab: -8, pi: { m: [2, 2], c: [-90, 0] }, pd: { m: [0, 2], c: [-90, 0] }, bi: { ...plana(.19, .25), polo: [.3, 0, -1] } }, b: { pi: { m: [-92, 2], c: [-178, 0] } }, usa: ["gluteos"], v: 66, h: 12,
+    f: ["Empuja el talón al techo", "Baja sin apoyar"], pos: "En cuatro apoyos: manos debajo de los hombros, rodillas debajo de la cadera. Luego cambia de pierna.", man: "Abiertas en el piso, dedos hacia adelante.", ojo: "No arquees la espalda: solo se mueve la pierna." },
+  "press-militar": { a: { ...PARADO, bi: { m: [.25, 1.44, .17], polo: [.35, -1, .25], pal: [0, 0, 1] } }, b: { bi: { m: [.25, 1.975, .01] } }, eq: (g, J) => g.barra(J.manos, .19, 1.5), usa: ["hombros", "triceps"], v: 36, h: 6,
+    f: ["Empuja sobre la cabeza", "Baja a la clavícula"], pos: "De pie, abdomen y glúteos apretados.", man: "Un poco más abiertas que los hombros, palmas hacia adelante.", ojo: "No te eches hacia atrás para subir la barra." },
+  "press-con-mancuernas": { a: { ...SENTADO, bi: { m: [.37, 1.1, .04], polo: [.8, -1, .1], pal: [0, 0, 1] } }, b: { bi: { m: [.21, 1.6, 0] } }, eq: g => { g.caja([0, .44, .06], [.36, .08, .4]); g.caja([0, .85, -.19], [.36, .72, .07], -4); g.cil([0, 0, 0], [0, .4, 0], .04, DISCO); g.mancs(); }, usa: ["hombros", "triceps"], v: 32, h: 8,
+    f: ["Sube sin chocar las pesas", "Baja a la altura de la oreja"], pos: "Sentado, con la espalda apoyada.", man: "Palmas hacia adelante, muñecas encima de los codos.", ojo: "No arquees la espalda." },
+  "elevaciones-laterales": { a: { ...PARADO, bi: abrir(8) }, b: { bi: abrir(86) }, eq: g => g.mancs(), usa: ["hombros"], v: 14, h: 8,
+    f: ["Sube hasta el hombro", "Baja lento"], pos: "De pie, rodillas sueltas y tronco quieto.", man: "Palmas mirando al cuerpo; arriba quedan hacia el piso.", ojo: "No subas más que el hombro ni te impulses." },
+  "elevaciones-frontales": { a: { ...PARADO, bi: { b: [9, 4], a: [19, 1], pal: [0, 0, -1] } }, b: { bi: { b: [88, 4], a: [92, 1] } }, eq: g => g.mancs(), usa: ["hombros"], v: 62, h: 8,
+    f: ["Sube al frente", "Baja lento"], pos: "De pie, abdomen firme.", man: "Palmas hacia los muslos; arriba quedan hacia el piso.", ojo: "Llega a la altura del hombro, sin balancearte." },
+  pajaros: { a: { pel: [0, .86, -.2], inc: 68, cab: -8, pi: PIES, bi: abrir(4) }, b: { bi: abrir(84) }, eq: g => g.mancs(), usa: ["hombros", "espalda"], v: 24, h: 12,
+    f: ["Abre los brazos", "Baja con control"], pos: "Inclinado hacia adelante con la espalda recta.", man: "Palmas mirándose, codos un poco doblados.", ojo: "Usa poco peso y junta la espalda al subir." },
+  "flexiones-en-pica": { a: { pel: [0, .87, -.1], inc: 135, cab: 4, pi: { p: [.12, .13, -.52], polo: [0, 0, 1], pie: [40] }, bi: plana(.27, .42, .045, [.9, .3, -.5]) }, b: { pel: [0, .74, .02], inc: 141 }, usa: ["hombros", "triceps"], v: 66, h: 12,
+    f: ["Baja la cabeza entre las manos", "Empuja hacia arriba"], pos: "Cadera bien arriba, el cuerpo forma una V al revés.", man: "Abiertas en el piso, al ancho de los hombros.", ojo: "Baja despacio: la cabeza apenas se acerca al piso." },
+  "curl-con-barra": { a: { ...PARADO, bi: { b: [8, 2], a: [19, 1], pal: [0, 0, 1] } }, b: { bi: { b: [10, 2], a: [140, 1] } }, eq: (g, J) => g.barra(J.manos, .14, 1.2), usa: ["biceps", "antebrazo"], v: 52, h: 8,
+    f: ["Sube doblando los codos", "Baja lento"], pos: "De pie, codos pegados al cuerpo.", man: "Palmas hacia adelante, al ancho de los hombros.", ojo: "Los codos no se mueven y la espalda no se balancea." },
+  "curl-con-mancuernas": { a: { ...PARADO, bi: { b: [-2, 4], a: [8, 3], eje: [.35, 0, -1], pal: [-1, 0, .35] } }, b: { bi: { b: [8, 4], a: [138, 3], eje: [1, 0, 0] } }, eq: g => g.mancs(), usa: ["biceps", "antebrazo"], v: 48, h: 8,
+    f: ["Sube girando la palma", "Baja lento"], pos: "De pie o sentado, codos al costado.", man: "Abajo las palmas miran al cuerpo; al subir giran hacia ti.", ojo: "No adelantes los codos." },
+  "curl-martillo": { a: { ...PARADO, bi: { b: [-2, 4], a: [8, 2], eje: "costado", pal: [-1, 0, 0] } }, b: { bi: { b: [8, 4], a: [136, 2] } }, eq: g => g.mancs(), usa: ["biceps", "antebrazo"], v: 52, h: 8,
+    f: ["Sube como un martillo", "Baja lento"], pos: "De pie, codos pegados al cuerpo.", man: "Palmas mirándose todo el tiempo, pulgares arriba.", ojo: "No gires la muñeca ni te balancees." },
+  "curl-en-polea": { a: { ...PARADO, pel: [0, .945, -.05], pi: { p: [.13, .075, -.05], polo: [.22, 0, 1] }, bi: { b: [8, 2], a: [19, 1], pal: [0, 0, 1] } }, b: { bi: { b: [10, 2], a: [138, 1] } }, eq: (g, J) => { g.torre(0, .62, 1.7); g.cil(vm(J.manos, [-.3, 0, 0]), vm(J.manos, [.3, 0, 0]), .015); g.cable([0, .14, .58], J.manos); }, usa: ["biceps", "antebrazo"], v: 62, h: 9,
+    f: ["Sube doblando los codos", "Baja sin soltar la tensión"], pos: "De frente a la polea baja, a un paso.", man: "Palmas hacia arriba, al ancho de los hombros.", ojo: "Los codos se quedan al costado." },
+  "extension-en-polea": { a: { ...PARADO, inc: 7, pel: [0, .94, -.12], pi: { p: [.13, .075, -.06], polo: [.22, 0, 1] }, bi: { b: [8, 2], a: [112, -2], pal: [0, -1, .3] } }, b: { bi: { b: [9, 2], a: [20, -2] } }, eq: (g, J) => { g.torre(0, .5, 2.05); g.cil([0, 2.03, .5], [0, 2.03, .3], .02, DISCO); g.cil(vm(J.manos, [-.25, 0, 0]), vm(J.manos, [.25, 0, 0]), .015); g.cable([0, 2.02, .3], J.manos); }, usa: ["triceps"], v: 64, h: 8,
+    f: ["Estira los brazos hacia abajo", "Sube hasta doblar el codo"], pos: "De pie frente a la polea alta, un poco inclinado.", man: "Palmas hacia abajo, al ancho de los hombros.", ojo: "Solo se mueve el antebrazo; los codos quedan pegados." },
+  "press-frances": { a: { ...ECHADO, bi: { b: [189, 2], a: [186, 0], pal: [0, 0, 1] } }, b: { bi: { b: [192, 2], a: [292, 0] } }, eq: (g, J) => { g.banco(-.68, .42); g.barra(J.manos, .12, 1.1); }, usa: ["triceps"], v: 64, h: 14, t: [1.8, .2, 1.3, .3],
+    f: ["Baja la barra hacia la frente", "Estira los brazos"], pos: "Echado, brazos arriba y un poco hacia la cabeza.", man: "Al ancho de los hombros, palmas hacia los pies.", ojo: "Baja lento y con poco peso: la barra pasa cerca de la frente." },
+  "extension-sobre-la-cabeza": { a: { ...PARADO, bi: { m: [.035, 1.97, -.03], polo: [.45, .2, 1], pal: [0, 1, 0] } }, b: { bi: { m: [.035, 1.5, -.25], polo: [.45, 1, .5] } }, eq: (g, J) => { const c = J.manos; g.disco(vm(c, [0, 1, 0], .055), [0, 1, 0], .075, .045); g.cil(vm(c, [0, 1, 0], -.12), vm(c, [0, 1, 0], .05), .016); g.disco(vm(c, [0, 1, 0], -.12), [0, 1, 0], .07, .05); }, usa: ["triceps"], v: 64, h: 8,
+    f: ["Baja detrás de la cabeza", "Estira hacia arriba"], pos: "De pie o sentado, abdomen firme.", man: "Las dos juntas debajo del disco de arriba, sujetando una sola mancuerna.", ojo: "Codos apuntando al frente, sin abrirlos de más." },
+  "fondos-en-banco": { a: { pel: [0, .55, .13], inc: 0, pi: { p: [.1, .075, .85], polo: [.1, 1, 0], pie: [130] }, bi: { m: [.21, .475, -.06], palma: [0, 0, 1], polo: [.15, .1, -1] } }, b: { pel: [0, .3, .16], inc: 2 }, eq: g => g.banco(-.42, .0, .43, 0, .9), usa: ["triceps"], v: 62, h: 10,
+    f: ["Baja doblando los codos", "Empuja hasta estirar"], pos: "Manos en el borde del banco, piernas al frente.", man: "Al costado de la cadera, dedos hacia adelante.", ojo: "Espalda cerca del banco. Si duele el hombro, para." },
+  "flexiones-cerradas": { a: { ...recto(.59), bi: { m: [.075, .045, .25], palma: [-.45, 0, 1], polo: [.35, .3, -1] } }, b: { ...recto(.23), bi: { m: [.075, .045, .25], palma: [-.45, 0, 1], polo: [.35, .3, -1] } }, usa: ["triceps", "pecho"], v: 60, h: 16,
+    f: ["Baja con los codos pegados", "Empuja el piso"], pos: "Cuerpo recto, como en la flexión normal.", man: "Juntas debajo del pecho, casi tocándose.", ojo: "Los codos van hacia atrás, rozando las costillas." },
+  plancha: { a: { ...recto(.355), cab: -4, bi: { b: [2, 0], a: [90, -14], palma: [0, 0, 1] } }, b: { pec: 78 }, usa: ["abdomen"], v: 64, h: 12, t: [2, .1, 2, .1], quieto: 1,
+    f: ["Aguanta y toma aire", "Aguanta y bota el aire"], pos: "Cuerpo recto, apoyado en los antebrazos y las puntas de los pies.", man: "Antebrazos en el piso, codos justo debajo de los hombros.", ojo: "Aprieta abdomen y glúteos: la cadera ni sube ni cae." },
+  "plancha-lateral": { a: { pel: [-.07, .35, 0], lat: 70, pi: { p: [-.87, .07, .03], polo: [0, 0, 1], pie: [90, 0] }, pd: { p: [.87, .17, -.03], polo: [0, 0, 1], pie: [90, 0] }, bi: { b: [0, 2], a: [90, 0], palma: [0, 0, 1] }, bd: { b: [180, 14], a: [180, 10], palma: "puno" } }, b: { pel: [-.07, .39, 0], lat: 71 }, usa: ["abdomen"], v: 12, h: 10, t: [1.6, 1.2, 1.8, .4], quieto: 1,
+    f: ["Sube la cadera y aguanta", "Baja apenas y repite"], pos: "De costado, cuerpo en línea recta. Luego cambia de lado.", man: "Un antebrazo en el piso, con el codo debajo del hombro.", ojo: "No dejes caer la cadera." },
+  abdominales: { a: { ...PISO, bi: NUCA }, b: { pec: -50, cab: 10 }, usa: ["abdomen"], v: 64, h: 14,
+    f: ["Sube los hombros y bota el aire", "Baja lento"], pos: "Boca arriba, rodillas dobladas y pies en el piso.", man: "Detrás de la cabeza, sin entrelazar los dedos.", ojo: "No jales el cuello: mira al techo." },
+  "elevacion-de-piernas": { a: { ...PISO, pi: { m: [96, 3], c: [96, 2] }, bi: { b: [89, 14], a: [89, 8], palma: [0, 0, 1] } }, b: { pi: { m: [172, 3], c: [172, 2] } }, usa: ["abdomen"], v: 64, h: 14, t: [1.5, .2, 2, .2],
+    f: ["Sube las piernas juntas", "Baja sin tocar el piso"], pos: "Boca arriba, piernas estiradas.", man: "Al costado o debajo de la cadera, palmas en el piso.", ojo: "Si se despega la cintura, baja menos." },
+  bicicleta: { a: { ...PISO, pec: -56, gir: 26, cab: 6, pi: { m: [158, 2], c: [62, 0] }, pd: { m: [112, 3], c: [104, 2] }, bi: NUCA }, b: { gir: -26, pi: { m: [112, 3], c: [104, 2] }, pd: { m: [158, 2], c: [62, 0] } }, usa: ["abdomen"], v: 58, h: 20, t: [1, .15, 1, .15],
+    f: ["Codo con la rodilla contraria", "Cambia de lado"], pos: "Boca arriba, hombros despegados del piso.", man: "Detrás de la cabeza, sin jalar.", ojo: "Gira el tronco, no solo los codos." },
+  "giros-rusos": { a: { pel: [0, .13, 0], inc: -42, pec: -30, gir: -42, pi: { p: [.1, .1, .7], polo: [.15, 1, 0], pie: [105] }, bi: { mc: [.03, .06, .36], polo: [.8, -.6, -.4], eje: [0, 1, 0], pal: [-1, 0, 0] } }, b: { gir: 42 }, usa: ["abdomen"], v: 28, h: 24, t: [1, .15, 1, .15],
+    f: ["Gira a un lado", "Gira al otro lado"], pos: "Sentado, tronco un poco atrás y espalda recta.", man: "Juntas delante del pecho; giran con el tronco.", ojo: "No encorves la espalda. Ve lento." },
+  "talones-de-pie": { a: { ...PARADO, bi: SOLTO }, b: { pel: [0, 1.02, .035], pi: { p: [.13, .15, .035], polo: [.22, 0, 1], pie: [52] } }, eq: g => g.mancs(), usa: ["pantorrillas"], v: 66, h: 6, t: [1, .6, 1.6, .3],
+    f: ["Sube en puntas y aguanta", "Baja lento"], pos: "De pie, piernas estiradas y peso repartido.", man: "Con o sin mancuernas, brazos estirados.", ojo: "Sube recto, sin irte hacia adelante." },
+  "talones-sentado": { a: { ...SENTADO, bi: { m: [.17, .66, .38], palma: [0, 0, 1], polo: [.6, -.3, -1] } }, b: { pi: { p: [.17, .15, .45], polo: [.15, 1, .6], pie: [52] }, bi: { m: [.17, .725, .39] } }, eq: (g, J) => { g.caja([0, .44, -.04], [.4, .08, .36]); g.cil([0, 0, -.04], [0, .4, -.04], .045, DISCO); const c = vm(medio(J.i.rod, J.d.rod), [0, .078, -.03]); g.cil(vm(c, [1, 0, 0], -.3), vm(c, [1, 0, 0], .3), .035, TELA); }, usa: ["pantorrillas"], v: 62, h: 10, t: [1, .6, 1.6, .3],
+    f: ["Sube los talones y aguanta", "Baja lento"], pos: "Sentado, rodillas a 90° y peso sobre los muslos.", man: "Sobre las rodillas, sujetando el peso.", ojo: "Baja el talón completo antes de volver a subir." },
+  "saltos-de-cuerda": { a: { ...PARADO, pi: { p: [.08, .075, 0], polo: [.1, 0, 1] }, bi: { b: [-8, 14], a: [48, 38], eje: [1, 0, .2], pal: [0, 0, 1] } }, b: { pel: [0, 1.06, 0], pi: { p: [.08, .2, 0], polo: [.1, 0, 1], pie: [50] } }, eq: (g, J, k, t) => {
+    const a = J.i.mano, b = J.d.mano, w = t * 2 * Math.PI, p = i => { const u = i / 22, s = Math.pow(Math.sin(Math.PI * u), .6); return vm(vm(medio(a, b, u), [0, 1, 0], -s * Math.cos(w) * 1.02), [0, 0, 1], -s * Math.sin(w) * 1.02); };
+    for (let i = 0; i < 22; i++) o_cuerda(g, p(i), p(i + 1)); for (const k of ["i", "d"]) g.cil(vm(J[k].mano, J[k].eje, -.07), vm(J[k].mano, J[k].eje, .07), .015, ROSA); }, usa: ["pantorrillas"], v: 34, h: 8, t: [.28, .02, .28, .02],
+    f: ["Salta bajo", "Cae suave en puntas"], pos: "De pie, codos cerca del cuerpo.", man: "A la altura de la cadera; las muñecas mueven la cuerda.", ojo: "Saltos bajos y rodillas sueltas al caer." },
+};
+const o_cuerda = (g, a, b) => g.cil(a, b, .009, CIAN);
+if (typeof module !== "undefined") module.exports = { MOVS };
 
 // Crea un Excel de verdad (.xlsx) sin internet ni programas de otros: un .xlsx es un ZIP con textos XML adentro.
 const xt = t => String(t).replace(/[^\t\n\x20-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu, "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -432,8 +745,7 @@ function frase() {
 }
 let nFrase = 0;
 
-// Un enlace normal: abre la app de YouTube (dentro de un archivo, YouTube no deja reproducir)
-const verVideo = e => `<a class="b" href="${DETALLES[e.id].video}" target="_blank" rel="noopener noreferrer" aria-label="Ver video de ${esc(e.n)}">${ic("vid", 18)} Ver video</a>`;
+const verVideo = (e, de = "") => `<button type="button" class="b" data-a="demo" data-id="${e.id}" data-de="${de}" aria-label="Ver cómo se hace ${esc(e.n)}">${ic("vid", 18)} Ver cómo se hace</button>`;
 const ayudaEj = e => `<div class="bs ayu">${verVideo(e)}<button class="b" data-a="otros" data-id="${e.id}">${{ "máquina": "No tengo la máquina", barra: "No tengo barra", mancuernas: "No tengo mancuernas" }[e.e] || "Otra opción"}</button></div>`;
 // ---------- Pantallas ----------
 const V = {
@@ -700,11 +1012,43 @@ const A = {
   grupo: d => { sub.grupo = d.g; sub.busca = ""; pintar(); $("#lej").scrollIntoView({ behavior: "smooth", block: "start" }); },
   ponEj: d => { const l = listaGym(S, dia), si = l.includes(d.id); if (si && serieHecha(S, dia, d.id).length) return tira("Ya anotaste series de ese ejercicio."); cambio(() => { enGym(dia).lista = si ? l.filter(x => x !== d.id) : [...l, d.id]; }, si ? "Quitado." : "Agregado a tu rutina."); },
   quitaEj: d => cambio(() => { const g = enGym(dia); g.lista = listaGym(S, dia).filter(x => x !== d.id); if (g.series) delete g.series[d.id]; }, "Ejercicio quitado."),
+  // La persona se dibuja aquí mismo, sin internet. Se detiene sola al cerrar la hoja o al cambiar de ejercicio
+  demo: d => {
+    const e = EJERCICIOS.find(e => e.id === d.id), m = MOVS[e.id], nom = { cuadriceps: "cuádriceps", femoral: "parte de atrás del muslo", gluteos: "glúteos", biceps: "bíceps", triceps: "tríceps" };
+    const bot = (v, t, on) => `<button type="button" class="op ${on ? "on" : ""}" data-v="${v}" aria-pressed="${!!on}">${t}</button>`;
+    hoja(e.n, `<div class="demo"><canvas role="img" aria-label="Persona haciendo ${esc(e.n)}"></canvas><b class="fase"></b><div class="ops">${bot("frente", "Frente")}${bot("lado", "Lado")}${bot("manos", "Manos")}${bot("lento", "Lento")}${bot("pausa", "Pausa")}</div><small>Desliza el dedo sobre la figura para girarla. En naranja, lo que trabajas: ${m.usa.map(x => nom[x] || x).join(", ")}.</small></div>
+      <div class="p paso"><b>Posición</b><p>${esc(m.pos)}</p><b>Manos</b><p>${esc(m.man)}</p><b>Movimiento</b><p>1. ${esc(m.f[0])}.<br>2. ${esc(m.f[1])}.</p><b>Cuidado</b><p>${esc(m.ojo)}</p></div>`, null, d.de ? { extra: `<button type="button" class="b" data-a="otros" data-id="${d.de}">Volver a las opciones</button>` } : {});
+    $("#hoja").scrollTop = 0;
+    const caja = $("#hoja .demo"), cv = caja.querySelector("canvas"), fase = caja.querySelector(".fase"), marca = (v, on) => { const b = caja.querySelector(`[data-v=${v}]`); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); };
+    let fig = null; try { fig = crearFigura(cv, m); } catch (err) { console.error(err); }
+    if (!fig) { cv.remove(); caja.innerHTML = '<p class="g">Este equipo no puede mostrar la figura. Sigue los pasos de abajo.</p>'; return; }
+    const t = m.t || [1.6, .3, 1.4, .3], total = t[0] + t[1] + t[2] + t[3], suave = x => x * x * (3 - 2 * x);
+    let c = 0, antes = 0, vel = 1, para = matchMedia("(prefers-reduced-motion:reduce)").matches, x0 = null;
+    marca("pausa", para);
+    const cuadro = ahora => {
+      if (!cv.isConnected || !$("#hoja").open) return fig.cierra();
+      if (!para) c = (c + Math.min(.05, (ahora - antes) / 1000 || 0) * vel) % total;
+      antes = ahora;
+      const sube = c < t[0] + t[1], k = c < t[0] ? suave(c / t[0]) : sube ? 1 : c < total - t[3] ? 1 - suave((c - t[0] - t[1]) / t[2]) : 0, f = sube ? 0 : 1;
+      if (fase.textContent !== m.f[f]) fase.textContent = m.f[f];
+      fig.dibuja(k, (c - t[0]) / total, .6 + .4 * k);
+      requestAnimationFrame(cuadro);
+    };
+    requestAnimationFrame(cuadro);
+    caja.querySelector(".ops").onclick = ev => {
+      const v = ev.target.dataset.v, cam = fig.cam; if (!v) return;
+      if (v === "frente") { cam.g = 0; cam.manos = 0; marca("manos", false); } else if (v === "lado") { cam.g = 80; cam.manos = 0; marca("manos", false); }
+      else if (v === "manos") marca(v, !!(cam.manos = cam.manos ? 0 : 1)); else if (v === "lento") { vel = vel === 1 ? .4 : 1; marca(v, vel < 1); } else marca(v, para = !para);
+    };
+    cv.onpointerdown = ev => { x0 = ev.clientX; try { cv.setPointerCapture(ev.pointerId); } catch (_) {} };
+    cv.onpointermove = ev => { if (x0 === null) return; fig.cam.g -= (ev.clientX - x0) * .7; x0 = ev.clientX; };
+    cv.onpointerup = cv.onpointercancel = () => { x0 = null; };
+  },
   otros: d => {
     const e = EJERCICIOS.find(e => e.id === d.id), l = listaGym(S, dia), x = DETALLES[e.id];
     // Primero los más parecidos; si ya están en la rutina, otros del mismo músculo
     const r = [...new Set([...x.otros, ...EJERCICIOS.filter(o => o.g === e.g && o.e !== e.e).map(o => o.id)])].filter(id => id !== e.id && !l.includes(id)).slice(0, 3);
-    hoja("En vez de " + e.n.toLowerCase(), `<p class="p" style="margin-top:14px"><b>Con lo que tengas:</b> ${esc(x.casa)}</p>${r.length ? "<h2>O cámbialo por</h2>" : ""}` + r.map(id => { const o = EJERCICIOS.find(o => o.id === id); return `<div class="p"><b>${esc(o.n)}</b><br><small>${GRUPOS[o.g]} · ${o.e}</small><p class="g" style="margin-top:6px">${esc(o.como)}</p><div class="bs ayu">${verVideo(o)}<button type="button" class="b pri" data-a="cambiaEj" data-id="${e.id}" data-n="${id}">${l.includes(e.id) ? "Cambiar" : "Agregar"}</button></div></div>`; }).join(""), null);
+    hoja("En vez de " + e.n.toLowerCase(), `<p class="p" style="margin-top:14px"><b>Con lo que tengas:</b> ${esc(x.casa)}</p>${r.length ? "<h2>O cámbialo por</h2>" : ""}` + r.map(id => { const o = EJERCICIOS.find(o => o.id === id); return `<div class="p"><b>${esc(o.n)}</b><br><small>${GRUPOS[o.g]} · ${o.e}</small><p class="g" style="margin-top:6px">${esc(o.como)}</p><div class="bs ayu">${verVideo(o, e.id)}<button type="button" class="b pri" data-a="cambiaEj" data-id="${e.id}" data-n="${id}">${l.includes(e.id) ? "Cambiar" : "Agregar"}</button></div></div>`; }).join(""), null);
   },
   cambiaEj: d => { cerrar(); const l = listaGym(S, dia); if (serieHecha(S, dia, d.id).length) return tira("Ya anotaste series de ese ejercicio. Agrega el otro desde Cuerpo."); cambio(() => { enGym(dia).lista = l.includes(d.id) ? l.map(x => x === d.id ? d.n : x) : [...l, d.n]; }, "Rutina actualizada."); },
   serie: d => {
