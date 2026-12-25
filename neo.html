@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<!-- La página no puede enviar nada a ningún lado: lo que se anota queda en el celular -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<!-- La página solo puede hablar con Google, y solo cuando la persona abre su hoja; lo demás queda en el celular -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src https://www.googleapis.com; form-action 'none'; base-uri 'none'">
 <meta name="theme-color" content="#070914"><title>NEO</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23070914'/%3E%3Crect x='18' y='26' width='64' height='50' rx='20' fill='%235a3df0'/%3E%3Ccircle cx='38' cy='51' r='7' fill='%2327e8ff'/%3E%3Ccircle cx='62' cy='51' r='7' fill='%2327e8ff'/%3E%3C/svg%3E"><link rel="manifest" href="neo.webmanifest"><link rel="apple-touch-icon" href="icono-neo-180.png"><meta name="apple-mobile-web-app-title" content="NEO">
 <style>
 :root{--f:#070914;--s:#12162b;--s2:#1b2040;--b:#2a3157;--t:#eef4ff;--u:#a3aed6;--ac:#27e8ff;--fin:#2bffa0;--rum:#ff4fc3;--eje:#ffb02e;--uni:#7fa4ff;--mal:#ff6b81;--c:var(--ac)}
@@ -703,6 +703,72 @@ function crearExcel(S, mes, hoy) {
     ["xl/drawings/_rels/drawing1.xml.rels", rel(gs.map((_, i) => ["chart", `../charts/chart${i + 1}.xml`]))], ...gs.map((g, i) => [`xl/charts/chart${i + 1}.xml`, grafica(g)])]);
 }
 
+// ---------- Mi hoja de Google Sheets: una sola, en el Drive de quien usa la app, y siempre con el mismo enlace ----------
+// El permiso (drive.file) solo deja ver y cambiar los archivos que NEO creó: no puede leer el resto del Drive
+const GOOGLE = "166514074560-rnv4koma4d2t0de2p8qorrpts2o1561v.apps.googleusercontent.com", DRIVE = "https://www.googleapis.com/drive/v3/files", SUBIR = "https://www.googleapis.com/upload/drive/v3/files", CAMPOS_G = "id,webViewLink,modifiedTime,trashed";
+const deGuarda = (k, d) => { try { return JSON.parse(d.getItem(k)); } catch (_) { return null; } }, enGuarda = (k, v, d) => { try { d.setItem(k, JSON.stringify(v)); } catch (_) {} };
+const permisoG = () => { const p = deGuarda("neo_google", sessionStorage); return p && p.vence > Date.now() + 60000 ? p.token : ""; };
+function pedirGoogle() {
+  const estado = "neo-" + crypto.randomUUID();
+  enGuarda("neo_estado", { estado, mes: mesVer }, localStorage);
+  // Google regresa por la página del Radar, que ya está autorizada, y ella devuelve aquí
+  location.href = "https://accounts.google.com/o/oauth2/v2/auth?" + new URLSearchParams({ client_id: GOOGLE, redirect_uri: new URL("practicas.html", location.href).href.split("#")[0], response_type: "token", scope: "https://www.googleapis.com/auth/drive.file", state: estado });
+}
+// El permiso vuelve en la dirección: se guarda hasta cerrar la app y se borra de la vista
+function vueltaGoogle() {
+  const p = new URLSearchParams(location.hash.slice(1)), g = deGuarda("neo_estado", localStorage);
+  if (!(p.get("state") || "").startsWith("neo-")) return "";
+  history.replaceState(null, "", location.pathname + "#finanzas");
+  try { localStorage.removeItem("neo_estado"); } catch (_) {}
+  if (!g || g.estado !== p.get("state")) return "";
+  if (/^\d{4}-\d\d$/.test(g.mes)) mesVer = g.mes;
+  if (!p.get("access_token") || !(p.get("scope") || "").includes("drive.file")) return "no";
+  enGuarda("neo_google", { token: p.get("access_token"), vence: Date.now() + p.get("expires_in") * 1000 }, sessionStorage);
+  return "si";
+}
+async function api(url, op = {}) {
+  let r;
+  try { r = await fetch(url, { ...op, headers: { Authorization: "Bearer " + permisoG(), ...op.headers } }); } catch (_) { throw new Error("No hay conexión con Google. Revisa tu internet."); }
+  if (r.status === 401) { try { sessionStorage.removeItem("neo_google"); } catch (_) {} throw Object.assign(new Error("El permiso de Google venció."), { permiso: 1 }); }
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error(`Google no lo aceptó (${r.status}). Prueba de nuevo en un rato.`);
+  return r.json();
+}
+async function buscarHoja() {
+  const g = deGuarda("neo_hoja", localStorage), h = g && await api(`${DRIVE}/${encodeURIComponent(g.id)}?fields=${CAMPOS_G}`);
+  if (h && !h.trashed) return { ...h, mia: g.mod === h.modifiedTime };
+  // Celular nuevo o datos borrados: se busca la que NEO ya creó antes
+  const l = await api(`${DRIVE}?` + new URLSearchParams({ q: "appProperties has { key='neo' and value='finanzas' } and trashed=false", orderBy: "modifiedTime desc", pageSize: 1, fields: `files(${CAMPOS_G})` }));
+  return l && l.files[0] ? { ...l.files[0], mia: false } : null;
+}
+async function escribirHoja(id) {
+  const tipo = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", sep = "neo" + crypto.randomUUID(), meta = id ? {} : { name: "NEO · Mis finanzas", mimeType: "application/vnd.google-apps.spreadsheet", appProperties: { neo: "finanzas" } };
+  const h = await api(`${SUBIR}${id ? "/" + encodeURIComponent(id) : ""}?uploadType=multipart&fields=${CAMPOS_G}`, { method: id ? "PATCH" : "POST", headers: { "Content-Type": "multipart/related; boundary=" + sep }, body: new Blob([`--${sep}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${sep}\r\nContent-Type: ${tipo}\r\n\r\n`, crearExcel(S, mesVer, hoy), `\r\n--${sep}--`]) });
+  if (!h) throw new Error("No encontré la hoja en tu Drive. Prueba de nuevo.");
+  enGuarda("neo_hoja", { id: h.id, mod: h.modifiedTime }, localStorage);
+  return h;
+}
+let ocupadaG = false;
+const irAHoja = h => { if (!/^https:\/\/docs\.google\.com\//.test(h.webViewLink)) throw new Error("Google no devolvió el enlace."); location.href = h.webViewLink; };
+// modo: "" pregunta si la hoja tiene cambios hechos a mano; "pisar", "nueva" o "abrir" ya trae la respuesta
+async function abrirHoja(modo = "") {
+  if (ocupadaG) return;
+  if (!GOOGLE || !enWeb) { bajar(crearExcel(S, mesVer, hoy), `finanzas-neo-${mesVer}.xlsx`); return tira("Aquí no se puede conectar con Google. Se guardó en Descargas."); }
+  if (!permisoG()) return hoja("Abrir en Google Sheets", '<p class="p" style="margin-top:14px">Google te pedirá elegir tu cuenta y dar permiso. NEO solo podrá tocar la hoja que cree, nada más de tu Drive.<br><br>Tus movimientos, ahorros y deudas se copiarán a esa hoja, en tu propia cuenta.</p>', () => { pedirGoogle(); }, { boton: "Continuar con Google" });
+  ocupadaG = true;
+  hoja("Preparando tu hoja", '<p class="p cen" style="margin-top:14px">Pasando tus datos a Google Sheets...</p>', null);
+  try {
+    const h = modo === "nueva" ? null : await buscarHoja();
+    if (h && modo === "abrir") { cerrar(); return irAHoja(h); }
+    if (h && !h.mia && modo !== "pisar") return hoja("Tu hoja tiene cambios", '<p class="p" style="margin-top:14px">La hoja que está en Google cambió desde la última vez que NEO la actualizó. Si la actualizas, queda igual a lo que hay en este celular y se reemplaza lo que hayas escrito ahí.</p>', null, { extra: '<button type="button" class="b pri" data-a="hojaG" data-m="abrir">Solo abrirla</button><button type="button" class="b" data-a="hojaG" data-m="pisar">Actualizarla</button><button type="button" class="b" data-a="hojaG" data-m="nueva">Crear otra</button>' });
+    const n = await escribirHoja(h && h.id);
+    cerrar(); irAHoja(n);
+  } catch (err) {
+    if (err.permiso) { ocupadaG = false; return abrirHoja(modo); }
+    hoja("No se pudo abrir tu hoja", `<p class="p" style="margin-top:14px">${esc(err.message)}</p>`, null, { extra: '<button type="button" class="b pri" data-a="hojaG">Probar otra vez</button><button type="button" class="b" data-a="excel">Descargar una copia</button>' });
+  } finally { ocupadaG = false; }
+}
+
 const $ = s => document.querySelector(s), esc = t => String(t ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const IC = { vid: '<rect x="3" y="5" width="18" height="14" rx="4"/><path d="M10 9l5 3-5 3z"/>', des: '<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>', fin: '<path d="M3 7a2 2 0 0 1 2-2h13v4M3 7v10a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14" r="1"/>', rum: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>', eje: '<path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/>', uni: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c2 2.5 10 2.5 12 0v-4.5M22 9v6"/>', fue: '<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 1-3-1-5 1-9z"/>', ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', mas: '<path d="M12 5v14M5 12h14"/>', sol: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>', lun: '<path d="M20 14A8 8 0 1 1 10 4a7 7 0 0 0 10 10z"/>', cas: '<path d="M4 11l8-7 8 7v9H4z"/>', gra: '<path d="M5 20V11M12 20V5M19 20v-7"/>', est: '<path d="M12 3l2.7 6 6.3.6-4.8 4.3 1.4 6.3L12 17l-5.6 3.200 1.4-6.3L3 9.600 9.300 9z"/>', atr: '<path d="M15 5l-7 7 7 7"/>', sig: '<path d="M9 5l7 7-7 7"/>', aju: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>', cam: '<path d="M18 9a6 6 0 0 0-12 0c0 6-2 7-2 7h16s-2-1-2-7M10 20a2 2 0 0 0 4 0"/>', rel: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>', cor: '<path d="M12 20S4 15 4 9a4 4 0 0 1 8-1.500A4 4 0 0 1 20 9c0 6-8 11-8 11z"/>', bus: '<rect x="4" y="4" width="16" height="13" rx="3"/><path d="M4 11h16M8 17v3M16 17v3"/>', comi: '<path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-3 1-4 5-4 9h4"/>', pun: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>', run: '<circle cx="15" cy="4" r="2"/><path d="M6 10l4-3 4 2 2 3h3M14 9l-3 5 4 3v5M11 14l-2 4H4"/>', kar: '<circle cx="8" cy="4" r="2"/><path d="M8 8v6l-3 7M8 14l4 7M8 9l5 1 3-3M8 14h6l6-5"/>', lib: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5"/>' };
 const ic = (n, t = 24) => `<svg class="i" width="${t}" height="${t}" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || IC.est}</svg>`;
@@ -792,7 +858,7 @@ const V = {
       const g = suma(gas), i = suma(mes.filter(m => m.ingreso)), [a, m] = mesVer.split("-").map(Number), max = Math.max(1, ...CATS.map(c => suma(gas.filter(x => x.cat === c.id))));
       h += `<div class="fx" style="margin-bottom:12px"><button class="red" data-a="mes" data-n="-1" aria-label="Mes anterior">${ic("atr")}</button><b class="x cen">${MESES[m - 1][0].toUpperCase() + MESES[m - 1].slice(1)} de ${a}</b><button class="red" data-a="mes" data-n="1" aria-label="Mes siguiente">${ic("sig")}</button></div>
       <div class="dos" style="margin-bottom:12px"><div class="p cen"><small>Gastaste</small><div class="num" style="font-size:24px">${soles(g)}</div></div><div class="p cen"><small>Ingresó</small><div class="num" style="font-size:24px;color:var(--fin)">${soles(i)}</div></div></div>
-      <button class="b pri" data-a="excel">${ic("des", 20)} Descargar mi Excel</button><p class="g" style="margin:8px 0 14px">Trae un dashboard con gráficas, todos tus movimientos, ahorros y deudas.</p>
+      <button class="b pri" data-a="hojaG">${ic("fin", 20)} Abrir en Google Sheets</button><p class="g" style="margin:8px 0 14px">Abre tu hoja en internet con el dashboard, todos tus movimientos, ahorros y deudas. Cada vez que pulsas, se actualiza la misma hoja.</p>
       <div class="p"><small>Toca una categoría para ponerle un límite al mes</small>${CATS.map(c => { const s = suma(gas.filter(x => x.cat === c.id)), li = S.limites[c.id], pasa = li && s > li; return `<button style="display:block;width:100%;padding:9px 0;min-height:44px" data-a="limite" data-c="${c.id}"><span class="fx"><span class="x">${c.nombre}</span><b style="${pasa ? "color:var(--mal)" : ""}">${soles(s)}${li ? " de " + soles(li) : ""}</b></span>${barra(s / (li || max) * 100, pasa ? "var(--mal)" : c.color)}${pasa ? `<small style="color:var(--mal)">Te pasaste por ${soles(s - li)}</small>` : ""}</button>`; }).join("")}</div>
       <h2>Movimientos del mes</h2>${mes.length ? [...mes].sort((x, y) => y.fecha.localeCompare(x.fecha)).map(filaMov).join("") : '<div class="p vac">Nada este mes.</div>'}`;
     } else if (t === "ahorros") h += (S.metas.map(m => `<div class="p neon"><div class="fx"><b class="x">${esc(m.nombre)}</b><b>${Math.min(100, Math.floor(m.va / m.meta * 100))}%</b></div>${barra(m.va / m.meta * 100)}<small>${soles(m.va)} de ${soles(m.meta)}${m.va >= m.meta ? ". ¡Lo lograste!" : `. Faltan ${soles(m.meta - m.va)}`}</small><div class="bs"><button class="b pri" data-a="ahorrar" data-id="${m.id}">Agregar o sacar</button><button class="b" data-a="edMeta" data-id="${m.id}">Editar</button></div></div>`).join("") || '<div class="p vac">¿Para qué quieres ahorrar? Crea tu primera meta.</div>') + `<button class="b pri" data-a="edMeta">${ic("mas")} Nueva meta</button><p class="g" style="margin-top:12px">Lo que ahorras no se resta de tu saldo: sirve para ver cuánto llevas.</p>`;
@@ -844,7 +910,7 @@ const V = {
   ajustes() {
     return cab("Ajustes", "inicio") + `<form class="p" data-f="nombre"><label for="nom" style="margin-top:0">¿Cómo te llamo?</label><div class="fx"><input id="nom" name="n" value="${esc(S.nombre)}" maxlength="24"><button class="b pri" style="width:auto">Guardar</button></div></form>
     ${enWeb && !instalada ? `<div class="p neon"><b>Tener NEO como app</b><p class="g" style="margin-top:6px">Con su ícono y abre sin internet.</p><div class="bs"><button class="b pri" data-a="instalar">Instalar app</button></div></div>` : ""}<div class="p"><b>Recordatorios</b><p class="g" style="margin:6px 0">Se crean en Google Calendar y suenan aunque la app esté cerrada. Se abre ya lleno: solo pulsa Guardar. Si luego cambias la hora aquí, cámbiala también allá.</p><div class="bs"><button class="b" data-a="calManana">${ic("cam", 20)} Resumen cada mañana</button></div>${S.acts.filter(a => a.hora && !a.fecha && !a.hasta).map(a => `<div class="bs"><button class="b" data-a="calAct" data-id="${a.id}">${ic("cam", 20)} ${esc(a.nombre)} ${a.hora}</button></div>`).join("")}</div>
-    <div class="p"><b>Respaldo</b><p class="g" style="margin:6px 0">Tus datos están solo en este celular. La app se actualiza sola sin borrarlos. Guarda un respaldo de vez en cuando, por si cambias de celular o borras los datos de Chrome.</p><div class="bs"><button class="b pri" data-a="respaldo">Guardar respaldo</button><button class="b" data-a="recuperar">Recuperar</button></div></div>
+    <div class="p"><b>Respaldo</b><p class="g" style="margin:6px 0">Tus datos están solo en este celular, salvo la hoja que abras en tu Google Sheets. La app se actualiza sola sin borrarlos. Guarda un respaldo de vez en cuando, por si cambias de celular o borras los datos de Chrome.</p><div class="bs"><button class="b pri" data-a="respaldo">Guardar respaldo</button><button class="b" data-a="recuperar">Recuperar</button></div></div>
     <div class="p"><b>Empezar de cero</b><div class="bs"><button class="b mal" data-a="cero">Borrar todos mis datos</button></div></div><p class="g cen">NEO · versión 2</p>`;
   },
 };
@@ -1023,6 +1089,7 @@ const A = {
     r.onresult = e => { const t = e.results[0][0].transcript; if ($("#fr")) $("#fr").value = t; anotarFrase(t); }; r.onerror = e => e.error === "no-speech" ? tira("No te escuché. Intenta otra vez.") : no();
     try { r.start(); } catch (_) { no(); }
   },
+  hojaG: d => { abrirHoja(d.m || ""); },
   excel: () => { bajar(crearExcel(S, mesVer, hoy), `finanzas-neo-${mesVer}.xlsx`); tira("Excel guardado en Descargas."); },
   // Ejercicios
   grupo: d => { sub.grupo = d.g; sub.busca = ""; pintar(); $("#lej").scrollIntoView({ behavior: "smooth", block: "start" }); },
@@ -1141,7 +1208,9 @@ addEventListener("appinstalled", () => { instalador = null; pintar(); });
 // Al volver después de un buen rato se abre la versión más nueva; todo lo anotado ya está guardado
 document.addEventListener("visibilitychange", () => { if (document.hidden) desde = Date.now(); else if (enWeb && Date.now() - desde > 30 * 60000 && !$("#hoja").open && !reloj.id) location.reload(); });
 
+const vueltaG = vueltaGoogle();
 pintar();
 if (!S.listo) bienvenida();
+else if (vueltaG) { sub.fin = "mes"; ir("finanzas"); vueltaG === "si" ? abrirHoja() : tira("Google no dio el permiso. Puedes intentarlo otra vez."); }
 try { navigator.storage.persist(); } catch (_) {}
 </script></body></html>
