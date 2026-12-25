@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<!-- La página solo puede hablar con Google, y solo cuando la persona abre su hoja; lo demás queda en el celular -->
+<!-- La página solo puede hablar con Google, y solo si la persona abre su hoja o conecta sus equipos; lo demás queda en el celular -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src https://www.googleapis.com; form-action 'none'; base-uri 'none'">
 <meta name="theme-color" content="#070914"><title>NEO</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23070914'/%3E%3Crect x='18' y='26' width='64' height='50' rx='20' fill='%235a3df0'/%3E%3Ccircle cx='38' cy='51' r='7' fill='%2327e8ff'/%3E%3Ccircle cx='62' cy='51' r='7' fill='%2327e8ff'/%3E%3C/svg%3E"><link rel="manifest" href="neo.webmanifest"><link rel="apple-touch-icon" href="icono-neo-180.png"><meta name="apple-mobile-web-app-title" content="NEO">
 <style>
@@ -44,6 +44,13 @@ label{display:block;font-size:14px;color:var(--u);margin:13px 0 6px}input,select
 .ayu{gap:8px;margin-top:10px}.ayu .b{font-size:14px;min-height:44px;padding:8px 10px;flex:1 1 130px}
 .demo{text-align:center}.demo canvas{display:block;width:100%;height:min(46vh,380px);touch-action:pan-y;cursor:grab;border-radius:20px;background:radial-gradient(circle at 50% 38%,#1c2450,#0b0e1f 75%)}.fase{display:block;font-size:19px;margin:10px 0;color:var(--eje);min-height:27px}.demo .ops{justify-content:center;margin-bottom:8px}.paso{margin-top:12px}.paso b{color:var(--eje)}.paso p{margin:2px 0 10px}.paso p:last-child{margin:2px 0 0}
 .ancho canvas{height:min(36vh,270px)}.demo .op{padding:8px 4px;font-size:14px;flex:1 1 30%;min-width:0}.demo .ops{gap:6px}
+nav .pc{display:none}
+@media(min-width:900px){
+body{max-width:none;padding:28px 32px 48px 262px}nav{top:0;right:auto;width:230px;flex-direction:column;justify-content:flex-start;gap:6px;padding:28px 14px;border-top:0;border-right:1px solid var(--b)}
+nav button,nav .pc{display:flex;align-items:center;gap:12px;flex:none;max-width:none;min-height:50px;padding:0 14px;font-size:15px;text-align:left}nav .i{margin:0}
+#app{max-width:1000px;margin:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;align-items:start}#app>*{grid-column:1/-1;margin-bottom:0;min-width:0}#app>.p:not(.heroe,.vac),#app>.fila{grid-column:auto}[data-r=finanzas] #app>.p:not(.neon,form){grid-column:1/-1}#app>.cab{margin-bottom:4px}#app>h2{margin:12px 0 0}#app>.tabs{margin:0;padding:3px 0}
+[data-r=inicio] .dos{grid-template-columns:repeat(4,1fr)}#app>.cats{grid-template-columns:repeat(8,1fr)}#app>.bs,#app>.b{max-width:420px}
+dialog{margin:auto}dialog form{border-radius:26px}#tira{bottom:36px}#desc{bottom:28px;right:28px}}
 </style></head><body>
 <main id="app"></main><nav aria-label="Secciones"></nav><dialog id="hoja"></dialog><div id="tira" role="status" hidden></div><button id="desc" class="chip" data-a="irReloj" hidden></button><input type="file" id="archivo" hidden>
 <script>
@@ -219,7 +226,8 @@ const tocaFijo = (f, d) => f.dias.length ? f.dias.includes(diaSem(d)) : +d.slice
 function anotarFijos(s, hoy, id) {
   let n = 0;
   for (const f of s.fijos) {
-    if (!f.pausa) for (let d = sumar(f.ult < sumar(hoy, -400) ? sumar(hoy, -400) : f.ult, 1); d <= hoy; d = sumar(d, 1)) if (tocaFijo(f, d)) { s.movs.push({ id: id(), monto: f.monto, ingreso: f.cat === "ingreso", cat: f.cat, motivo: f.motivo, fecha: d, fijo: f.id }); n++; }
+    // El id sale del gasto y del día: si dos equipos lo anotan solos, es uno solo
+    if (!f.pausa) for (let d = sumar(f.ult < sumar(hoy, -400) ? sumar(hoy, -400) : f.ult, 1); d <= hoy; d = sumar(d, 1)) if (tocaFijo(f, d) && !s.movs.some(m => m.id === `${f.id}-${d}`)) { s.movs.push({ id: `${f.id}-${d}`, monto: f.monto, ingreso: f.cat === "ingreso", cat: f.cat, motivo: f.motivo, fecha: d, fijo: f.id }); n++; }
     if (f.ult < hoy) f.ult = hoy;
   }
   return n;
@@ -246,7 +254,77 @@ function resumenSemana(s, lunes, hoy) {
     mejoras: EJERCICIOS.map(e => { const h = historial(s, e.id), a = h.filter(x => x.fecha < lunes), b = h.filter(x => en(x.fecha, lunes)); const m = l => Math.max(0, ...l.map(x => x.k)); return a.length && b.length && m(b) > m(a) ? { nombre: e.n, de: m(a), a: m(b) } : null; }).filter(Boolean),
     vencidas: s.pend.filter(p => !p.hecho && p.fecha < hoy).length, vienen: s.pend.filter(p => !p.hecho && p.fecha >= hoy && p.fecha <= sumar(hoy, 7)).sort((a, b) => a.fecha.localeCompare(b.fecha)) };
 }
-if (typeof module !== "undefined") module.exports = { anotarFijos, historial, sugerencia, resumenSemana, iso, sumar, diaSem, lunesDe, entre, soles, leerGasto, rutina, RUTINAS, EJERCICIOS, SEMANA, VACIO, delDia, puntosDe, racha, nivel, saldo, promedio, ritmo, leerIcs, enlaceCalendario, claveGym, listaGym, GRUPOS, personas, porPersona };
+// Busca por motivo, categoría, mes o monto: cada palabra por separado
+function buscarMovs(s, q) {
+  const p = norm(q).split(/[^a-z0-9.]+/).filter(Boolean);
+  return s.movs.filter(m => { if (m.inicial) return false; const t = " " + norm([m.motivo, (CATS.find(c => c.id === m.cat) || { nombre: "ingreso" }).nombre, MESES[+m.fecha.slice(5, 7) - 1], m.fecha.slice(0, 4), m.monto / 100].join(" ")).replace(/[^a-z0-9.]+/g, " "); return p.every(w => t.includes(" " + w)); }).sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id.localeCompare(a.id));
+}
+if (typeof module !== "undefined") module.exports = { buscarMovs, anotarFijos, historial, sugerencia, resumenSemana, iso, sumar, diaSem, lunesDe, entre, soles, leerGasto, rutina, RUTINAS, EJERCICIOS, SEMANA, VACIO, delDia, puntosDe, racha, nivel, saldo, promedio, ritmo, leerIcs, enlaceCalendario, claveGym, listaGym, GRUPOS, personas, porPersona };
+
+// ---------- Juntar lo anotado en dos equipos ----------
+// Se compara con la última versión que ambos tuvieron ("base"): lo que cambió en uno solo se queda, y si se borró, se borra.
+// Sin base (primera vez) no se borra nada: se suman los dos
+const LISTAS_J = ["movs", "metas", "deudas", "acts", "sesiones", "cursos", "clases", "pend", "fijos"], igualJ = (a, b) => JSON.stringify(ordenJ(a)) === JSON.stringify(ordenJ(b));
+const ordenJ = v => Array.isArray(v) ? v.map(ordenJ) : v && typeof v === "object" ? Object.fromEntries(Object.keys(v).sort().map(k => [k, ordenJ(v[k])])) : v;
+// S -> piezas sueltas: "movs|id", "hechos|fecha|actividad", "gym|fecha|series|ejercicio"...
+function piezasJ(s) {
+  const p = new Map();
+  if (!s) return p;
+  for (const l of LISTAS_J) for (const x of s[l] || []) p.set(`${l}|${x.id}`, x);
+  for (const [f, h] of Object.entries(s.hechos)) for (const [a, v] of Object.entries(h)) p.set(`hechos|${f}|${a}`, v);
+  for (const [f, g] of Object.entries(s.gym)) for (const [k, v] of Object.entries(g)) if (k === "series") { for (const [e, l] of Object.entries(v)) if (l.length) p.set(`gym|${f}|series|${e}`, l); } else p.set(`gym|${f}|${k}`, v);
+  for (const [c, v] of Object.entries(s.limites)) p.set(`limites|${c}`, v);
+  s.semana.forEach((v, i) => p.set(`semana|${i}`, v));
+  for (const k of ["nombre", "equipo", "listo"]) p.set(k, s[k]);
+  return p;
+}
+function armarJ(p, molde) {
+  const s = { ...molde, hechos: {}, gym: {}, limites: {}, semana: [...molde.semana] };
+  for (const l of LISTAS_J) s[l] = [];
+  for (const [k, v] of p) {
+    const [a, b, c, d] = k.split("|");
+    if (LISTAS_J.includes(a)) s[a].push(v); else if (a === "hechos") (s.hechos[b] ||= {})[c] = v; else if (a === "limites") s.limites[b] = v; else if (a === "semana") s.semana[+b] = v;
+    else if (a === "gym") { const g = s.gym[b] ||= {}; if (c === "series") (g.series ||= {})[d] = v; else g[c] = v; } else s[a] = v;
+  }
+  return s;
+}
+// Los dos cambiaron lo mismo: campo por campo. Lo ahorrado suma lo que puso cada uno; en lo demás manda este equipo
+function choqueJ(k, b, m, o) {
+  if (m === undefined || o === undefined) return m === undefined ? o : m;  // uno lo borró y el otro lo cambió: se conserva
+  if (k.startsWith("hechos|") && typeof m === "number" && typeof o === "number") return Math.max(m, o);
+  if (Array.isArray(m)) return Array.isArray(o) && o.length > m.length ? o : m;
+  if (typeof m !== "object" || !m || typeof o !== "object" || !o) return m;
+  const r = {};
+  for (const c of new Set([...Object.keys(o), ...Object.keys(m)])) {
+    const x = (b || {})[c], y = m[c], z = o[c];
+    const v = igualJ(y, z) ? y : k.startsWith("metas|") && c === "va" && b ? Math.max(0, x + (y - x) + (z - x)) : k.startsWith("fijos|") && c === "ult" ? (y > z ? y : z) : b && igualJ(y, x) ? z : y;
+    if (v !== undefined) r[c] = v;
+  }
+  return r;
+}
+function juntar(base, mio, otro) {
+  const B = piezasJ(base), M = piezasJ(mio), O = piezasJ(otro), r = new Map();
+  for (const k of new Set([...O.keys(), ...M.keys()])) {
+    const b = B.get(k), m = M.get(k), o = O.get(k);
+    const v = igualJ(m, o) ? m : base && igualJ(m, b) ? o : base && igualJ(o, b) ? m : choqueJ(k, b, m, o);
+    if (v !== undefined) r.set(k, v);
+  }
+  const s = armarJ(r, mio);
+  if (!base) { s.nombre = mio.nombre || otro.nombre; s.listo = mio.listo || otro.listo; }
+  return s;
+}
+// Dos equipos que empezaron por separado: Karate o Cálculo creados en ambos son lo mismo, y el dinero inicial se cuenta una vez
+function primeraVezJ(mio, otro) {
+  let t = JSON.stringify(mio);
+  const par = (l, clave) => { for (const x of mio[l]) { const y = otro[l].find(y => clave(y) === clave(x)); if (y && y.id !== x.id) t = t.replaceAll(JSON.stringify(x.id), JSON.stringify(y.id)); } };
+  par("acts", a => a.fecha || a.hasta ? a.id : a.tipo ? "t" + a.tipo + a.hora : norm(a.nombre) + a.hora); par("cursos", c => norm(c.nombre)); par("metas", m => norm(m.nombre)); par("fijos", f => norm(f.motivo) + f.monto);
+  par("clases", c => c.curso + c.dia + c.de); par("pend", p => p.uid || p.id);
+  const s = JSON.parse(t), sinRep = l => [...new Map(l.map(x => [x.id, x])).values()];
+  for (const l of LISTAS_J) s[l] = sinRep(s[l]);
+  if (otro.movs.some(m => m.inicial)) s.movs = s.movs.filter(m => !m.inicial || otro.movs.some(o => o.id === m.id));
+  return s;
+}
+if (typeof module !== "undefined") module.exports = { juntar, primeraVezJ, igualJ };
 
 // ejercicio | reemplazos de la lista | cómo resolverlo con lo que haya
 const DETALLES = Object.fromEntries(`press-de-banca|press-inclinado-con-mancuernas,flexiones,fondos-en-paralelas|Con mancuernas haces el mismo empuje. En casa, haz flexiones con una mochila bien ajustada.
@@ -739,7 +817,7 @@ function crearExcel(S, mes, hoy) {
 // El permiso (drive.file) solo deja ver y cambiar los archivos que NEO creó: no puede leer el resto del Drive
 const GOOGLE = "166514074560-rnv4koma4d2t0de2p8qorrpts2o1561v.apps.googleusercontent.com", DRIVE = "https://www.googleapis.com/drive/v3/files", SUBIR = "https://www.googleapis.com/upload/drive/v3/files", CAMPOS_G = "id,webViewLink,modifiedTime,trashed";
 const deGuarda = (k, d) => { try { return JSON.parse(d.getItem(k)); } catch (_) { return null; } }, enGuarda = (k, v, d) => { try { d.setItem(k, JSON.stringify(v)); } catch (_) {} };
-const permisoG = () => { const p = deGuarda("neo_google", sessionStorage); return p && p.vence > Date.now() + 60000 ? p.token : ""; };
+const permisoG = () => { const p = deGuarda("neo_google", localStorage); return p && p.vence > Date.now() + 60000 ? p.token : ""; };
 // para: "hoja", "copia", "restaurar" o "auto". Este último va y vuelve solo, sin preguntar nada
 function pedirGoogle(para = "hoja") {
   const estado = "neo-" + crypto.randomUUID();
@@ -757,14 +835,15 @@ function vueltaGoogle() {
   try { localStorage.removeItem("neo_estado"); } catch (_) {}
   if (!g || g.estado !== p.get("state")) return null;
   if (/^\d{4}-\d\d$/.test(g.mes)) mesVer = g.mes;
-  if (!p.get("access_token") || !(p.get("scope") || "").includes("drive.file")) return { para, bien: false };
-  enGuarda("neo_google", { token: p.get("access_token"), vence: Date.now() + p.get("expires_in") * 1000 }, sessionStorage);
+  if (!p.get("access_token") || !(p.get("scope") || "").includes("drive.file")) { if (para === "auto" && copia()) fijarCopia({ pausa: true }); return { para, bien: false }; }
+  enGuarda("neo_google", { token: p.get("access_token"), vence: Date.now() + p.get("expires_in") * 1000 }, localStorage);
+  if (copia()) fijarCopia({ pausa: false });
   return { para, bien: true };
 }
 async function api(url, op = {}) {
   let r;
   try { r = await fetch(url, { ...op, headers: { Authorization: "Bearer " + permisoG(), ...op.headers } }); } catch (_) { throw new Error("No hay conexión con Google. Revisa tu internet."); }
-  if (r.status === 401) { try { sessionStorage.removeItem("neo_google"); } catch (_) {} throw Object.assign(new Error("El permiso de Google venció."), { permiso: 1 }); }
+  if (r.status === 401) { quitarClave("neo_google"); throw Object.assign(new Error("El permiso de Google venció."), { permiso: 1 }); }
   if (r.status === 404) return null;
   if (!r.ok) throw new Error(`Google no lo aceptó (${r.status}). Prueba de nuevo en un rato.`);
   return r.json();
@@ -804,80 +883,108 @@ async function abrirHoja(modo = "") {
   } finally { ocupadaG = false; }
 }
 
-// ---------- Respaldo automático: un archivo en el Drive de la persona, que se actualiza después de cada cambio ----------
-// neo_copia: { id, mod, fecha, cuenta }. Si "mod" no coincide con el de Google, otro celular escribió ahí: se pregunta antes de pisar
+// ---------- Mis datos en todos mis equipos: un archivo en el Drive de la persona, que se junta después de cada cambio ----------
+// neo_copia: { id, mod, fecha, cuenta, pausa, intento }. neo_bases: las últimas versiones subidas o leídas, para saber qué cambió cada equipo
 const copia = () => deGuarda("neo_copia", localStorage), sinCopiar = () => !!deGuarda("neo_sucio", localStorage), quitarClave = k => { try { localStorage.removeItem(k); } catch (_) {} };
-let tCopia = 0, copiando = null;
-function porCopiar() {
+const fijarCopia = c => enGuarda("neo_copia", { ...copia(), ...c }, localStorage), CLAVES_G = ["neo_copia", "neo_sucio", "neo_bases", "neo_google"];
+let tCopia = 0, copiando = null, falloG = "";
+function porCopiar(ms = 2500) {
   if (!copia()) return;
   enGuarda("neo_sucio", 1, localStorage);
   if (!permisoG()) return;
-  clearTimeout(tCopia); tCopia = setTimeout(() => { subirCopia().then(verCopia, () => {}); }, 3000);  // si falla queda pendiente para la próxima
+  clearTimeout(tCopia); tCopia = setTimeout(sincronizarG, ms);
 }
-const verCopia = () => { if (["ajustes", "inicio"].includes(ruta()) && !$("#hoja").open) pintar(); };
-const buscarCopia = async () => { const l = await api(`${DRIVE}?` + new URLSearchParams({ q: "appProperties has { key='neo' and value='respaldo' } and trashed=false", orderBy: "modifiedTime desc", pageSize: 1, fields: `files(${CAMPOS_G})` })); return l && l.files[0] || null; };
-// Una a la vez: dos subidas juntas crearían dos archivos
-const subirCopia = pisar => copiando ||= subirYa(pisar).finally(() => { copiando = null; });
-async function subirYa(pisar) {
-  const c = copia() || {}, texto = JSON.stringify(S), sep = "neo" + crypto.randomUUID();
+const verCopia = () => { if (["ajustes", "inicio"].includes(ruta()) && !ocupadoG()) pintar(); };
+// Con una ventana abierta, escribiendo o con el reloj en marcha no se cambia nada de la pantalla
+const ocupadoG = () => $("#hoja").open || !!reloj.id || !!document.activeElement?.matches("input, textarea, select");
+const buscarCopia = async () => { const l = await api(`${DRIVE}?` + new URLSearchParams({ q: "appProperties has { key='neo' and value='respaldo' } and trashed=false", orderBy: "createdTime", pageSize: 1, fields: `files(${CAMPOS_G})` })); return l && l.files[0] || null; };
+const leerCopia = async h => { const d = await api(`${DRIVE}/${encodeURIComponent(h.id)}?alt=media`); let n; try { n = revisarRespaldo(JSON.stringify(d)); } catch (err) { throw new Error("El respaldo de Google no se pudo leer: " + err.message + ". No se cambió nada."); } const v = Array.isArray(n._v) ? n._v : []; delete n._v; return { s: n, v }; };
+const bases = () => deGuarda("neo_bases", localStorage) || [];
+const guardarBase = (rev, s) => { try { localStorage.setItem("neo_bases", JSON.stringify([{ rev, s }, ...bases().filter(b => b.rev !== rev)].slice(0, 4))); } catch (_) { quitarClave("neo_bases"); } };
+// "_v" es la lista de versiones que ya están dentro del archivo. Si dos equipos suben a la vez, uno tapa al otro:
+// el tapado no encuentra su versión en la lista, usa una base anterior y vuelve a sumar lo suyo
+const sincronizarG = () => { if (!copia() || !permisoG() || !S.listo) return Promise.resolve(); return copiando ||= pasadaG().then(() => { falloG = ""; }, e => { falloG = e.message; }).finally(() => { copiando = null; verCopia(); }); };
+async function pasadaG(modo = "") {
+  const c = copia() || {};
   let h = c.id && await api(`${DRIVE}/${encodeURIComponent(c.id)}?fields=${CAMPOS_G}`);
-  if (h && h.trashed) h = null;
-  if (h && h.modifiedTime !== c.mod && !pisar) { enGuarda("neo_copia", { ...c, choque: h.modifiedTime }, localStorage); return "choque"; }
-  const n = await api(`${SUBIR}${h ? "/" + encodeURIComponent(h.id) : ""}?uploadType=multipart&fields=${CAMPOS_G}`, { method: h ? "PATCH" : "POST", headers: { "Content-Type": "multipart/related; boundary=" + sep }, body: new Blob([`--${sep}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(h ? {} : { name: "NEO · respaldo (no borrar).json", mimeType: "application/json", appProperties: { neo: "respaldo" } })}\r\n--${sep}\r\nContent-Type: application/json\r\n\r\n`, texto, `\r\n--${sep}--`]) });
-  if (!n) throw new Error("No encontré el respaldo en tu Drive. Prueba de nuevo.");
-  enGuarda("neo_copia", { id: n.id, mod: n.modifiedTime, fecha: Date.now(), cuenta: c.cuenta || "" }, localStorage);
+  if (!h || h.trashed) h = await buscarCopia();
+  if (h && h.modifiedTime === c.mod && !sinCopiar() && !modo) return;
+  if (ocupadoG() && !modo) { clearTimeout(tCopia); tCopia = setTimeout(sincronizarG, 4000); return; }
+  const r = h && modo !== "pisar" ? await leerCopia(h) : null;
+  if (ocupadoG() && !modo) { clearTimeout(tCopia); tCopia = setTimeout(sincronizarG, 4000); return; }
+  // Desde aquí hasta subir no hay esperas: nada puede cambiar a la mitad
+  const antesS = JSON.stringify(S); let final = S, v = [];
+  if (r) {
+    // Los respaldos de la versión anterior no traen lista: si nadie más escribió, lo de Google es la última versión de este equipo
+    const b = bases().find(b => r.v.includes(b.rev)) || (c.mod && c.mod === h.modifiedTime ? { s: r.s } : null), mio = b ? S : primeraVezJ(S, r.s);
+    v = r.v; final = juntar(b && b.s, mio, r.s);
+    if (r.v.length) guardarBase(r.v[r.v.length - 1], r.s);
+    if (!igualJ(final, S)) { S = final; antes = ""; localStorage.setItem("neo", JSON.stringify(S)); if (!$("#hoja").open) pintar(); } else final = S;
+  }
+  const texto = JSON.stringify(final);
+  if (!r || !igualJ(final, r.s) || !v.length) {
+    const rev = nid(), sep = "neo" + crypto.randomUUID(), cuerpo = JSON.stringify({ ...final, _v: [...v.slice(-60), rev] });
+    const n = await api(`${SUBIR}${h ? "/" + encodeURIComponent(h.id) : ""}?uploadType=multipart&fields=${CAMPOS_G}`, { method: h ? "PATCH" : "POST", headers: { "Content-Type": "multipart/related; boundary=" + sep }, body: new Blob([`--${sep}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(h ? {} : { name: "NEO · respaldo (no borrar).json", mimeType: "application/json", appProperties: { neo: "respaldo" } })}\r\n--${sep}\r\nContent-Type: application/json\r\n\r\n`, cuerpo, `\r\n--${sep}--`]) }).catch(e => { enGuarda("neo_sucio", 1, localStorage); throw e; });
+    if (!n) { enGuarda("neo_sucio", 1, localStorage); throw new Error("No encontré el respaldo en tu Drive. Se intentará otra vez."); }
+    guardarBase(rev, JSON.parse(texto)); h = n;
+  }
+  if (!copia() && !modo) return;  // se desconectó mientras subía
+  fijarCopia({ id: h.id, mod: h.modifiedTime, fecha: Date.now(), choque: undefined });
   if (JSON.stringify(S) === texto) quitarClave("neo_sucio"); else porCopiar();
-  return "bien";
 }
 const cuandoG = f => new Date(f).toLocaleString("es-PE", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", hour12: false });
-const explicaG = { copia: "Tus gastos, entrenamientos y cursos se guardarán en un archivo de tu propio Drive y se actualizarán solos.", restaurar: "Elige la misma cuenta de Google que usabas en tu otro celular." };
-// modo: "copia" activa o actualiza el respaldo, "restaurar" trae lo guardado y "pisar" reemplaza lo de Google
+const explicaG = { copia: "Tus gastos, entrenamientos y cursos se guardarán en un archivo de tu propio Drive. Si haces lo mismo en tu otro equipo con la misma cuenta, los dos mostrarán lo mismo.", restaurar: "Elige la misma cuenta de Google que usas en tu otro equipo." };
+// modo: "copia" conecta o actualiza, "juntar" suma los dos equipos, "restaurar" trae lo guardado y "pisar" reemplaza lo de Google
 async function respaldoG(modo) {
   if (ocupadaG) return;
   if (!GOOGLE || !enWeb) return tira("Aquí no se puede conectar con Google. Abre NEO desde su página.");
-  if (!permisoG()) return hoja(modo.startsWith("restaurar") ? "Traer mis datos de Google" : "Respaldo automático", `<p class="p" style="margin-top:14px">${explicaG[modo] || explicaG.copia}<br><br>Google te pedirá permiso. NEO solo puede ver los archivos que él mismo creó, nada más de tu Drive.</p>`, () => { pedirGoogle(modo.startsWith("restaurar") ? "restaurar" : "copia"); }, { boton: "Continuar con Google", extra: S.listo ? "" : '<button type="button" class="b" data-a="empezar">Volver</button>' });
+  if (!permisoG()) return hoja(modo.startsWith("restaurar") ? "Traer mis datos de Google" : "Conectar mis equipos", `<p class="p" style="margin-top:14px">${explicaG[modo] || explicaG.copia}<br><br>Google te pedirá permiso. NEO solo puede ver los archivos que él mismo creó, nada más de tu Drive.</p>`, () => { pedirGoogle(modo.startsWith("restaurar") ? "restaurar" : "copia"); }, { boton: "Continuar con Google", extra: S.listo ? "" : '<button type="button" class="b" data-a="empezar">Volver</button>' });
   ocupadaG = true;
   hoja("Un momento", '<p class="p cen" style="margin-top:14px">Hablando con Google...</p>', null);
   try {
+    if (copiando) await copiando;
     const c = copia(), h = modo === "pisar" ? null : await buscarCopia();
     if (modo.startsWith("restaurar")) {
       if (!h) return hoja("No hay respaldo ahí", '<p class="p" style="margin-top:14px">Esa cuenta de Google no tiene un respaldo de NEO. Quizá usaste otra cuenta.</p>', null, { extra: '<button type="button" class="b pri" data-a="otraCuenta">Probar con otra cuenta</button>' + (S.listo ? "" : '<button type="button" class="b" data-a="empezar">Empezar de cero</button>') });
-      if (S.listo && modo !== "restaurarYa") return hoja("¿Traer el respaldo?", `<p class="p" style="margin-top:14px">Es del ${esc(cuandoG(h.modifiedTime))}. Reemplaza todo lo que hay ahora en este celular.</p>`, null, { extra: '<button type="button" class="b pri" data-a="respaldoG" data-m="restaurarYa">Sí, traerlo</button><button type="button" class="b" data-a="cerrar">No</button>' });
-      const d = await api(`${DRIVE}/${encodeURIComponent(h.id)}?alt=media`);
-      let n; try { n = revisarRespaldo(JSON.stringify(d)); } catch (err) { throw new Error("El respaldo no se pudo leer: " + err.message + "."); }
-      cerrar(); cambio(() => { S = n; }, "¡Listo! Tus datos ya están aquí.", false); antes = "";
+      if (S.listo && modo !== "restaurarYa") return hoja("¿Traer el respaldo?", `<p class="p" style="margin-top:14px">Es del ${esc(cuandoG(h.modifiedTime))}. Reemplaza todo lo que hay ahora en este equipo.</p>`, null, { extra: '<button type="button" class="b pri" data-a="respaldoG" data-m="restaurarYa">Sí, traerlo</button><button type="button" class="b" data-a="cerrar">No</button>' });
+      const r = await leerCopia(h);
+      cerrar(); quitarClave("neo_copia"); cambio(() => { S = r.s; }, "¡Listo! Tus datos ya están aquí.", false); antes = "";
+      quitarClave("neo_bases"); if (r.v.length) guardarBase(r.v[r.v.length - 1], r.s);
       enGuarda("neo_copia", { id: h.id, mod: h.modifiedTime, fecha: Date.parse(h.modifiedTime), cuenta: "" }, localStorage); quitarClave("neo_sucio"); clearTimeout(tCopia);
     } else {
-      if (h && modo !== "pisar" && !(c && c.id === h.id && c.mod === h.modifiedTime)) return hoja("Ya hay un respaldo en Google", `<p class="p" style="margin-top:14px">Es del ${esc(cuandoG(h.modifiedTime))}. ¿Con cuál te quedas?<br><br>El otro se reemplaza.</p>`, null, { extra: '<button type="button" class="b pri" data-a="respaldoG" data-m="restaurarYa">El de Google</button><button type="button" class="b" data-a="respaldoG" data-m="pisar">El de este celular</button>' });
-      if (modo === "pisar" && !(c && c.id)) { const v = await buscarCopia(); if (v) enGuarda("neo_copia", { id: v.id, mod: v.modifiedTime }, localStorage); }
-      await subirCopia(true); cerrar(); pintar(); tira("Respaldo guardado en tu Google Drive.");
+      if (h && !c && modo === "copia" && S.listo) return hoja("Ya hay datos en Google", `<p class="p" style="margin-top:14px">Son del ${esc(cuandoG(h.modifiedTime))}. Lo mejor es juntarlos con los de este equipo: no se borra nada.<br><br>Si en los dos pusiste cuánto dinero tenías al empezar, se usa el de Google. Revisa tu saldo al final.</p>`, null, { extra: '<button type="button" class="b pri" data-a="respaldoG" data-m="juntar">Juntar los dos</button><button type="button" class="b" data-a="respaldoG" data-m="restaurarYa">Usar solo los de Google</button><button type="button" class="b" data-a="respaldoG" data-m="pisar">Usar solo los de este equipo</button>' });
+      if (modo === "pisar") { const v = await buscarCopia(); if (v) fijarCopia({ id: v.id }); }
+      await pasadaG(modo); cerrar(); pintar(); tira(modo === "juntar" ? "Listo: ya están juntos los datos de tus dos equipos." : "Todo está al día en tu Google Drive.");
     }
     // La cuenta sirve para renovar el permiso sin volver a preguntar cuál es
     const q = await api("https://www.googleapis.com/drive/v3/about?fields=user(emailAddress)").catch(() => null);
-    if (q && q.user && copia()) enGuarda("neo_copia", { ...copia(), cuenta: q.user.emailAddress || "" }, localStorage);
-    pintar();
+    if (q && q.user && copia()) fijarCopia({ cuenta: q.user.emailAddress || "", pausa: false });
+    falloG = ""; pintar();
   } catch (err) {
     if (err.permiso) { ocupadaG = false; return respaldoG(modo); }
     hoja("No se pudo", `<p class="p" style="margin-top:14px">${esc(err.message)}</p>`, null, { extra: `<button type="button" class="b pri" data-a="respaldoG" data-m="${modo}">Probar otra vez</button>` + (S.listo ? "" : '<button type="button" class="b" data-a="empezar">Empezar de cero</button>') });
   } finally { ocupadaG = false; }
 }
-// El permiso de Google dura una hora. Una vez al día, al abrir la app con cambios sin respaldar, se renueva solo: va a Google y vuelve
-const porCopiarSiFalta = () => { if (sinCopiar()) porCopiar(); };
+// El permiso de Google dura una hora. Al abrir la app se renueva solo: va a Google y vuelve
 let tocado = false;
 addEventListener("pointerdown", () => { tocado = true; }, { once: true }); addEventListener("keydown", () => { tocado = true; }, { once: true });
 async function renovarSolo() {
   const c = copia();
-  if (!c || !c.cuenta || c.choque || !sinCopiar() || !enWeb || !GOOGLE || !S.listo) return;
-  if (permisoG()) return porCopiar();
-  if (!navigator.onLine || document.hidden || Date.now() - (deGuarda("neo_intento", localStorage) || 0) < 20 * 36e5) return;
+  if (!c || !enWeb || !GOOGLE || !S.listo) return;
+  if (permisoG()) return sincronizarG();
+  if (c.pausa || !c.cuenta || !navigator.onLine || document.hidden || Date.now() - (deGuarda("neo_intento", localStorage) || 0) < 5 * 60000) return;
   // Primero se comprueba que hay internet de verdad, para no dejar a la persona en una página de error
   try { await fetch("https://www.googleapis.com/discovery/v1/apis/drive/v3/rest?fields=id", { signal: AbortSignal.timeout(3000) }); } catch (_) { return; }
   if (tocado || $("#hoja").open || document.hidden) return;
   enGuarda("neo_intento", Date.now(), localStorage); pedirGoogle("auto");
 }
+// Con la app a la vista se mira cada 30 segundos si el otro equipo cambió algo
+setInterval(() => { if (!document.hidden && !ocupadaG) sincronizarG(); }, 30000);
+document.addEventListener("visibilitychange", () => { if (!ocupadaG && (!document.hidden || sinCopiar())) sincronizarG(); });
+addEventListener("online", () => { if (!ocupadaG) sincronizarG(); });
 const cajaRespaldo = () => {
-  const c = copia(), viejo = c && sinCopiar() && Date.now() - c.fecha > 3 * 864e5;
-  return !c ? ["", "Guarda todo en tu Google Drive y se actualiza solo. Si cambias de celular, abres NEO, eliges tu cuenta y vuelve todo.", "Activar respaldo automático"] : c.choque ? ["mal", "Otro celular guardó datos en tu respaldo. Elige con cuál te quedas; mientras tanto no se cambia nada.", "Elegir"] : viejo ? ["mal", `El último respaldo es del ${cuandoG(c.fecha)}. Toca el botón para ponerlo al día.`, "Respaldar ahora"] : ["fin", `Activado. Último respaldo: ${cuandoG(c.fecha)}.${sinCopiar() ? " Hay cambios nuevos que se guardarán pronto." : ""}`, "Respaldar ahora"];
+  const c = copia(), falta = c && !permisoG(), viejo = c && falta && sinCopiar() && (c.pausa || Date.now() - c.fecha > 3 * 864e5), cu = c && c.cuenta ? ` con ${c.cuenta}` : "", ult = c && c.fecha ? ` Última vez: ${cuandoG(c.fecha)}.` : "";
+  return !c ? ["", "Conecta tu celular y tu laptop con la misma cuenta de Google: lo que anotes en uno aparece en el otro. También es tu respaldo si cambias de celular.", "Conectar con Google"] : viejo || falta && c.pausa ? ["mal", `Google pide que vuelvas a conectar.${ult} Lo que anotes se guarda aquí mientras tanto.`, "Reconectar"] : ["fin", `Conectado${cu}.${ult}${falloG ? " " + falloG : sinCopiar() ? " Hay cambios que se guardarán pronto." : ""}`, "Actualizar ahora"];
 };
 
 const $ = s => document.querySelector(s), esc = t => String(t ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
@@ -947,7 +1054,7 @@ const V = {
     const pr = S.pend.filter(x => !x.hecho && x.fecha >= hoy).sort((a, b) => a.fecha.localeCompare(b.fecha))[0], g = RUTINAS[claveGym(S, hoy)][0];
     const mod = (k, t, d, c) => `<button class="p neon mod" style="--c:var(--${c})" data-ir="${k}"><span class="ic">${ic(c, 26)}</span><b>${t}</b><small>${esc(d)}</small></button>`;
     return cab(S.nombre ? "Hola, " + S.nombre : "Hola", "", `<button class="red" data-ir="ajustes" aria-label="Ajustes">${ic("aju")}</button>`) + (guarda ? "" : `<div class="p" style="border-color:var(--mal)">Aquí no se puede guardar. Abre el archivo con Chrome.</div>`) +
-      (enWeb && instalador && !instalada ? `<button class="b pri" style="margin-bottom:12px" data-a="instalar">Instalar app</button>` : "") + `${copia() && cajaRespaldo()[0] === "mal" ? `<button class="fila" style="--c:var(--mal)" data-ir="ajustes"><span class="ic">${ic("des", 22)}</span><span class="x"><b>Revisa tu respaldo</b><small>Toca para ponerlo al día</small></span>${ic("sig", 18)}</button>` : ""}<div class="p neon heroe"><button class="bot" data-a="robot" aria-label="Pedir ánimo al robot">${ROBOT}</button><div><div class="globo" role="status">${esc(f[nFrase % f.length])}</div><b>Nivel ${n.n}</b>${barra(n.resto / POR_NIVEL * 100, "", "xp")}<small>${POR_NIVEL - n.resto} puntos para subir</small><div class="chips" style="margin-top:8px"><span class="chip">${ic("fue", 16)} ${r} día${r === 1 ? "" : "s"}</span><span class="chip">${ic("est", 16)} ${n.total}</span></div></div></div>
+      (enWeb && instalador && !instalada ? `<button class="b pri" style="margin-bottom:12px" data-a="instalar">Instalar app</button>` : "") + `${copia() && cajaRespaldo()[0] === "mal" ? `<button class="fila" style="--c:var(--mal)" data-ir="ajustes"><span class="ic">${ic("des", 22)}</span><span class="x"><b>Reconecta tus equipos</b><small>Google pide que entres otra vez</small></span>${ic("sig", 18)}</button>` : ""}<div class="p neon heroe"><button class="bot" data-a="robot" aria-label="Pedir ánimo al robot">${ROBOT}</button><div><div class="globo" role="status">${esc(f[nFrase % f.length])}</div><b>Nivel ${n.n}</b>${barra(n.resto / POR_NIVEL * 100, "", "xp")}<small>${POR_NIVEL - n.resto} puntos para subir</small><div class="chips" style="margin-top:8px"><span class="chip">${ic("fue", 16)} ${r} día${r === 1 ? "" : "s"}</span><span class="chip">${ic("est", 16)} ${n.total}</span></div></div></div>
       <div class="dos">${mod("finanzas", "Finanzas", gasto ? soles(gasto) + " este mes" : "Anota tu primer gasto", "fin")}${mod("dia", "Rumbo", l.length ? `${h} de ${l.length} hoy` : "Arma tu día", "rum")}${mod("ejercicios", "Ejercicios", "Hoy: " + g, "eje")}${mod("uni", "Universidad", pr ? faltan(pr.fecha) + ": " + pr.titulo : "Sin entregas anotadas", "uni")}</div>
       ${[6, 0].includes(diaSem(hoy)) ? `<button class="fila" style="--c:#ffd23f;margin-top:12px" data-a="resumen" data-l="${diaSem(hoy) ? lunesDe(hoy) : sumar(hoy, -7)}"><span class="ic">${ic("gra", 22)}</span><span class="x"><b>Resumen de tu semana</b><small>Gastos, entrenamientos y lo que faltó</small></span>${ic("sig", 18)}</button>` : ""}<h2>${ic("rum", 18)} Lo de hoy</h2>${l.length ? l.map(a => filaAct(a, hoy)).join("") : `<div class="p vac">Hoy no tienes actividades.<div class="bs"><button class="b pri" style="--c:var(--rum)" data-a="edAct">${ic("mas")} Agregar una</button></div></div>`}`;
   },
@@ -958,7 +1065,7 @@ const V = {
   },
   finanzas() {
     const t = sub.fin || "anotar", mes = delMes(S, mesVer), gas = mes.filter(m => !m.ingreso), suma = l => l.reduce((a, m) => a + m.monto, 0);
-    let h = cab("Finanzas", "inicio") + tabs("fin", [["anotar", "Anotar"], ["mes", "Mes"], ["fijos", "Fijos"], ["ahorros", "Ahorros"], ["deudas", "Deudas"]]);
+    let h = cab("Finanzas", "inicio") + tabs("fin", [["anotar", "Anotar"], ["mes", "Mes"], ["buscar", "Buscar"], ["fijos", "Fijos"], ["ahorros", "Ahorros"], ["deudas", "Deudas"]]);
     if (t === "anotar") {
       const l = [...S.movs].sort((a, b) => b.fecha.localeCompare(a.fecha) || b.id.localeCompare(a.id)).slice(0, 8);
       h += `<div class="p neon cen"><small>Tienes</small><div class="num">${soles(saldo(S))}</div><button class="chip" data-a="saldoIni" style="min-height:36px">Corregir saldo</button></div>
@@ -972,6 +1079,11 @@ const V = {
       <button class="b pri" data-a="hojaG">${ic("fin", 20)} Abrir en Google Sheets</button><p class="g" style="margin:8px 0 14px">Abre tu hoja en internet con el dashboard, todos tus movimientos, ahorros y deudas. Cada vez que pulsas, se actualiza la misma hoja.</p>
       <div class="p"><small>Toca una categoría para ponerle un límite al mes</small>${CATS.map(c => { const s = suma(gas.filter(x => x.cat === c.id)), li = S.limites[c.id], pasa = li && s > li; return `<button style="display:block;width:100%;padding:9px 0;min-height:44px" data-a="limite" data-c="${c.id}"><span class="fx"><span class="x">${c.nombre}</span><b style="${pasa ? "color:var(--mal)" : ""}">${soles(s)}${li ? " de " + soles(li) : ""}</b></span>${barra(s / (li || max) * 100, pasa ? "var(--mal)" : c.color)}${pasa ? `<small style="color:var(--mal)">Te pasaste por ${soles(s - li)}</small>` : ""}</button>`; }).join("")}</div>
       <h2>Movimientos del mes</h2>${mes.length ? [...mes].sort((x, y) => y.fecha.localeCompare(x.fecha)).map(filaMov).join("") : '<div class="p vac">Nada este mes.</div>'}`;
+    } else if (t === "buscar") {
+      const q = sub.buscaMov || "", l = q.trim() ? buscarMovs(S, q) : [], ga = l.filter(m => !m.ingreso), en = l.filter(m => m.ingreso), meses = [...new Set(l.map(m => m.fecha.slice(0, 7)))].slice(0, 12), n = suma(ga) || suma(en), mx = Math.max(1, ...meses.map(f => suma((ga.length ? ga : en).filter(m => m.fecha.startsWith(f)))));
+      h += `<div class="p"><label for="buscaMov" style="margin-top:0">¿Qué quieres buscar?</label><input id="buscaMov" autocomplete="off" placeholder="taxi, comida, enero..." value="${esc(q)}"></div>` + (!q.trim() ? '<div class="p vac">Escribe una palabra y verás cuánto sumó en total.</div>' : !l.length ? '<div class="p vac">No encontré nada con eso.</div>' :
+        `<div class="p neon cen"><small>${ga.length ? "Gastaste en total" : "Ingresó en total"}</small><div class="num">${soles(n)}</div><small>${l.length} ${l.length === 1 ? "movimiento" : "movimientos"}${ga.length && en.length ? ` · ingresó ${soles(suma(en))}` : ""}</small></div>
+        ${meses.length > 1 ? `<div class="p">${meses.map(f => { const x = suma((ga.length ? ga : en).filter(m => m.fecha.startsWith(f))); return `<div class="fx"><span class="x">${MESES[+f.slice(5) - 1]} ${f.slice(0, 4)}</span><b>${soles(x)}</b></div>${barra(x / mx * 100)}`; }).join("")}</div>` : ""}${l.slice(0, 60).map(filaMov).join("")}${l.length > 60 ? `<p class="g cen">Se muestran los 60 más recientes. El total cuenta todos.</p>` : ""}`);
     } else if (t === "fijos") {
       const cada = f => f.dias.length ? f.dias.length === 7 ? "Todos los días" : f.dias.map(i => DIAS[i]).join(", ") : `El ${f.dia} de cada mes`;
       h += `<p class="g" style="margin-bottom:12px">Lo que pagas siempre, se anota solo el día que toca. Si por un tiempo no lo gastas, ponlo en pausa.</p>${S.fijos.map(f => { const c = CATS.find(c => c.id === f.cat) || { color: "var(--fin)", icono: "mas" }; return `<div class="fila" style="--c:${c.color};${f.pausa ? "opacity:.6" : ""}"><span class="ic">${ic(c.icono, 21)}</span><button class="x" data-a="edFijo" data-id="${f.id}"><b>${esc(f.motivo)} · ${soles(f.monto)}</b><small>${f.pausa ? "En pausa" : cada(f)}</small></button><button class="chip" style="min-height:44px" data-a="pausa" data-id="${f.id}">${f.pausa ? "Reanudar" : "Pausar"}</button></div>`; }).join("") || '<div class="p vac">Todavía no tienes gastos fijos.</div>'}<button class="b pri" data-a="edFijo">${ic("mas")} Nuevo gasto fijo</button>`;
@@ -1027,9 +1139,9 @@ const V = {
   ajustes() {
     return cab("Ajustes", "inicio") + `<form class="p" data-f="nombre"><label for="nom" style="margin-top:0">¿Cómo te llamo?</label><div class="fx"><input id="nom" name="n" value="${esc(S.nombre)}" maxlength="24"><button class="b pri" style="width:auto">Guardar</button></div></form>
     ${enWeb && !instalada ? `<div class="p neon"><b>Tener NEO como app</b><p class="g" style="margin-top:6px">Con su ícono y abre sin internet.</p><div class="bs"><button class="b pri" data-a="instalar">Instalar app</button></div></div>` : ""}<div class="p"><b>Recordatorios</b><p class="g" style="margin:6px 0">Se crean en Google Calendar y suenan aunque la app esté cerrada. Se abre ya lleno: solo pulsa Guardar. Si luego cambias la hora aquí, cámbiala también allá.</p><div class="bs"><button class="b" data-a="calManana">${ic("cam", 20)} Resumen cada mañana</button></div><div class="bs"><button class="b" data-a="calDomingo">${ic("cam", 20)} Resumen del domingo</button></div>${S.acts.filter(a => a.hora && !a.fecha && !a.hasta).map(a => `<div class="bs"><button class="b" data-a="calAct" data-id="${a.id}">${ic("cam", 20)} ${esc(a.nombre)} ${a.hora}</button></div>`).join("")}</div>
-    <div class="p neon" style="--c:${{ mal: "var(--mal)", fin: "var(--fin)" }[cajaRespaldo()[0]] || "var(--ac)"}"><b>Respaldo automático</b><p class="g" style="margin:6px 0">${esc(cajaRespaldo()[1])}</p><div class="bs"><button class="b pri" data-a="respaldoG" data-m="copia">${cajaRespaldo()[2]}</button></div>${copia() ? '<div class="bs"><button class="b" data-a="apagarG">Desactivar</button></div>' : '<div class="bs"><button class="b" data-a="respaldoG" data-m="restaurar">Traer mis datos de Google</button></div>'}</div>
+    <div class="p neon" style="--c:${{ mal: "var(--mal)", fin: "var(--fin)" }[cajaRespaldo()[0]] || "var(--ac)"}"><b>Mi celular y mi laptop</b><p class="g" style="margin:6px 0">${esc(cajaRespaldo()[1])}</p><div class="bs"><button class="b pri" data-a="respaldoG" data-m="copia">${cajaRespaldo()[2]}</button></div>${copia() ? '<div class="bs"><button class="b" data-a="apagarG">Desconectar</button></div>' : '<div class="bs"><button class="b" data-a="respaldoG" data-m="restaurar">Traer mis datos de Google</button></div>'}</div>
     <div class="p"><b>Copia en un archivo</b><p class="g" style="margin:6px 0">Otra forma, sin Google: guarda un archivo en tu celular y recupéralo cuando quieras.</p><div class="bs"><button class="b pri" data-a="respaldo">Guardar respaldo</button><button class="b" data-a="recuperar">Recuperar</button></div></div>
-    <div class="p"><b>Empezar de cero</b><div class="bs"><button class="b mal" data-a="cero">Borrar todos mis datos</button></div></div><p class="g cen">NEO · versión 3</p>`;
+    <div class="p"><b>Empezar de cero</b><div class="bs"><button class="b mal" data-a="cero">Borrar todos mis datos</button></div></div><p class="g cen">NEO · versión 4</p>`;
   },
 };
 const filaMov = m => { const c = CATS.find(c => c.id === m.cat) || { nombre: "Ingreso", color: "var(--fin)", icono: "mas" }; return `<button class="fila" style="--c:${c.color}" data-a="edMov" data-id="${m.id}"><span class="ic">${ic(c.icono, 21)}</span><span class="x"><b>${esc(m.motivo || c.nombre)}</b><small>${c.nombre} · ${fechaBonita(m.fecha)}</small></span><b style="${m.ingreso ? "color:var(--fin)" : ""}">${m.ingreso ? "+" : "-"}${soles(m.monto)}</b></button>`; };
@@ -1047,12 +1159,14 @@ function cuerpo(g) {
 
 // ---------- Moverse por la app: el botón Atrás del celular también funciona ----------
 const ruta = () => V[location.hash.slice(1)] ? location.hash.slice(1) : "inicio";
-const NAV = [["inicio", "cas", "Inicio"], ["dia", "rum", "Mi día"], ["avance", "gra", "Avance"]], TONO = { inicio: "ac", dia: "rum", finanzas: "fin", ejercicios: "eje", uni: "uni", avance: "ac", ajustes: "ac" };
+// Las de "pc" solo salen en la barra lateral de la laptop
+const NAV = [["inicio", "cas", "Inicio"], ["dia", "rum", "Mi día"], ["finanzas", "fin", "Finanzas", "pc"], ["ejercicios", "eje", "Ejercicios", "pc"], ["uni", "uni", "Universidad", "pc"], ["avance", "gra", "Avance"], ["ajustes", "aju", "Ajustes", "pc"]], TONO = { inicio: "ac", dia: "rum", finanzas: "fin", ejercicios: "eje", uni: "uni", avance: "ac", ajustes: "ac" };
 function pintar() {
   const r = ruta();
+  document.body.dataset.r = r;
   document.body.style.setProperty("--c", `var(--${TONO[r]})`);
   $("#app").innerHTML = V[r]();
-  $("nav").innerHTML = NAV.map(([k, i, t]) => `<button class="${r === k ? "on" : ""}" data-ir="${k}" ${r === k ? 'aria-current="page"' : ""}>${ic(i)}${t}</button>`).join("");
+  $("nav").innerHTML = NAV.map(([k, i, t, pc = ""]) => `<button class="${pc} ${r === k ? "on" : ""}" data-ir="${k}" ${r === k ? 'aria-current="page"' : ""}>${ic(i)}${t}</button>`).join("");
 }
 const ir = k => { if (ruta() === k) pintar(); else location.hash = k; scrollTo(0, 0); };
 addEventListener("hashchange", () => { cerrar(); pintar(); scrollTo(0, 0); });
@@ -1215,8 +1329,8 @@ const A = {
     try { r.start(); } catch (_) { no(); }
   },
   hojaG: d => { abrirHoja(d.m || ""); },
-  respaldoG: d => { respaldoG(d.m); }, otraCuenta: () => { try { sessionStorage.removeItem("neo_google"); } catch (_) {} respaldoG("restaurar"); }, empezar: () => bienvenida(),
-  apagarG: () => hoja("¿Desactivar el respaldo?", '<p class="p" style="margin-top:14px">Tus cambios nuevos ya no se guardarán en Google. Lo que ya está en tu Drive no se borra.</p>', () => { ["neo_copia", "neo_sucio", "neo_intento"].forEach(quitarClave); pintar(); }, { boton: "Sí, desactivar" }),
+  respaldoG: d => { respaldoG(d.m); }, otraCuenta: () => { quitarClave("neo_google"); respaldoG("restaurar"); }, empezar: () => bienvenida(),
+  apagarG: () => hoja("¿Desconectar este equipo?", '<p class="p" style="margin-top:14px">Lo que anotes aquí ya no pasará a tu otro equipo ni a Google. Tus datos se quedan en este equipo y en tu Drive.</p>', () => { [...CLAVES_G, "neo_intento"].forEach(quitarClave); clearTimeout(tCopia); pintar(); }, { boton: "Sí, desconectar" }),
   edFijo: d => {
     const x = S.fijos.find(x => x.id === d.id) || { dias: [] }, sem = !!x.dias.length; editando = x.id;
     hoja(x.id ? "Editar gasto fijo" : "Nuevo gasto fijo", campo("motivo", "¿Qué es?", x.motivo || "", 'maxlength="60" placeholder="Pasajes, gym, plan del celular..."') + campo("monto", "Monto en soles cada vez", x.monto ? x.monto / 100 : "", MONTO) + lista("cat", "Categoría", [...CATS.map(c => [c.id, c.nombre]), ["ingreso", "Es un ingreso"]], x.cat || "transporte") +
@@ -1321,7 +1435,7 @@ const A = {
   tengo: () => hoja("Traer mis datos", '<p class="g" style="margin-top:10px">¿Dónde está tu respaldo?</p>', null, { extra: '<button type="button" class="b pri" data-a="respaldoG" data-m="restaurar">En Google</button><button type="button" class="b" data-a="recuperar">En un archivo</button><button type="button" class="b" data-a="empezar">Volver</button>' }),
   calAct: d => { const a = S.acts.find(a => a.id === d.id); open(enlaceCalendario(a.nombre, a.dias, a.hora, a.min, hoy), "_blank", "noopener"); },
   respaldo: respaldar, recuperar: () => elegirArchivo(".json,application/json", t => { const n = revisarRespaldo(t); cerrar(); cambio(() => { S = n; }, "Respaldo recuperado."); }),
-  cero: () => hoja("¿Borrar todo?", '<p>Se borran tus gastos, actividades, entrenamientos y cursos de este celular. Sin un respaldo, no se pueden recuperar. Si tienes uno en Google, ese no se borra.</p>', () => { ["neo_copia", "neo_sucio", "neo_intento"].forEach(quitarClave); S = VACIO(); antes = ""; guardar(); ir("inicio"); bienvenida(); }, { boton: "Sí, borrar todo", extra: '<button type="button" class="b" data-a="cerrar">No</button>' }),
+  cero: () => hoja("¿Borrar todo?", '<p>Se borran tus gastos, actividades, entrenamientos y cursos de este equipo, y se desconecta. Sin un respaldo, no se pueden recuperar. Lo que está en Google y en tu otro equipo no se borra.</p>', () => { [...CLAVES_G, "neo_intento"].forEach(quitarClave); clearTimeout(tCopia); S = VACIO(); antes = ""; guardar(); ir("inicio"); bienvenida(); }, { boton: "Sí, borrar todo", extra: '<button type="button" class="b" data-a="cerrar">No</button>' }),
 };
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-a],[data-ir]");
@@ -1339,8 +1453,8 @@ document.addEventListener("submit", e => {
 });
 document.addEventListener("input", e => {
   if (e.target.id === "c_quien") return verQuienes();
-  if (e.target.id !== "busca") return;
-  const p = e.target.selectionStart; sub.busca = e.target.value; pintar(); $("#busca").focus(); $("#busca").setSelectionRange(p, p);
+  const id = e.target.id; if (id !== "busca" && id !== "buscaMov") return;
+  const p = e.target.selectionStart; sub[id] = e.target.value; pintar(); $("#" + id).focus(); $("#" + id).setSelectionRange(p, p);
 });
 
 function bienvenida() {
@@ -1364,6 +1478,6 @@ ponerFijos();
 if (vueltaG && vueltaG.para === "hoja") sub.fin = "mes";
 pintar();
 if (!S.listo && !(vueltaG && vueltaG.bien && vueltaG.para === "restaurar")) bienvenida();
-if (vueltaG && vueltaG.para !== "auto") { if (!vueltaG.bien) tira("Google no dio el permiso. Puedes intentarlo otra vez."); else if (vueltaG.para !== "hoja") respaldoG(vueltaG.para); else if (S.listo) { abrirHoja(); porCopiarSiFalta(); } } else if (vueltaG && vueltaG.bien) porCopiarSiFalta(); else renovarSolo();
+if (vueltaG && vueltaG.para !== "auto") { if (!vueltaG.bien) tira("Google no dio el permiso. Puedes intentarlo otra vez."); else if (vueltaG.para !== "hoja") respaldoG(vueltaG.para); else if (S.listo) { abrirHoja(); } } else renovarSolo();
 try { navigator.storage.persist(); } catch (_) {}
 </script></body></html>
