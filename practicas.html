@@ -270,6 +270,7 @@
   #eSi[hidden], #ePortal[hidden], #oAbrir[hidden], #oHecho[hidden] { display: none; }
   .caja .check.para { left: 4px; right: auto; }
   .fuera { position: absolute; top: 4px; right: 4px; z-index: 1; border: 0; background: none; color: inherit; opacity: .7; font: inherit; font-size: 12px; padding: 8px; cursor: pointer; }
+  .fuera.arriba { position: static; opacity: 1; font-size: 12.5px; font-weight: 600; color: var(--text-muted); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; }
   .fuera:hover, .fuera:focus-visible { opacity: 1; text-decoration: underline; }
   .caja:has(.envio, .porque) { display: flex; flex-direction: column; }
   .caja:has(.envio, .porque) a.card { height: auto; flex: 1; }
@@ -2092,14 +2093,63 @@ function actitudDe(x, dicho) {
 }
 const COMUNES = /^(mantenimiento|instrumentaci|tableros|variadores|neum[aá]tica|hidr[aá]ulica|soldadura|ingl[eé]s|topograf|redacci[oó]n|primeros|toma de|historias|buenas|pruebas|bioseguridad|antropometr|microscop)/i;
 const OBJETIVO = /^(busco|deseo|aspiro|quiero|(tengo|con) (el )?inter[eé]s|mi (objetivo|meta|inter[eé]s|enfoque)|(me encuentro )?interesad[oa]|(asimismo, )?(puedo|podr[ií]a) (aportar|desenvolverme)|asimismo, me gustar[ií]a apoyar|m[aá]s all[aá] de lo t[eé]cnico)/i;
+// Para cada tarea del puesto: con qué se aporta (solo si está en el CV), en qué serviría y qué ayuda a mejorar. El 1 final vale para cualquier carrera
+const APORTES = [
+  [/planos electric/, "AutoCAD, EPLAN, CADe SIMU", "leer y actualizar diagramas eléctricos", "el orden de los planos eléctricos"],
+  [/planos/, "AutoCAD, SolidWorks, Inventor, EPLAN", "elaborar planos y revisar sus medidas", "la precisión de los planos"],
+  [/modelado/, "SolidWorks, Inventor, AutoCAD", "modelar piezas y preparar sus vistas", "la calidad de los diseños"],
+  [/diseno de piezas/, "SolidWorks, Inventor, AutoCAD", "ajustar un diseño según cómo se fabrica", "la calidad de los diseños"],
+  [/metrad|presupuest|costos/, "Excel, AutoCAD, S10", "revisar cantidades y costos", "el control de los costos", 1],
+  [/preventivo|tareas de mantenimiento|mantenimiento de los equipos/, "Tableros eléctricos, Instrumentación, Variadores de frecuencia", "revisar equipos y anotar su estado", "la disponibilidad de los equipos"],
+  [/solucion de fallas/, "Tableros eléctricos, Instrumentación, PLC, Variadores de frecuencia", "ubicar fallas con mediciones y diagramas", "el tiempo de respuesta ante una falla"],
+  [/diagnostico de vehiculos/, "Tableros eléctricos, Instrumentación, Arduino", "revisar sensores y conexiones", "la rapidez de los diagnósticos"],
+  [/sistema electrico/, "Tableros eléctricos, Instrumentación, Arduino", "comprobar circuitos y conexiones", "la confiabilidad del sistema eléctrico"],
+  [/antes de la entrega/, "Instrumentación, Excel", "revisar puntos de control y anotar observaciones", "la calidad de cada entrega"],
+  [/reparacion de equipos mecanicos/, "SolidWorks, Inventor, Tableros eléctricos", "entender cómo va armado un equipo y revisar su parte eléctrica", "la calidad de las reparaciones"],
+  [/equipos medicos|pruebas de funcionamiento/, "Instrumentación, Tableros eléctricos, ESP32", "probar equipos y registrar los resultados", "la seguridad de los equipos médicos"],
+  [/reparacion de equipos/, "Tableros eléctricos, ESP32, Arduino, Instrumentación", "medir circuitos y encontrar el componente que falla", "la calidad de cada reparación"],
+  [/montaje de equipos/, "SolidWorks, AutoCAD, Inventor", "seguir planos de ensamble y comprobar medidas", "el orden y los tiempos de montaje"],
+  [/ensamblaje/, "Tableros eléctricos, Arduino, AutoCAD", "seguir diagramas y probar conexiones", "la calidad del ensamblaje"],
+  [/soldadura/, "AutoCAD, SolidWorks", "interpretar planos y medidas antes de soldar", "los acabados de cada trabajo"],
+  [/fabricacion de piezas/, "Inventor, SolidWorks, AutoCAD", "preparar el modelo y las medidas de cada pieza", "la precisión de las piezas"],
+  [/medicion|calibracion/, "Instrumentación, Excel, MATLAB", "tomar medidas y ordenar los resultados", "la exactitud de las mediciones"],
+  [/instalacion de equipos/, "Tableros eléctricos, Variadores de frecuencia, Instrumentación", "conectar equipos y comprobar que funcionen", "la calidad de las instalaciones"],
+  [/instalaciones electricas|subestac/, "Tableros eléctricos, EPLAN, CADe SIMU, Variadores de frecuencia", "armar tableros y revisar conexiones", "la seguridad de las instalaciones"],
+  [/refrigeracion/, "Tableros eléctricos, Variadores de frecuencia, Instrumentación", "revisar la parte eléctrica y los controles del equipo", "el rendimiento de los equipos de frío"],
+  [/estado de los equipos/, "Instrumentación, Excel, MATLAB", "analizar mediciones para anticipar fallas", "la prevención de fallas"],
+  [/repuestos|inventario|materiales|insumos/, "Excel, Python", "llevar el control de entradas y salidas", "el control de los materiales", 1],
+  [/sistemas de control|puesta en marcha/, "PLC, TIA Portal, P&ID, Variadores de frecuencia", "programar y probar secuencias de control", "la estabilidad de los procesos"],
+  [/supervision de los procesos/, "PLC, P&ID, Instrumentación", "seguir las variables de un proceso", "el control de los procesos"],
+  [/proyectos de automatizacion/, "PLC, TIA Portal, MATLAB, Python", "programar y probar sistemas", "el funcionamiento de los equipos"],
+  [/automatizacion de tareas|inteligencia artificial/, "Python, Excel", "automatizar reportes y tareas repetitivas", "la rapidez del trabajo diario", 1],
+  [/analisis de datos|indicadores|reportes/, "Excel, Python, MATLAB, Power BI, SQL", "ordenar datos y preparar reportes", "la información para tomar decisiones", 1],
+  [/planificacion|seguimiento de los proyectos/, "Excel, MATLAB, MS Project", "organizar el trabajo y dar seguimiento a los plazos", "el cumplimiento de los plazos", 1],
+  [/mejora de los procesos/, "Excel, Python, MATLAB", "analizar tiempos y detectar pérdidas", "la eficiencia de los procesos", 1],
+  [/operacion de las maquinas/, "PLC, Variadores de frecuencia, Instrumentación", "entender los controles y parámetros de una máquina", "el rendimiento de las máquinas"],
+  [/robots|camaras y sensores|pruebas de los sistemas/, "ROS, Python, OpenCV, Arduino", "programar y probar sistemas", "la precisión de los sistemas"],
+  [/diseno de circuitos|pruebas y mediciones/, "ESP32, Arduino, Instrumentación", "probar circuitos y registrar mediciones", "la confiabilidad de los equipos"],
+  [/red$|equipos de red|fibra|averias/, "Python, Excel, Instrumentación", "revisar conexiones y registrar pruebas", "la continuidad del servicio"],
+  [/soporte a los usuarios/, "Python, Excel", "resolver incidencias y dejar registro", "el tiempo de atención a los usuarios", 1],
+  [/inspecciones de seguridad|riesgo|capacitaciones|incidentes|normas de seguridad/, "Excel, Tableros eléctricos", "registrar observaciones y proponer medidas", "la seguridad del personal"],
+  [/clientes|propuestas|licitac|proveedores/, "Excel, AutoCAD, Inglés", "preparar información técnica y propuestas", "la respuesta a los clientes", 1],
+  [/inspecciones|errores|normas de calidad/, "Instrumentación, Excel, SolidWorks", "comprobar medidas y registrar resultados", "la calidad de los productos"],
+  [/practicas/, "Arduino, ESP32, MATLAB", "preparar equipos y guías de práctica", "el uso de los laboratorios"],
+  [/registro|documentacion|informes/, "Excel, AutoCAD", "ordenar la información y mantenerla al día", "el orden de la documentación", 1],
+  [/trabajos en campo/, "AutoCAD, Excel", "tomar datos en campo y ordenarlos", "el avance de los trabajos"]
+];
+const aporteDe = (tarea, meca) => APORTES.find(([r, , , , todas]) => (meca || todas) && r.test(norm(tarea)));
 // Lo que el perfil y la carta dicen de esta vacante: en qué colaborar, con qué aportar y qué ayudar a mejorar
 function cierrePara(x, p, a) {
-  // El área del puesto no se ofrece como un conocimiento más, salvo que sea lo único
-  const todos = String(datos.perfil || "").trim() ? p.afines : p.saberes, otros = todos.filter(s => !/^mantenimiento$/i.test(s) && !(a && tiene(a.foco, s))), usar = (otros.length ? otros : todos).slice(0, 4).map(s => COMUNES.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
-  const que = a ? tareasDe(x, a) : "", actitud = actitudDe(x, a ? que + " " + a.mejora : "");
+  const que = a ? tareasDe(x, a) : "", meca = !!a && AREAS.includes(a), van = que.split(" y en ").map(t => aporteDe(t, meca)).filter(Boolean), [uno, dos = uno] = van;
+  // Primero lo que nombra el aviso, luego lo que sirve para sus tareas y, si falta, lo de su área. El área misma no se ofrece como un conocimiento más
+  const base = String(datos.perfil || "").trim() ? p.afines : p.saberes, sirve = l => l.filter(s => !/^mantenimiento$/i.test(s) && !(a && tiene(a.foco, s)));
+  const aviso = [x.title, x.summary, ...(x.requisitos || []), ...(x.funciones || [])].join(" "), todos = p.saberes, lista = van.flatMap(v => v[1].split(", ")).map(s => todos.find(t => tiene(t, s))).filter(Boolean);
+  const pide = base.filter(s => tiene(aviso, s)), elegidos = sirve([...new Set([...pide.slice(0, 3), ...lista, ...pide, ...(lista.length + pide.length < 2 ? base : [])])]);
+  const usar = (elegidos.length ? elegidos : base).slice(0, 4).sort((a, b) => /^ingl/i.test(a) - /^ingl/i.test(b)).map(s => COMUNES.test(s) ? s[0].toLowerCase() + s.slice(1) : s), mejora = dos ? dos[3] : a ? a.mejora : "los resultados del área";
+  const actitud = actitudDe(x, a ? [que, mejora, uno ? uno[2] : ""].join(" ") : "");
   return [`${a ? "colaborar en " + que : "poner en práctica lo que sé"}${a ? "," : ""} y aprender más a fondo a nivel profesional.`,
-    usar.length ? `Podría aportar con mis conocimientos en ${juntar(usar)}.` : "",
-    `Asimismo, me gustaría apoyar al equipo${actitud ? ", " + actitud : ""} y ayudar a mejorar ${a ? a.mejora : "los resultados del área"}.`];
+    usar.length ? `Podría aportar con mis conocimientos en ${juntar(usar)}${uno ? ", en tareas como " + uno[2] : ""}.` : "",
+    `Asimismo, me gustaría apoyar al equipo${actitud ? ", " + actitud : ""} y ayudar a mejorar ${mejora}.`];
 }
 // Tu CV va igual y en su orden; el interés en la empresa es la última frase. No agrega ningún conocimiento que tu CV no tenga
 function perfilPara(x) {
@@ -2723,6 +2773,7 @@ const check = x => hecho(x) ? `<span class="check">✓ Postulado</span>` : "";
 const fuera = () => leer("radar_fuera", {});
 const descartada = x => clave(x) in fuera() && !hecho(x);
 const botonFuera = x => hecho(x) || descartada(x) ? "" : `<button class="fuera" data-fuera="${esc(clave(x))}" aria-label="No me interesa: ${esc(x.titulo || x.title)}">✕ No me interesa</button>`;
+const arribaFuera = x => hecho(x) ? "" : descartada(x) ? `<button class="fuera arriba" data-recuperar="${esc(clave(x))}">↩ Sí me interesa</button>` : `<button class="fuera arriba" data-fuera="${esc(clave(x))}">✕ No me interesa</button>`;  // dentro del aviso, junto a «Ya postulé»
 const volverFuera = x => `<div class="envio"><button class="btn" data-recuperar="${esc(clave(x))}">↩ Sí me interesa</button></div>`;
 // Al quitar una vacante de la lista se sigue en el mismo lugar; desde el aviso abierto se regresa a la lista
 function quitada(sale) {
@@ -2982,7 +3033,7 @@ function paraTi() {
   return `<div class="card paraTi"><h3>⭐ Las mejores para ti hoy</h3><div class="meta">Según tu carrera, lo que está en tu CV y si aceptan estudiantes. Si marcas una, aparece la siguiente.</div>${cuadros(l, porque, () => 0)}${falta.length ? `<div class="meta" style="margin-top:8px"><strong>Lo que más te piden y no está en tu CV:</strong> ${falta.map(([s, n]) => `${esc(s)} (${n} avisos)`).join(", ")}</div>` : ""}</div>`;
 }
 const tarjeta = (x, i, propia) => `<article class="card"><div>
-  <div class="card-head"><span class="pill">${esc(x.portal)}</span>${"quien" in x ? quien(x) : x.cycle ? `<span class="pill ok">${esc(x.cycle)}</span>` : ""}${"cierre" in x ? plazo(x) + checkPostule(x) + check(x) : propia ? checkPostule(x) + check(x) : x.deadline ? `<span class="pill warn">${esc(x.deadline)}</span>` : ""}${correoDe(x) ? `<span class="pill ok">✉ Se postula por correo</span>` : ""}${!x.area && celularDe(x) ? `<span class="pill ok">💬 Tiene celular o WhatsApp</span>` : ""}</div>
+  <div class="card-head"><span class="pill">${esc(x.portal)}</span>${"quien" in x ? quien(x) : x.cycle ? `<span class="pill ok">${esc(x.cycle)}</span>` : ""}${"cierre" in x ? plazo(x) + checkPostule(x) + check(x) + arribaFuera(x) : propia ? checkPostule(x) + check(x) : x.deadline ? `<span class="pill warn">${esc(x.deadline)}</span>` : ""}${correoDe(x) ? `<span class="pill ok">✉ Se postula por correo</span>` : ""}${!x.area && celularDe(x) ? `<span class="pill ok">💬 Tiene celular o WhatsApp</span>` : ""}</div>
   <h3>${esc(x.title)}</h3><div class="meta">${esc([x.company, x.location || x.area].filter(Boolean).join(" · "))}</div>${detalleAviso(x)}${x.area ? "" : cajaPide(x)}</div>
   <div><div class="contact-box"><strong>Contacto:</strong> ${esc(x.contact || "En el enlace del aviso")}</div>
   <div class="card-actions" style="margin-top:10px">${enlace(x.url) ? `<a class="btn primary" href="${enlace(x.url)}" target="_blank" rel="noopener" data-abre="${esc(clave(x))}">Abrir aviso ↗</a>` : ""}
