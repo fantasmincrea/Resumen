@@ -2147,7 +2147,7 @@ function cartaPara(x) {
   const p = puesto(x), a = areaDe(x), nombre = sinRepetir(p.nombre), [para, aporta, equipo] = cierrePara(x, p, a), soy = String(datos.soy || "").trim().replace(/[.\s]+$/, "");
   const [quien, ...resto] = oraciones(punto(String(datos.perfil || "").trim() || "."));
   const cuento = [soy ? "" : quien, ...resto].filter(o => o.length > 3 && !OBJETIVO.test(o) && !(datos.marca && o.includes(datos.marca.empresa))).join(" ");
-  return [`Estimado equipo de ${p.empresa || "Recursos Humanos"}:`,
+  return ["Estimados,",
     `${datos.nombre ? `Mi nombre es ${datos.nombre}${soy ? " y soy " + soy : ""}. Me` : soy ? `Soy ${soy}. Me` : "Me"} dirijo a ustedes para presentar mi postulación al puesto de ${punto(nombre + (p.empresa ? " en " + p.empresa : ""))}`,
     cuento, `Me interesa este puesto porque quisiera ${para} ${aporta}`.trim(), equipo + " Agradezco su tiempo y quedo a su disposición para una entrevista.",
     ["Atentamente,", datos.nombre].filter(Boolean).join("\n")
