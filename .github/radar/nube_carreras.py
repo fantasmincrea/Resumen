@@ -2,6 +2,7 @@
 
 Deja CARPETA/<carrera>/vacantes.json. Radar pide solo la de la persona, según su CV. La de mecatrónica la hace nube_practicas.py.
 """
+import hashlib
 import json
 import re
 import sys
@@ -13,7 +14,9 @@ from pathlib import Path
 import buscar_avisos as b
 
 AQUI = Path(__file__).resolve().parent
-CARRERAS = json.loads((AQUI / "carreras.json").read_text(encoding="utf-8"))
+_TEXTO = (AQUI / "carreras.json").read_text(encoding="utf-8")
+CARRERAS = json.loads(_TEXTO)
+VERSION = hashlib.md5(_TEXTO.encode("utf-8")).hexdigest()[:10]
 SEGUNDOS = 1500  # lo que no alcance se lee en la siguiente vuelta
 PAGINAS = 3  # de las búsquedas propias de cada carrera; la de "practicante" se recorre entera
 POR_LISTA = 45  # avisos de Prácticas.pe por carrera
@@ -72,6 +75,11 @@ def en_orden(lista: dict[str, str]) -> list[str]:
 
 def buscar(carpeta: Path) -> None:
     antes, estado = cargar(carpeta)
+    if estado.get("version") != VERSION:
+        # Cambiaron las carreras: lo ya leído se reparte de nuevo y lo descartado merece otra mirada
+        for j in antes.values():
+            j["carreras"] = sorted({*j["carreras"], *(i for i in carreras_de(j["title"], j.get("completa", "")) if i != "mecatronica")})
+        estado = {}
     try:
         hace = (datetime.now() - datetime.fromisoformat(estado["fecha"])).total_seconds() / 3600
         if hace < HORAS_ENTRE_VUELTAS and not estado.get("pendientes"):
@@ -186,7 +194,7 @@ def buscar(carpeta: Path) -> None:
         (carpeta / c["id"]).mkdir(parents=True, exist_ok=True)
         (carpeta / c["id"] / "vacantes.json").write_text(json.dumps({"fecha": ahora.strftime("%d/%m/%Y %H:%M"), "jobs": jobs}, ensure_ascii=False), encoding="utf-8")
         print(f"{c['nombre']}: {len(jobs)}")
-    (carpeta / "estado.json").write_text(json.dumps({"fecha": ahora.isoformat(timespec="seconds"), "pendientes": pendientes, "descartados": sorted(descartados)}), encoding="utf-8")
+    (carpeta / "estado.json").write_text(json.dumps({"fecha": ahora.isoformat(timespec="seconds"), "version": VERSION, "pendientes": pendientes, "descartados": sorted(descartados)}), encoding="utf-8")
     print(f"Quedan {pendientes} avisos para la siguiente vuelta")
 
 
