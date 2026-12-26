@@ -355,7 +355,7 @@
       <input type="file" id="archivo" class="input" style="width:100%" accept=".docx,.pdf"></div>
     <div><label class="field-label" for="enlace">O pega el enlace de tu Google Docs</label>
       <div class="enlace"><input type="url" id="enlace" class="input" placeholder="https://docs.google.com/document/d/..." autocomplete="off"><button class="btn" id="traer">Traer CV</button></div>
-      <div class="meta">Compártelo como «Cualquier persona con el enlace». Si luego cambias el documento, vuelve a pulsar Traer CV y guarda.</div></div>
+      <div class="meta">Compártelo como «Cualquier persona con el enlace». Si luego cambias el documento, Radar trae los cambios solo.</div></div>
     <div class="meta" id="cvMsg" role="status"></div>
     <div class="field-label">2. Revisa tus datos</div>
     <div class="datos">
@@ -2246,6 +2246,27 @@ async function traerDeGoogle(enlace) {
   const n = /filename\*=UTF-8''([^;]+)/i.exec(r.headers.get("content-disposition") || "");
   return { nombre: n ? decodeURIComponent(n[1]) : "CV de Google Docs.docx", datos: await r.arrayBuffer() };
 }
+// Si tu CV vino de un enlace de Google Docs, al abrir o volver a Radar se mira si lo cambiaste y se trae solo
+let miradoDoc = 0;
+async function cvDeGoogle() {
+  if (!cv || !cv.enlace || !cv.word || !navigator.onLine || Date.now() - miradoDoc < 60000 || document.querySelector(".modal-backdrop.open")) return false;
+  miradoDoc = Date.now();
+  const era = cv;
+  try {
+    const g = await traerDeGoogle(era.enlace), d = await margenesDeGoogle(g.datos), w = await abrirWord(d), antes = (await abrirWord(era.datos)).parrafos;
+    const texto = ps => ps.map(p => p.texto).join("\n");
+    if (texto(w.parrafos) === texto(antes) || cv !== era || document.querySelector(".modal-backdrop.open")) return false;
+    const n = detectar(w.parrafos, false), v = detectar(antes, false);
+    for (const k of CAMPOS) if (n[k] && (!datos[k] || datos[k] === v[k])) datos[k] = n[k];  // lo que escribiste a mano se respeta
+    if (datos.parrafo && !w.parrafos.some(p => p.texto === datos.parrafo)) datos.parrafo = n.parrafo;
+    const c = { ...era, nombre: g.nombre, datos: d };
+    await pedir((await base("readwrite")).put(c, "cv"));
+    cv = c; poner("radar_datos", datos);
+    await leerTextoCv(); programarNube(); pintar();
+    avisar("✓ Tu CV se actualizó con los cambios de tu Google Docs");
+    return true;
+  } catch (err) { console.warn(err); return false; }  // sin internet o sin permiso: se sigue con la copia guardada
+}
 $("traer").addEventListener("click", async () => {
   const enlace = $("enlace").value.trim();
   nuevo = null;
@@ -3059,6 +3080,7 @@ document.addEventListener("visibilitychange", async () => {
   await cargarCv();
   cajaCv();
   otraRama();
+  cvDeGoogle();
   renovarDrive();
 });
 $("btnCv").addEventListener("click", () => abrirMiCv());
@@ -3099,7 +3121,7 @@ async function traerVacantes() {
   return VACANTES.fecha !== antes;
 }
 // Primero tu CV, que está aquí; las vacantes nuevas pueden tardar
-cargarCv().then(() => { empezarNube(); return buscar(); }).then(() => seguirDrive());
+cargarCv().then(() => { empezarNube(); return buscar(); }).then(() => { seguirDrive(); cvDeGoogle(); });
 // Al volver a la app trae las vacantes nuevas, sin borrar lo que estés escribiendo
 // El CV pudo cambiar en otra pestaña o llegar del otro equipo
 function otraRama() { if (((rama() || {}).id || "") !== buscada) buscar(); }
