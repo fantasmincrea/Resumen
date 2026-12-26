@@ -52,6 +52,24 @@ def interesa(titulo: str) -> bool:
     return bool(_AREA.search(titulo)) and not _OTRO_PUESTO.search(titulo)
 
 
+_PIDE = re.compile(r"(?:ingenier[ií]a|\bing\.|carreras?|estudiantes?|egresad\w*|bachiller|titulad\w*|formaci[oó]n|t[eé]cnic[oa]s? (?:en|de)|profesional(?:es)? (?:en|de))[^\n]{0,160}", re.I)
+_AFIN = re.compile(_CARRERA.pattern + r"|mec[aá]nic|electricista|electrot[eé]cnic|el[eé]ctric|electromec|mantenimiento|refrigeraci|soldad|biom[eé]dic|automotriz|metalmec|cualquier carrera|carreras? (?:t[eé]cnicas?|de ingenier[ií]a)", re.I)
+_OTRA = re.compile(r"sistemas|software|inform[aá]tica|computaci[oó]n|ciencia de datos|administraci[oó]n|contabilidad|econom[ií]a|finanzas|marketing|publicidad|psicolog|derecho|comunicaci[oó]n|dise[nñ]o gr[aá]fico|\bcivil\b|arquitectura|qu[ií]mic|ambiental|enfermer|estad[ií]stic|negocios|log[ií]stica|\bindustrial\b|empresarial|minas|geolog|alimentari|textil", re.I)
+
+
+def pide_otra_carrera(job: dict) -> bool:
+    """El aviso nombra las carreras que acepta y ninguna es de esta área: «Asistente de Automatización» para Ingeniería de Sistemas."""
+    texto = "\n".join([job.get("titulo") or "", *(job.get("requisitos") or []), job.get("completa") or ""])
+    pide = _PIDE.findall(texto)
+    if any(_AFIN.search(p) for p in pide):
+        return False
+    otras = {o.lower() for p in pide for o in _OTRA.findall(p)}
+    # «Industrial o afines» en producción o mantenimiento sí puede ser para mecatrónica
+    if otras <= {"industrial", "empresarial"} and re.search(r"afin", texto, re.I) and re.search(r"producci|manten|proceso|planta", job["title"], re.I):
+        return False
+    return bool(otras)
+
+
 def es_del_area(title: str, texto: str) -> bool:
     """Prácticas de mecatrónica, electrónica, mecánica, electricidad y afines, y puestos técnicos que no piden 2 años o más."""
     if _PRACTICA.search(title):
@@ -235,7 +253,7 @@ def _extraer_computrabajo(previos: dict[str, dict], elegidos: list[str]) -> list
             pendientes += 1
             avisar(f"Error leyendo {url}: {e}")
             return conocidos.get(clave)
-        if job and clave not in fijos and clave not in conocidos and not es_del_area(job["title"], job["completa"]):
+        if job and clave not in fijos and clave not in conocidos and (not es_del_area(job["title"], job["completa"]) or pide_otra_carrera(job)):
             DESCARTADOS.add(clave)
             return None
         return job and {**job, "visto": hoy}
@@ -408,6 +426,10 @@ def buscar(previos: list[dict] | None = None) -> list[dict]:
     if not jobs:  # sin internet: que no quede una lista solo con los guardados
         return []
     jobs += _resumidos(datos, date.today())
+    fijos = {_clave(u) for u in datos["computrabajo"]}
+    ajenos = [j for j in jobs if _clave(j["url"]) not in fijos and pide_otra_carrera(j)]
+    DESCARTADOS.update(_clave(j["url"]) for j in ajenos if j["portal"] == "Computrabajo")
+    jobs = [j for j in jobs if j not in ajenos]
     for j in jobs:
         j["titulo"] = titulo_claro(j)  # solo para mostrar; el CV y el correo usan el nombre del aviso
         j.update(para_quien(j))
