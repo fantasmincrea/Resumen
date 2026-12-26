@@ -2097,7 +2097,7 @@ function cierrePara(x, p, a) {
   // El área del puesto no se ofrece como un conocimiento más, salvo que sea lo único
   const todos = String(datos.perfil || "").trim() ? p.afines : p.saberes, otros = todos.filter(s => !/^mantenimiento$/i.test(s) && !(a && tiene(a.foco, s))), usar = (otros.length ? otros : todos).slice(0, 4).map(s => COMUNES.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
   const que = a ? tareasDe(x, a) : "", actitud = actitudDe(x, a ? que + " " + a.mejora : "");
-  return [`${a ? "colaborar en " + que : "poner en práctica lo que sé"}${a ? "," : ""} y aprender más a fondo, ya a nivel profesional.`,
+  return [`${a ? "colaborar en " + que : "poner en práctica lo que sé"}${a ? "," : ""} y aprender más a fondo a nivel profesional.`,
     usar.length ? `Podría aportar con mis conocimientos en ${juntar(usar)}.` : "",
     `Asimismo, me gustaría apoyar al equipo${actitud ? ", " + actitud : ""} y ayudar a mejorar ${a ? a.mejora : "los resultados del área"}.`];
 }
