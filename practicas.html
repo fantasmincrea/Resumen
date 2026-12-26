@@ -2121,6 +2121,19 @@ function correoPara(x) {
     ].filter(Boolean).join("\n\n") };
 }
 
+// ---------- WhatsApp: solo si el aviso trae un celular. Abre el chat con el mensaje escrito; lo envía la persona ----------
+const celularDe = x => { const m = [x.contact, x.completa, x.summary].join("\n").match(/(?<![\d.,/])(?:\+?51[\s-]?)?(9\d{2})[\s.-]?(\d{3})[\s.-]?(\d{3})(?!\d)/); return m ? "51" + m[1] + m[2] + m[3] : ""; };
+const saludo = (h = new Date().getHours()) => h >= 5 && h < 12 ? "Buenos días" : h >= 12 && h < 19 ? "Buenas tardes" : "Buenas noches";
+function mensajeWa(x, h) {
+  const p = puesto(x), soy = String(datos.soy || "").trim().replace(/[.\s]+$/, "");
+  return [`${saludo(h)}.`, `${datos.nombre ? `Mi nombre es ${datos.nombre}${soy ? " y soy " + soy : ""}. ` : soy ? `Soy ${soy}. ` : ""}Me interesa el puesto de ${punto(sinRepetir(p.nombre) + (p.empresa ? " en " + p.empresa : ""))}`,
+    "Le envío mi CV para que lo pueda revisar. Quedo a su disposición para una entrevista. Gracias por su tiempo."].join("\n\n");
+}
+function abrirWa(x) {
+  if (!hayCv(x)) return;
+  open(`https://wa.me/${celularDe(x)}?text=${encodeURIComponent(mensajeWa(x))}`, "_blank", "noopener");
+  avisar("Revisa el mensaje en WhatsApp, adjunta tu CV y envíalo. Luego marca «Ya postulé».");
+}
 // ---------- Carta de Presentación ----------
 // Quién eres, lo que ya dice tu CV, por qué este puesto y el cierre. Como en el perfil, no agrega nada que tu CV no tenga
 function cartaPara(x) {
@@ -2912,11 +2925,11 @@ function paraTi() {
   return `<div class="card paraTi"><h3>⭐ Las mejores para ti hoy</h3><div class="meta">Según tu carrera, lo que está en tu CV y si aceptan estudiantes. Si marcas una, aparece la siguiente.</div>${cuadros(l, porque, () => 0)}${falta.length ? `<div class="meta" style="margin-top:8px"><strong>Lo que más te piden y no está en tu CV:</strong> ${falta.map(([s, n]) => `${esc(s)} (${n} avisos)`).join(", ")}</div>` : ""}</div>`;
 }
 const tarjeta = (x, i, propia) => `<article class="card"><div>
-  <div class="card-head"><span class="pill">${esc(x.portal)}</span>${"quien" in x ? quien(x) : x.cycle ? `<span class="pill ok">${esc(x.cycle)}</span>` : ""}${"cierre" in x ? plazo(x) + checkPostule(x) + check(x) : propia ? checkPostule(x) + check(x) : x.deadline ? `<span class="pill warn">${esc(x.deadline)}</span>` : ""}${correoDe(x) ? `<span class="pill ok">✉ Se postula por correo</span>` : ""}</div>
+  <div class="card-head"><span class="pill">${esc(x.portal)}</span>${"quien" in x ? quien(x) : x.cycle ? `<span class="pill ok">${esc(x.cycle)}</span>` : ""}${"cierre" in x ? plazo(x) + checkPostule(x) + check(x) : propia ? checkPostule(x) + check(x) : x.deadline ? `<span class="pill warn">${esc(x.deadline)}</span>` : ""}${correoDe(x) ? `<span class="pill ok">✉ Se postula por correo</span>` : ""}${!x.area && celularDe(x) ? `<span class="pill ok">💬 Tiene celular o WhatsApp</span>` : ""}</div>
   <h3>${esc(x.title)}</h3><div class="meta">${esc([x.company, x.location || x.area].filter(Boolean).join(" · "))}</div>${detalleAviso(x)}${x.area ? "" : cajaPide(x)}</div>
   <div><div class="contact-box"><strong>Contacto:</strong> ${esc(x.contact || "En el enlace del aviso")}</div>
   <div class="card-actions" style="margin-top:10px">${enlace(x.url) ? `<a class="btn primary" href="${enlace(x.url)}" target="_blank" rel="noopener">Abrir aviso ↗</a>` : ""}
-  ${x.area ? "" : `<button class="btn" data-correo="${i}">✉ Correo para postular</button><button class="btn" data-ver="${i}">👁 Vista previa CV</button><button class="btn ok" data-pdf="${i}">⬇ CV y carta en PDF</button><button class="btn" data-carta="${i}">📝 Carta de Presentación</button><button class="btn" data-docs="${i}">${textoEditar(x)}</button><button class="btn" data-cv="${i}">Personalizar texto</button><button class="btn" data-entrevista="${i}">🎤 Preparar entrevista</button>`}${x.area ? "" : eligeCv(x)}${x.area || propia || hecho(x) ? "" : descartada(x) ? `<button class="btn" data-recuperar="${esc(clave(x))}">↩ Sí me interesa</button>` : `<button class="btn" data-fuera="${esc(clave(x))}">✕ No me interesa</button>`}
+  ${x.area ? "" : `${celularDe(x) ? `<button class="btn ok" data-wa="${i}">💬 Escribir por WhatsApp</button>` : ""}<button class="btn" data-correo="${i}">✉ Correo para postular</button><button class="btn" data-ver="${i}">👁 Vista previa CV</button><button class="btn ok" data-pdf="${i}">⬇ CV y carta en PDF</button><button class="btn" data-carta="${i}">📝 Carta de Presentación</button><button class="btn" data-docs="${i}">${textoEditar(x)}</button><button class="btn" data-cv="${i}">Personalizar texto</button><button class="btn" data-entrevista="${i}">🎤 Preparar entrevista</button>`}${x.area ? "" : eligeCv(x)}${x.area || propia || hecho(x) ? "" : descartada(x) ? `<button class="btn" data-recuperar="${esc(clave(x))}">↩ Sí me interesa</button>` : `<button class="btn" data-fuera="${esc(clave(x))}">✕ No me interesa</button>`}
   ${propia ? `<button class="btn" data-quitar="${i}">Eliminar</button>` : ""}</div>${infoCompleta(x)}</div></article>`;
 const FORMULARIO = `<form class="form-card" id="nueva"><strong>+ Agregar una oferta que encontraste</strong><div class="form-grid">
   <input class="input" name="title" placeholder="Puesto" required><input class="input" name="company" placeholder="Empresa" required>
@@ -2985,6 +2998,7 @@ $("area").addEventListener("click", e => {
   else if (d.ver) verCv(l[d.ver]);
   else if (d.pdf) pdfCv(l[d.pdf]);
   else if (d.carta) abrirCarta(l[d.carta]);
+  else if (d.wa) abrirWa(l[d.wa]);
   else if (d.docs) abrirDocs(l[d.docs]);
   else if (d.correo) abrirCorreo(l[d.correo]);
   else if (d.seguir) abrirSeguir(l[d.seguir]);
