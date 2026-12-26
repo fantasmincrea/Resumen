@@ -311,9 +311,14 @@
     .hoja:last-child { break-after: auto; }
   }
   .privado { background: var(--ok-soft); border-left: 4px solid var(--ok); padding: 10px 12px; border-radius: 0 8px 8px 0; font-size: 13px; line-height: 1.5; }
+  .pill.nueva { background: #2563eb; color: #fff; }
+  #pregunta { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 60; width: min(460px, calc(100vw - 24px)); box-sizing: border-box; background: var(--surface, #fff); color: var(--text, #13213c); border: 2px solid #2563eb; border-radius: 14px; padding: 14px 16px; box-shadow: 0 8px 30px rgba(0,0,0,.28); }
+  #pregunta[hidden] { display: none; }
+  #pregunta div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   .hecha { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
   .hecha strong { font-size: 17px; }
-  .hecha select { max-width: 100%; }
+  .hecha > * { min-width: 0; max-width: 100%; }
+  .hecha select { width: 100%; max-width: 100%; box-sizing: border-box; }
   .vacio { text-align: center; padding: 40px 20px; }
   .vacio .btn { display: inline-flex; width: auto; font-size: 16px; padding: 12px 22px; margin-top: 14px; }
 </style>
@@ -321,6 +326,7 @@
 </head>
 <body>
   <div id="aviso" role="status" hidden></div>
+  <section id="pregunta" aria-live="polite" hidden></section>
   <aside class="sidebar">
     <div class="sidebar-header"><div class="brand">
       <div><h1>Radar de Prácticas</h1><div class="brand-sub" id="marca">Para cualquier carrera · Perú</div></div>
@@ -2132,6 +2138,7 @@ function mensajeWa(x, h) {
 function abrirWa(x) {
   if (!hayCv(x)) return;
   open(`https://wa.me/${celularDe(x)}?text=${encodeURIComponent(mensajeWa(x))}`, "_blank", "noopener");
+  salir(clave(x));
   avisar("Revisa el mensaje en WhatsApp, adjunta tu CV y envíalo. Luego marca «Ya postulé».");
 }
 // ---------- Carta de Presentación ----------
@@ -2267,7 +2274,7 @@ $("borrar").addEventListener("click", async () => {
   if (!confirm("¿Borrar tu CV, tus datos, tus ofertas guardadas y tus \"Postulados\" de este navegador?" + (nube() ? " Este equipo se desconectará; la copia de tu Google Drive no se borra." : ""))) return;
   desconectarNube();
   datos = {}; guardadas = []; textos = {}; cv = null;
-  try { localStorage.removeItem("radar_datos"); localStorage.removeItem("radar_guardadas"); localStorage.removeItem("radar_textos"); localStorage.removeItem("radar_postulados"); localStorage.removeItem("radar_fuera"); localStorage.removeItem("radar_estados"); localStorage.removeItem("radar_docs"); localStorage.removeItem("radar_filtros"); textoCv = ""; localStorage.removeItem("radar_listas"); localStorage.removeItem("radar_rama"); localStorage.removeItem("radar_cartas"); localStorage.removeItem("radar_archivo"); localStorage.removeItem("radar_carpetas"); archivo = {}; localStorage.removeItem("radar_grupo"); await pedir((await base("readwrite")).clear()); } catch (_) {}
+  try { localStorage.removeItem("radar_datos"); localStorage.removeItem("radar_guardadas"); localStorage.removeItem("radar_textos"); localStorage.removeItem("radar_postulados"); localStorage.removeItem("radar_fuera"); localStorage.removeItem("radar_estados"); localStorage.removeItem("radar_docs"); localStorage.removeItem("radar_filtros"); textoCv = ""; localStorage.removeItem("radar_listas"); localStorage.removeItem("radar_rama"); localStorage.removeItem("radar_vistas"); localStorage.removeItem("radar_cartas"); localStorage.removeItem("radar_archivo"); localStorage.removeItem("radar_carpetas"); archivo = {}; localStorage.removeItem("radar_grupo"); await pedir((await base("readwrite")).clear()); } catch (_) {}
   detectada = null; await buscar(); abrirMiCv("Datos borrados.");
 });
 // Cada CV se arma al momento de abrirlo; aquí se comprueba con una vacante que de verdad sale adaptado
@@ -2574,7 +2581,15 @@ function titulos(l) {
   const elegido = GRUPOS.find(g => g[0] === leerGrupo()) || GRUPOS[0], van = l.filter(elegido[2]);
   return `<div class="lista">${barra}<div class="grupos" role="group" aria-label="Para quién es">${GRUPOS.map(g => [g, l.filter(g[2]).length]).filter(([g, n]) => n || g === elegido || g === GRUPOS[1]).map(([g, n]) => `<button class="btn${g === elegido ? " primary" : ""}" data-grupo="${g[0]}" aria-pressed="${g === elegido}">${g[1]} (${n})</button>`).join("")}</div>${van.length ? cuadros(van) : `<div class="card">No hay puestos así ahora. Prueba quitando un filtro.</div>`}</div>`;
 }
-const GRUPOS = [["todos", "Todos", () => true], ["estudiantes", "Para estudiantes", x => x.quien === "estudiantes" || x.quien === "ambos"], ["egresados", "Piden egresado o titulado", x => x.quien === "egresados" || x.quien === "titulados"], ["nodice", "No lo dicen", x => !x.quien]];
+const GRUPOS = [["todos", "Todos", () => true], ["estudiantes", "Para estudiantes", x => x.quien === "estudiantes" || x.quien === "ambos"], ["nuevas", "Nuevas", x => esNueva(x)], ["egresados", "Piden egresado o titulado", x => x.quien === "egresados" || x.quien === "titulados"], ["nodice", "No lo dicen", x => !x.quien]];
+// «Nueva»: la que apareció en este equipo en los últimos dos días. La primera vez no se marca ninguna
+const esNueva = x => { const t = (leer("radar_vistas", {}).v || {})[clave(x)]; return t > 0 && Date.now() - t < 48 * 36e5; };
+function anotarNuevas(id) {
+  if (!id || !VACANTES.jobs.length) return;
+  const antes = leer("radar_vistas", {}), v = {}, misma = antes.id === id;
+  for (const x of VACANTES.jobs) v[clave(x)] = misma ? (antes.v || {})[clave(x)] ?? Date.now() : 0;
+  poner("radar_vistas", { id, v });
+}
 const leerGrupo = () => { try { return localStorage.getItem("radar_grupo"); } catch (_) { return grupo; } };
 let grupo = "todos";
 document.addEventListener("click", e => {
@@ -2587,7 +2602,7 @@ document.addEventListener("click", e => {
 });
 const QUIEN = { estudiantes: ["Para estudiantes", "ok"], ambos: ["Estudiantes o egresados", "ok"], egresados: ["Pide egresado", "warn"], titulados: ["Pide titulado", "warn"] };
 const quien = x => { const [t, c] = QUIEN[x.quien] || ["No dice si es para estudiantes", ""]; return `<span class="pill ${c}">${t}${x.tecnica ? " · carrera técnica" : ""}</span>`; };
-const cuadros = (l, extra = () => "", sigue = (a, b) => orden(a) - orden(b)) => `<div class="titulos">${[...l].sort(sigue).map(x => `<div class="caja${hecho(x) ? " hecho" : ""}">${descartada(x) ? "" : checkPostule(x)}${check(x)}${botonFuera(x)}<a class="card" href="#v=${encodeURIComponent(x.url)}"><span>${esc(x.titulo || x.title)}</span>${quien(x)}${donde(x)}${paga(x)}${plazo(x)}</a>${extra(x)}</div>`).join("")}</div>`;
+const cuadros = (l, extra = () => "", sigue = (a, b) => orden(a) - orden(b)) => `<div class="titulos">${[...l].sort(sigue).map(x => `<div class="caja${hecho(x) ? " hecho" : ""}">${descartada(x) ? "" : checkPostule(x)}${check(x)}${botonFuera(x)}<a class="card" href="#v=${encodeURIComponent(x.url)}"><span>${esc(x.titulo || x.title)}</span>${esNueva(x) ? '<span class="pill nueva">Nueva</span>' : ""}${quien(x)}${donde(x)}${paga(x)}${plazo(x)}</a>${extra(x)}</div>`).join("")}</div>`;
 // ---------- Lugar, sueldo y modalidad de cada aviso, leídos de su propio texto; lo que no dice no se inventa ----------
 const DISTRITOS = "San Juan de Lurigancho|San Juan de Miraflores|San Martín de Porres|Villa María del Triunfo|Villa El Salvador|Carmen de la Legua=Callao|Magdalena del Mar|Santa María del Mar|Pueblo Libre|Puente Piedra|Punta Hermosa|Punta Negra|San Bartolo|San Borja|San Isidro|San Luis|San Miguel|Santa Anita|Santa Rosa|Santiago de Surco|Surco=Santiago de Surco|Jesús María|La Molina|La Victoria|Los Olivos|El Agustino|Cercado de Lima|Lima Cercado=Cercado de Lima|Huachipa=Lurigancho|Chosica=Lurigancho|Cajamarquilla=Lurigancho|Lurigancho|Santa Clara=Ate|Ate|Ancón|Barranco|Bellavista=Callao|Breña|Carabayllo|Chaclacayo|Chorrillos|Cieneguilla|Comas|Independencia|Lince|Lurín|Miraflores|Pachacámac|Pucusana|Rímac|Surquillo|Ventanilla=Callao|La Perla=Callao|Callao"
   .split("|").map(t => { const [n, es] = t.split("="); return [new RegExp("\\b" + norm(n) + "\\b", "g"), es || n]; });
@@ -2703,6 +2718,27 @@ document.addEventListener("click", e => {
   if (!poner("radar_fuera", f)) return alert("Este navegador no permite guardar la marca.");
   quitada(k);
   avisar(k ? "Listo, ya no la verás. Está en «No me interesan» por si cambias de idea." : "Volvió a tus vacantes.");
+});
+// ---------- «¿Postulaste?»: al volver del portal o de WhatsApp ----------
+let salio = null;
+const salir = k => { salio = { k, t: Date.now() }; };
+document.addEventListener("click", e => { const k = e.target.dataset?.abre; if (k) salir(k); });
+function preguntar() {
+  if (document.hidden || !salio || Date.now() - salio.t < 4000) return;
+  const x = todas().find(y => clave(y) === salio.k); salio = null;
+  if (!x || hecho(x) || descartada(x)) return;
+  $("pregunta").innerHTML = `<strong>¿Postulaste a ${esc(sinRepetir(puesto(x).nombre))}?</strong><span class="meta" style="display:block">${esc(x.company || "")}</span><div><button class="btn ok" data-si="${esc(clave(x))}">Sí, ya postulé</button><button class="btn" data-luego>Todavía no</button><button class="btn" data-fuera="${esc(clave(x))}">No me interesa</button></div>`;
+  $("pregunta").hidden = false;
+}
+document.addEventListener("visibilitychange", preguntar);
+addEventListener("focus", preguntar);
+$("pregunta").addEventListener("click", e => {
+  const d = e.target.dataset || {};
+  if (!e.target.closest("button")) return;
+  $("pregunta").hidden = true;
+  if (!d.si) return;  // «No me interesa» lo atiende el mismo código que el botón de la lista
+  if (!marcarPostulado(d.si, true)) return alert("Este navegador no permite guardar la marca.");
+  quitada(true); avisar("✓ Ya está en Postulados. Si te equivocaste, ahí puedes deshacerlo.");
 });
 // De cada postulación queda una copia del aviso: sigue en «Postulados» aunque la empresa lo retire
 let archivo = leer("radar_archivo", {});
@@ -2928,7 +2964,7 @@ const tarjeta = (x, i, propia) => `<article class="card"><div>
   <div class="card-head"><span class="pill">${esc(x.portal)}</span>${"quien" in x ? quien(x) : x.cycle ? `<span class="pill ok">${esc(x.cycle)}</span>` : ""}${"cierre" in x ? plazo(x) + checkPostule(x) + check(x) : propia ? checkPostule(x) + check(x) : x.deadline ? `<span class="pill warn">${esc(x.deadline)}</span>` : ""}${correoDe(x) ? `<span class="pill ok">✉ Se postula por correo</span>` : ""}${!x.area && celularDe(x) ? `<span class="pill ok">💬 Tiene celular o WhatsApp</span>` : ""}</div>
   <h3>${esc(x.title)}</h3><div class="meta">${esc([x.company, x.location || x.area].filter(Boolean).join(" · "))}</div>${detalleAviso(x)}${x.area ? "" : cajaPide(x)}</div>
   <div><div class="contact-box"><strong>Contacto:</strong> ${esc(x.contact || "En el enlace del aviso")}</div>
-  <div class="card-actions" style="margin-top:10px">${enlace(x.url) ? `<a class="btn primary" href="${enlace(x.url)}" target="_blank" rel="noopener">Abrir aviso ↗</a>` : ""}
+  <div class="card-actions" style="margin-top:10px">${enlace(x.url) ? `<a class="btn primary" href="${enlace(x.url)}" target="_blank" rel="noopener" data-abre="${esc(clave(x))}">Abrir aviso ↗</a>` : ""}
   ${x.area ? "" : `${celularDe(x) ? `<button class="btn ok" data-wa="${i}">💬 Escribir por WhatsApp</button>` : ""}<button class="btn" data-correo="${i}">✉ Correo para postular</button><button class="btn" data-ver="${i}">👁 Vista previa CV</button><button class="btn ok" data-pdf="${i}">⬇ CV y carta en PDF</button><button class="btn" data-carta="${i}">📝 Carta de Presentación</button><button class="btn" data-docs="${i}">${textoEditar(x)}</button><button class="btn" data-cv="${i}">Personalizar texto</button><button class="btn" data-entrevista="${i}">🎤 Preparar entrevista</button>`}${x.area ? "" : eligeCv(x)}${x.area || propia || hecho(x) ? "" : descartada(x) ? `<button class="btn" data-recuperar="${esc(clave(x))}">↩ Sí me interesa</button>` : `<button class="btn" data-fuera="${esc(clave(x))}">✕ No me interesa</button>`}
   ${propia ? `<button class="btn" data-quitar="${i}">Eliminar</button>` : ""}</div>${infoCompleta(x)}</div></article>`;
 const FORMULARIO = `<form class="form-card" id="nueva"><strong>+ Agregar una oferta que encontraste</strong><div class="form-grid">
@@ -2941,9 +2977,10 @@ function cajaCv() {
   $("miCaja").innerHTML = datos.nombre || cv ? `<strong>${esc(datos.nombre || "Mi CV")}</strong><br>${esc(cv ? cv.nombre : "Falta subir tu CV")}` : "<strong>Empieza aquí:</strong><br>sube tu CV con el botón de arriba y adáptalo a cada puesto.";
 }
 const vigentes = () => sinRepetidas(VACANTES.jobs, x => hecho(x) || descartada(x)).filter(x => !hecho(x) && !descartada(x));  // un aviso repetido de la misma vacante tampoco vuelve a salir
-const secciones = () => ({ vigentes: ["Vacantes vigentes", vigentes(), VACANTES.fecha ? "Actualizado: " + VACANTES.fecha : ""], postulados: ["Postulados", yaPostuladas(), "A las que ya postulaste: primero las que esperan respuesta hace más de 10 días"], fuera: ["No me interesan", noInteresan(), "Las que quitaste de tus vacantes. Puedes recuperarlas mientras sigan vigentes"], portales: ["Portales y redes", PORTALES(), "Búsquedas en vivo en cada portal"], guardadas: ["Mis ofertas guardadas", guardadas, "Se guardan solo en este navegador"] });
+const secciones = () => ({ vigentes: ["Vacantes vigentes", vigentes(), "Se actualiza cada día, alrededor de las 9 a. m."], postulados: ["Postulados", yaPostuladas(), "A las que ya postulaste: primero las que esperan respuesta hace más de 10 días"], fuera: ["No me interesan", noInteresan(), "Las que quitaste de tus vacantes. Puedes recuperarlas mientras sigan vigentes"], portales: ["Portales y redes", PORTALES(), "Búsquedas en vivo en cada portal"], guardadas: ["Mis ofertas guardadas", guardadas, "Se guardan solo en este navegador"] });
 // Lo que va arriba de las vacantes: qué se buscó y para qué carrera, o qué falta para poder buscar
 let buscando = false, buscada = null, falloBusca = false;
+const ultima = () => { const m = String(VACANTES.fecha).match(/^(\d+)\/(\d+)\/(\d+) (\d+):(\d+)/); return m ? new Date(m[3], m[2] - 1, m[1], m[4], m[5]).toLocaleString("es-PE", { day: "numeric", month: "long", hour: "numeric", minute: "2-digit", hour12: true }) : VACANTES.fecha; };
 const eligeRama = () => `<select class="input" id="ramaSel" aria-label="Carrera de la búsqueda">${rama() ? "" : '<option value="">Elige tu carrera</option>'}${[...RAMAS].sort((a, b) => a.nombre.localeCompare(b.nombre, "es")).map(c => `<option value="${c.id}"${rama() === c ? " selected" : ""}>${esc(c.nombre)}</option>`).join("")}</select>`;
 function cabezaBusqueda() {
   const r = rama();
@@ -2951,7 +2988,7 @@ function cabezaBusqueda() {
   if (!cv) return `<div class="card vacio"><h3>Sube tu CV y busco vacantes para ti</h3><div class="meta">Sirve para cualquier carrera. Leo tu CV en este navegador, reconozco qué estudias y te muestro solo prácticas y puestos relacionados.</div><button class="btn primary" data-subecv>⬆ Subir mi CV</button></div>`;
   if (!r) return `<div class="card vacio"><h3>No reconocí tu carrera en el CV</h3><div class="meta">Elige la más parecida y busco con esa.</div><div style="margin-top:14px">${eligeRama()}</div></div>`;
   if (!VACANTES.jobs.length) return `<div class="card vacio"><h3>${falloBusca ? "No pude traer las vacantes" : "Hoy no hay vacantes de " + esc(r.nombre)}</h3><div class="meta">${falloBusca ? "Revisa tu internet y vuelve a intentarlo." : "La lista se renueva cada día. También puedes mirar «Portales y redes»."}</div>${falloBusca ? '<button class="btn primary" data-rebusca>Reintentar</button>' : ""}<div style="margin-top:14px">${eligeRama()}</div></div>`;
-  return `<div class="card hecha"><div><strong>✓ Búsqueda realizada</strong><div class="meta">${vigentes().length} vacantes según tu CV · Actualizado: ${esc(VACANTES.fecha)}</div></div><label class="meta">¿No es tu carrera? ${eligeRama()}</label></div>`;
+  return `<div class="card hecha"><div><strong>✓ Búsqueda realizada</strong><div class="meta">${vigentes().length} vacantes según tu CV${vigentes().filter(esNueva).length ? ` · <strong style="font-size:inherit">${vigentes().filter(esNueva).length} nuevas</strong>` : ""}</div><div class="meta">🔄 Se actualiza cada día, alrededor de las 9 a. m. · Última actualización: ${esc(ultima())}</div></div><label class="meta">¿No es tu carrera? ${eligeRama()}</label></div>`;
 }
 async function buscar(avisa) {
   const r = rama();
@@ -3058,6 +3095,7 @@ async function traerVacantes() {
   if (id !== buscada) return false;  // mientras tanto se cambió de carrera
   falloBusca = !!id && !llegan.some(Boolean);
   for (const d of llegan) if (d && cuando(d) >= cuando(VACANTES)) VACANTES = d;
+  anotarNuevas(id);
   return VACANTES.fecha !== antes;
 }
 // Primero tu CV, que está aquí; las vacantes nuevas pueden tardar
@@ -3066,6 +3104,9 @@ cargarCv().then(() => { empezarNube(); return buscar(); }).then(() => seguirDriv
 // El CV pudo cambiar en otra pestaña o llegar del otro equipo
 function otraRama() { if (((rama() || {}).id || "") !== buscada) buscar(); }
 window.alVolver = async () => { if (await traerVacantes() && seccion !== "guardadas" && !document.querySelector(".modal-backdrop.open")) pintar(); };
+// Se trae lo último al abrir, al volver a la app, cuando regresa el internet y, si queda abierta, cada media hora
+addEventListener("online", () => { if (!VACANTES.jobs.length) buscar(); else window.alVolver(); });
+setInterval(() => { if (!document.hidden && navigator.onLine && rama()) window.alVolver(); }, 30 * 60000);
 </script>
 </body>
 </html>
