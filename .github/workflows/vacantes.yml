@@ -14,7 +14,7 @@ concurrency: vacantes
 jobs:
   buscar:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 75
     env:
       TZ: America/Lima
       PYTHONUTF8: "1"
@@ -47,7 +47,7 @@ jobs:
         run: bash "$RUNNER_TEMP/guardar.sh"
       - name: Buscar vacantes de las demás carreras
         if: always()
-        timeout-minutes: 40
+        timeout-minutes: 60
         run: python3 .github/radar/nube_carreras.py "$RUNNER_TEMP/vacantes/carreras"
       - name: Guardar las carreras
         if: always()

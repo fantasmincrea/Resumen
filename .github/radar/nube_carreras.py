@@ -16,9 +16,11 @@ import buscar_avisos as b
 AQUI = Path(__file__).resolve().parent
 _TEXTO = (AQUI / "carreras.json").read_text(encoding="utf-8")
 CARRERAS = json.loads(_TEXTO)
-VERSION = hashlib.md5(_TEXTO.encode("utf-8")).hexdigest()[:10]
-SEGUNDOS = 1500  # lo que no alcance se lee en la siguiente vuelta
-PAGINAS = 3  # de las búsquedas propias de cada carrera; la de "practicante" se recorre entera
+REGLAS = 2  # subirlo cuando cambie lo que se acepta: así se revisa otra vez lo descartado
+VERSION = str(REGLAS) + hashlib.md5(_TEXTO.encode("utf-8")).hexdigest()[:10]
+SEGUNDOS = 2100  # lo que no alcance se lee en la siguiente vuelta
+PAGINAS = 8  # como máximo; se deja antes si la página ya casi no trae avisos de la carrera. La de "practicante" se recorre entera
+POR_CARRERA = 450  # para que el celular no cargue de más: primero las prácticas
 POR_LISTA = 45  # avisos de Prácticas.pe por carrera
 DIAS_SIN_VERLO = 2
 HORAS_ENTRE_VUELTAS = 10
@@ -41,13 +43,19 @@ def carreras_de(titulo: str, texto: str) -> list[str]:
     return [c["id"] for c in CARRERAS if c["rn"].search(pide)] or [c["id"] for c in CARRERAS if c["rt"].search(t)]
 
 
+_MANDO = re.compile(r"\bl[ií]der\b|\blead(er)?\b|\bhead\b|director|subgerente|encargad|administrador de (tienda|local)|especialista|arquitecto de (software|soluciones)", re.I)
+
+
 def de_entrada(titulo: str, texto: str, ids: list[str]) -> bool:
+    """Prácticas y puestos que un estudiante o recién egresado puede tomar: ni de mando ni con 2 años o más de experiencia."""
     if b._PRACTICA.search(titulo):
         return True
-    if b._OTRO_PUESTO.search(titulo) and not ("educacion" in ids and re.search(r"docente|profesor", titulo, re.I)):
+    ensena = {"educacion", "deporte", "artes"} & set(ids) and re.search(r"docente|profesor|instructor", titulo, re.I)
+    if (b._OTRO_PUESTO.search(titulo) and not ensena) or _MANDO.search(titulo):
         return False
     anios = [int(a) for a in re.findall(r"\b(\d{1,2})\s*(?:\(\w+\)\s*)?(?:a\s*\d+\s*)?años?\s*(?:\w+\s+){0,2}experiencia", texto, re.I)]
-    return max(anios, default=0) < 2 and bool(b._ENTRADA.search(titulo + "\n" + texto))
+    anios += [int(a) for a in re.findall(r"experiencia[^.\n]{0,40}?\b(\d{1,2})\s*(?:\(\w+\)\s*)?años?", texto, re.I)]
+    return max((a for a in anios if a < 16), default=0) < 2
 
 
 def cargar(carpeta: Path) -> tuple[dict[str, dict], dict]:
@@ -97,7 +105,8 @@ def buscar(carpeta: Path) -> None:
 
     # Computrabajo: las listas
     lista: dict[str, str] = {}
-    for q, maximo in [("practicante", 200)] + [(q, PAGINAS) for c in CARRERAS for q in c["buscar"]]:
+    propias = {q: c for c in CARRERAS for q in c["buscar"]}
+    for q, maximo in [("practicante", 200)] + [(q, PAGINAS) for q in propias]:
         n = 1
         while not cortado and n <= maximo:
             try:
@@ -106,8 +115,10 @@ def buscar(carpeta: Path) -> None:
                 cortado = getattr(e, "code", 0) in (403, 429)
                 print(f"Error en la lista {q} p{n}: {e}")
                 break
-            lista.update(links)
-            if not links or n * 20 >= total:
+            sirven = {u: x for u, x in links.items() if b._PRACTICA.search(x) or any(c["rt"].search(norm(x)) for c in CARRERAS)}
+            lista.update(sirven)
+            suyos = sum(bool(propias[q]["rt"].search(norm(x))) for x in links.values()) if q in propias else 20
+            if not links or n * 20 >= total or suyos < 6:
                 break
             n += 1
             time.sleep(0.4)
@@ -191,6 +202,7 @@ def buscar(carpeta: Path) -> None:
         if c["id"] == "mecatronica":
             continue
         jobs = [{**{k: j.get(k, "") for k in b.CAMPOS}, "visto": j["visto"]} for j in vivos if c["id"] in j["carreras"]]
+        jobs = sorted(jobs, key=lambda j: not b._PRACTICA.search(j["title"]))[:POR_CARRERA]
         (carpeta / c["id"]).mkdir(parents=True, exist_ok=True)
         (carpeta / c["id"] / "vacantes.json").write_text(json.dumps({"fecha": ahora.strftime("%d/%m/%Y %H:%M"), "jobs": jobs}, ensure_ascii=False), encoding="utf-8")
         print(f"{c['nombre']}: {len(jobs)}")
