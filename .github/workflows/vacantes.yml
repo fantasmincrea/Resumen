@@ -14,26 +14,41 @@ concurrency: vacantes
 jobs:
   buscar:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 55
     env:
       TZ: America/Lima
       PYTHONUTF8: "1"
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: .github/radar
-      - name: Buscar vacantes
+      - name: Preparar
         run: |
-          mkdir -p "$RUNNER_TEMP/vacantes"
-          python3 .github/radar/nube_practicas.py "$RUNNER_TEMP/vacantes/vacantes.json"
-      - name: Guardar en la rama vacantes
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
+          mkdir -p "$RUNNER_TEMP/vacantes/carreras"
+          # Lo de la vuelta anterior: si algo falla hoy, cada carrera conserva sus vacantes
+          if git clone -q --depth 1 -b vacantes "https://github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/antes"; then
+            cp -r "$RUNNER_TEMP/antes/carreras/." "$RUNNER_TEMP/vacantes/carreras/" 2>/dev/null || true
+            cp "$RUNNER_TEMP/antes/vacantes.json" "$RUNNER_TEMP/vacantes/" 2>/dev/null || true
+          fi
+          cat > "$RUNNER_TEMP/guardar.sh" <<'FIN'
           cd "$RUNNER_TEMP/vacantes"
+          rm -rf .git
           git init -q -b vacantes
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add vacantes.json
+          git add -A
           git commit -qm "Vacantes del día"
           git push -qf "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" vacantes
+          FIN
+      - name: Buscar vacantes de mecatrónica y afines
+        run: python3 .github/radar/nube_practicas.py "$RUNNER_TEMP/vacantes/vacantes.json"
+      - name: Guardar en la rama vacantes
+        run: bash "$RUNNER_TEMP/guardar.sh"
+      - name: Buscar vacantes de las demás carreras
+        if: always()
+        timeout-minutes: 40
+        run: python3 .github/radar/nube_carreras.py "$RUNNER_TEMP/vacantes/carreras"
+      - name: Guardar las carreras
+        if: always()
+        run: bash "$RUNNER_TEMP/guardar.sh"
