@@ -2193,13 +2193,21 @@ function abrirWa(x) {
 }
 // ---------- Carta de Presentación ----------
 // Quién eres, lo que ya dice tu CV, por qué este puesto y el cierre. Como en el perfil, no agrega nada que tu CV no tenga
+// De lo que dice tu CV, primero lo que más se parece a este puesto
+function porPuesto(frases, x, a) {
+  const aviso = norm([x.title, ...(x.funciones || []), ...(x.requisitos || [])].join(" ")), sirve = a ? tareasDe(x, a).split(" y en ").map(t => aporteDe(t, AREAS.includes(a))).filter(Boolean).map(v => v[1]).join(", ") : "";
+  const raices = t => new Set((norm(t).match(/[a-z]{5,}/g) || []).map(w => w.slice(0, 6))), del = raices(aviso), util = raices(sirve), nombre = raices(x.title);
+  const vale = f => { let n = 0; for (const r of raices(f)) n += (util.has(r) ? 2 : 0) + (del.has(r) ? 1 : 0) + (nombre.has(r) ? 4 : 0); return n; };
+  const l = frases.map((f, i) => [vale(f), i, f]).sort((u, v) => v[0] - u[0] || u[1] - v[1]).map(v => v[2].replace(/^(también|además|asimismo),? /i, ""));
+  return l.map((f, i) => i && i === l.length - 1 ? "También " + f[0].toLowerCase() + f.slice(1) : f[0].toUpperCase() + f.slice(1)).join(" ");
+}
 function cartaPara(x) {
   const p = puesto(x), a = areaDe(x), nombre = sinRepetir(p.nombre), [para, aporta, equipo] = cierrePara(x, p, a), soy = String(datos.soy || "").trim().replace(/[.\s]+$/, "");
   const [quien, ...resto] = oraciones(punto(String(datos.perfil || "").trim() || "."));
-  const cuento = [soy ? "" : quien, ...resto].filter(o => o.length > 3 && !OBJETIVO.test(o) && !(datos.marca && o.includes(datos.marca.empresa))).join(" ");
+  const cuento = [soy ? "" : quien, ...resto].filter(o => o.length > 3 && !OBJETIVO.test(o) && !(datos.marca && o.includes(datos.marca.empresa)));
   return ["Estimados,",
     `${datos.nombre ? `Mi nombre es ${datos.nombre}${soy ? " y soy " + soy : ""}. Me` : soy ? `Soy ${soy}. Me` : "Me"} dirijo a ustedes para presentar mi postulación al puesto de ${punto(nombre + (p.empresa ? " en " + p.empresa : ""))}`,
-    cuento, `Me interesa este puesto porque quisiera ${para} ${aporta}`.trim(), equipo + " Agradezco su tiempo y quedo a su disposición para una entrevista.",
+    cuento.length ? porPuesto(cuento, x, a) : "", `Me interesa este puesto porque quisiera ${para} ${aporta}`.trim(), equipo + " Agradezco su tiempo y quedo a su disposición para una entrevista.",
     ["Atentamente,", datos.nombre].filter(Boolean).join("\n")
   ].filter(Boolean).join("\n\n");
 }
