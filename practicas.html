@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <!-- El navegador solo deja leer la lista de vacantes y enviar por el Gmail del usuario: el CV no puede ir a otro lado -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src blob: https://fantasmincrea.github.io; manifest-src https://fantasmincrea.github.io; worker-src https://fantasmincrea.github.io; connect-src https://fantasmincrea.github.io https://raw.githubusercontent.com/fantasmincrea/Resumen/vacantes/vacantes.json https://raw.githubusercontent.com/fantasmincrea/Resumen/vacantes/carreras/ https://www.googleapis.com/drive/v3/ https://www.googleapis.com/upload/drive/v3/ https://docs.google.com https://*.googleusercontent.com; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src blob: https://fantasmincrea.github.io; manifest-src https://fantasmincrea.github.io; worker-src https://fantasmincrea.github.io; connect-src https://fantasmincrea.github.io http://localhost:8765/radar/buscar https://raw.githubusercontent.com/fantasmincrea/Resumen/vacantes/vacantes.json https://raw.githubusercontent.com/fantasmincrea/Resumen/vacantes/carreras/ https://www.googleapis.com/drive/v3/ https://www.googleapis.com/upload/drive/v3/ https://docs.google.com https://*.googleusercontent.com; form-action 'none'; base-uri 'none'">
 <title>Radar de Prácticas</title>
 <link rel="manifest" href="radar.webmanifest">
 <link rel="icon" href="icono-radar-192.png">
@@ -342,6 +342,7 @@
       <div class="top-acc">
         <input type="text" id="filtro" class="input" placeholder="Buscar: puesto, empresa, distrito" aria-label="Buscar">
         <a class="btn" id="volver" href="#">✕ Cerrar y volver</a>
+        <button class="btn" id="btnActualizar">↻ Actualizar</button>
         <button class="btn" id="btnNube" hidden>☁</button>
         <button class="btn primary" id="btnCv">⬆ Subir mi CV</button>
       </div>
@@ -3179,6 +3180,41 @@ async function traerVacantes() {
   anotarNuevas(id);
   return VACANTES.fecha !== antes;
 }
+// ---------- Botón Actualizar ----------
+// En la PC con Jarvis busca en los portales en ese momento; en los demás equipos trae la última lista publicada
+async function buscarEnLaptop(id) {
+  if (id !== "mecatronica" || /Android|iPhone|iPad/i.test(navigator.userAgent)) return "no";
+  const pide = async (cola, o) => { const r = await fetch("http://localhost:8765/radar/buscar" + cola, { cache: "no-store", ...o }); if (!r.ok) throw r.status; return r.json(); };
+  let antes;
+  try { antes = (await pide("", { method: "POST" })).fecha; } catch (_) { return "no"; }
+  for (const fin = Date.now() + 20 * 60000; Date.now() < fin;) {
+    await new Promise(r => setTimeout(r, 4000));
+    let d;
+    try { d = await pide("?desde=" + encodeURIComponent(antes)); } catch (_) { continue; }
+    if (d.jobs) {
+      if (id === buscada) { VACANTES = { fecha: d.fecha, jobs: d.jobs }; anotarNuevas(id); }
+      return "lista";
+    }
+    if (!d.corriendo) break;
+  }
+  return "fallo";
+}
+$("btnActualizar").addEventListener("click", async () => {
+  const b = $("btnActualizar"), id = (rama() || {}).id;
+  if (!id) return avisar("Sube tu CV para saber qué vacantes buscar.", false);
+  const habia = new Set(VACANTES.jobs.map(clave));
+  b.disabled = true; b.textContent = "↻ Buscando…";
+  try {
+    const como = await buscarEnLaptop(id);
+    if (como !== "lista") await traerVacantes();
+    if (seccion !== "guardadas" && !document.querySelector(".modal-backdrop.open")) pintar();
+    const n = VACANTES.jobs.filter(x => !habia.has(clave(x))).length, nuevas = n ? `${n} ${n === 1 ? "vacante nueva" : "vacantes nuevas"}` : "no hay vacantes nuevas";
+    if (como === "fallo") avisar("La búsqueda no terminó bien. Sigues con la lista del " + ultima() + ".", false);
+    else if (como === "lista") avisar("✓ Búsqueda terminada: " + nuevas + ".");
+    else if (falloBusca) avisar("No pude traer las vacantes. Revisa tu internet.", false);
+    else avisar(`✓ Tienes la última lista publicada, del ${ultima()}: ${nuevas}.`);
+  } finally { b.disabled = false; b.textContent = "↻ Actualizar"; }
+});
 // Primero tu CV, que está aquí; las vacantes nuevas pueden tardar
 cargarCv().then(() => { empezarNube(); return buscar(); }).then(() => { seguirDrive(); cvDeGoogle(); });
 // Al volver a la app trae las vacantes nuevas, sin borrar lo que estés escribiendo
