@@ -258,6 +258,13 @@
   .mail-fila { display: flex; gap: 8px; }
   .mail-fila .input { flex: 1; min-width: 0; }
 
+  body { background: radial-gradient(circle at 92% 0, rgba(37, 99, 235, .09), transparent 400px), radial-gradient(circle at 8% 100%, rgba(16, 185, 129, .08), transparent 400px), var(--bg); }
+  .sidebar { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+  .topbar { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); }
+  .card, .job-card, .modal { border-radius: 18px !important; box-shadow: 0 8px 24px rgba(15, 23, 42, .06); backdrop-filter: blur(12px); transition: transform .15s, border-color .2s, box-shadow .2s; }
+  .job-card:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 12px 28px rgba(37, 99, 235, .12); }
+  .btn, .input, select { border-radius: 12px !important; }
+  .btn-primary { background: linear-gradient(135deg, #2563eb, #4f46e5) !important; border: 0 !important; box-shadow: 0 6px 16px rgba(37, 99, 235, .28); }
   .datos { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
   .datos .input, .datos select { width: 100%; }
   .ancho { grid-column: 1 / -1; }
