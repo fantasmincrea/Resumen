@@ -2635,6 +2635,7 @@ const GOOGLE = "166514074560-rnv4koma4d2t0de2p8qorrpts2o1561v.apps.googleusercon
   if (!p.has("state")) return;
   if (p.get("state").startsWith("cua-")) return location.replace("index.html" + location.hash);  // el permiso era para el avance del cuaderno
   if (p.get("state").startsWith("neo-")) return location.replace("neo.html" + location.hash);  // el permiso era para la hoja de NEO
+  if (p.get("state").startsWith("sw-")) return location.replace("solidworks.html" + location.hash);  // el permiso era para SolidWorks
   if (p.get("state").startsWith("drv-")) return vueltaDrive(p);
   history.replaceState(null, "", location.pathname);
 })();
