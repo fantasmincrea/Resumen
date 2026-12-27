@@ -88,6 +88,7 @@ body.fijo{overflow:hidden}
  <select id="fd" aria-label="Dificultad"><option value="">Dificultad</option><option value="0">Fácil</option><option value="1">Media</option><option value="2">Difícil</option></select>
  <select id="fh" aria-label="Hechos o pendientes"><option value="">Estado</option><option value="p">Pendientes</option><option value="h">Hechos</option></select>
  <button id="vista"></button>
+ <button id="gsync" title="Guardar tus ejercicios hechos en Google Drive"></button>
  <div id="cuenta" aria-live="polite"></div>
 </div>
 <main id="lista"></main>
@@ -223,6 +224,84 @@ $('lista').addEventListener('toggle',ev=>{
 },true);
 for(const k of['q','fn','fd','fh'])$(k).addEventListener('input',pintar);
 $('vista').onclick=()=>{tabla=!tabla;guardar(localStorage,'sw_tabla',tabla);pintar()};
+// ---- Sincronización opcional con Google Drive (permiso drive.file, vuelve por practicas.html)
+const SW_G_DRIVE='https://www.googleapis.com/drive/v3/files',SW_G_SUBIR='https://www.googleapis.com/upload/drive/v3/files';
+const gEstado=()=>leer(localStorage,'sw_g_token',null);
+const gToken=()=>{const t=gEstado();return t&&t.vence>Date.now()+60000?t.token:''};
+async function gClientId(){
+ try{const r=await fetch('practicas.html',{cache:'no-store'});const t=await r.text();return t.match(/(\d+-[a-z0-9]+\.apps\.googleusercontent\.com)/)?.[1]||''}catch{return ''}
+}
+function gPintaBtn(){
+ const b=$('gsync'),f=leer(localStorage,'sw_g_file',null);
+ b.textContent=gToken()?'☁ Google ✓':f?'☁ Reconectar':'☁ Conectar Google';
+}
+async function gApi(u,op={}){
+ const tok=gToken();if(!tok)return null;
+ const r=await fetch(u,{...op,headers:{Authorization:'Bearer '+tok,...op.headers}});
+ if(r.status===401){localStorage.removeItem('sw_g_token');gPintaBtn();return null}
+ if(!r.ok)throw new Error('Google '+r.status);
+ return r.json();
+}
+async function gBuscar(){
+ const f=leer(localStorage,'sw_g_file',null);
+ if(f?.id){try{const d=await gApi(`${SW_G_DRIVE}/${encodeURIComponent(f.id)}?fields=id,modifiedTime,trashed`);if(d&&!d.trashed)return d}catch{}}
+ const l=await gApi(`${SW_G_DRIVE}?`+new URLSearchParams({q:"appProperties has { key='app' and value='solidworks' } and trashed=false",pageSize:1,fields:'files(id,modifiedTime)'}));
+ return l?.files?.[0]||null;
+}
+async function gSubir(id,lista){
+ const sep='sw'+Math.random().toString(36).slice(2),meta=id?{}:{name:'SolidWorks · Mis ejercicios.json',mimeType:'application/json',appProperties:{app:'solidworks'}};
+ const cuerpo=JSON.stringify({hechos:lista,act:Date.now()});
+ const d=await gApi(`${SW_G_SUBIR}${id?'/'+encodeURIComponent(id):''}?uploadType=multipart&fields=id,modifiedTime`,{
+  method:id?'PATCH':'POST',headers:{'Content-Type':'multipart/related; boundary='+sep},
+  body:`--${sep}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${sep}\r\nContent-Type: application/json\r\n\r\n${cuerpo}\r\n--${sep}--`
+ });
+ if(d)guardar(localStorage,'sw_g_file',{id:d.id,mod:d.modifiedTime});
+}
+async function gSincronizar(unir){
+ if(!gToken())return;
+ try{
+  const arch=await gBuscar();
+  if(arch){
+   const data=await gApi(`${SW_G_DRIVE}/${encodeURIComponent(arch.id)}?alt=media`);
+   const rem=Array.isArray(data?.hechos)?data.hechos:[];
+   if(unir){
+    rem.forEach(x=>hechos.add(x));
+    guardar(localStorage,'sw_hechos',[...hechos]);pintar();
+    if(rem.length!==hechos.size||!rem.every(x=>hechos.has(x)))await gSubir(arch.id,[...hechos]);
+    else guardar(localStorage,'sw_g_file',{id:arch.id,mod:arch.modifiedTime});
+   }else{
+    await gSubir(arch.id,[...hechos]);
+   }
+  }else{
+   await gSubir(null,[...hechos]);
+  }
+ }catch(e){console.warn('Sync SolidWorks',e)}
+ gPintaBtn();
+}
+(()=>{
+ const p=new URLSearchParams(location.hash.slice(1)),est=leer(localStorage,'sw_g_est',null);
+ if(!(p.get('state')||'').startsWith('sw-'))return;
+ history.replaceState(null,'',location.pathname);
+ localStorage.removeItem('sw_g_est');
+ if(!est||est!==p.get('state')||!p.get('access_token')||!(p.get('scope')||'').includes('drive.file'))return;
+ guardar(localStorage,'sw_g_token',{token:p.get('access_token'),vence:Date.now()+(+p.get('expires_in')||3600)*1000});
+})();
+$('gsync').onclick=async()=>{
+ if(gToken()){await gSincronizar(true);return}
+ const cid=await gClientId();
+ if(!cid)return alert('Falta configurar el ID de cliente de Google en practicas.html.');
+ const st='sw-'+(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2));
+ guardar(localStorage,'sw_g_est',st);
+ location.href='https://accounts.google.com/o/oauth2/v2/auth?'+new URLSearchParams({
+  client_id:cid,redirect_uri:new URL('practicas.html',location.href).href.split('#')[0],
+  response_type:'token',scope:'https://www.googleapis.com/auth/drive.file',state:st
+ });
+};
+gPintaBtn();
+if(gToken())gSincronizar(true);
+const _pintarOrig=pintar;
+pintar=()=>{_pintarOrig();gPintaBtn()};
+document.addEventListener('change',ev=>{if(ev.target?.matches('#lista input[type=checkbox],#chk'))gSincronizar(false)});
 const marcos=new Map();
 function marco(id,clase){
  let f=marcos.get(id);
