@@ -1,0 +1,26 @@
+{
+ "id": "/Resumen/apps.html",
+ "name": "Mis Apps",
+ "short_name": "Mis Apps",
+ "description": "Acceso directo a NEO, Resúmenes, Radar, SolidWorks, Gastos y Cotizaciones",
+ "lang": "es",
+ "start_url": "/Resumen/apps.html",
+ "scope": "/Resumen/",
+ "display": "standalone",
+ "background_color": "#0b1020",
+ "theme_color": "#0b1020",
+ "icons": [
+  {
+   "src": "icono-neo-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icono-neo-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
