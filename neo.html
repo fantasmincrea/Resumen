@@ -978,8 +978,8 @@ async function renovarSolo() {
   if (tocado || $("#hoja").open || document.hidden) return;
   enGuarda("neo_intento", Date.now(), localStorage); pedirGoogle("auto");
 }
-// Con la app a la vista se mira cada 30 segundos si el otro equipo cambió algo
-setInterval(() => { if (!document.hidden && !ocupadaG) sincronizarG(); }, 30000);
+// Con la app a la vista se mira cada 10 segundos si el otro equipo cambió algo
+setInterval(() => { if (!document.hidden && !ocupadaG) sincronizarG(); }, 10000);
 document.addEventListener("visibilitychange", () => { if (!ocupadaG && (!document.hidden || sinCopiar())) sincronizarG(); });
 addEventListener("online", () => { if (!ocupadaG) sincronizarG(); });
 const cajaRespaldo = () => {
