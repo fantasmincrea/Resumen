@@ -1480,6 +1480,15 @@ const vueltaG = vueltaGoogle();
 ponerFijos();
 if (vueltaG && vueltaG.para === "hoja") sub.fin = "mes";
 pintar();
+fetch("http://localhost:8765/aula/eventos", { cache: "no-store" })
+  .then(r => r.ok ? r.json() : null)
+  .then(d => {
+    const evs = (d && d.eventos || []).filter(x => x.fecha >= hoy && x.uid && !S.pend.some(p => p.uid === x.uid));
+    if (!evs.length) return;
+    evs.forEach(x => S.pend.push({ id: nid(), curso: (S.cursos.find(c => norm(x.titulo).includes(norm(c.nombre))) || {}).id || "", ...x }));
+    guardar(); pintar();
+    tira(`${evs.length} ${evs.length === 1 ? "entrega nueva del Aula" : "entregas nuevas del Aula"}.`);
+  }).catch(() => {});
 if (!S.listo && !(vueltaG && vueltaG.bien && vueltaG.para === "restaurar")) bienvenida();
 if (vueltaG && vueltaG.para !== "auto") { if (!vueltaG.bien) tira("Google no dio el permiso. Puedes intentarlo otra vez."); else if (vueltaG.para !== "hoja") respaldoG(vueltaG.para); else if (S.listo) { abrirHoja(); } } else renovarSolo();
 try { navigator.storage.persist(); } catch (_) {}
