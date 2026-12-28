@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#060913">
+<title>Generador de Informes UPC</title>
+<style>
+:root{--bg:#060913;--card:rgba(15,23,42,.74);--line:rgba(255,255,255,.12);--txt:#f1f5f9;--muted:#94a3b8;--ac:#f59e0b;--ac2:#ef4444;--ok:#10b981}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;background:radial-gradient(circle at 12% 8%,rgba(245,158,11,.2),transparent 460px),radial-gradient(circle at 88% 90%,rgba(239,68,68,.18),transparent 460px),var(--bg);background-attachment:fixed;color:var(--txt);font:15px/1.5 "Segoe UI",system-ui,sans-serif;padding:20px 16px 56px;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(circle at 25% 25%,rgba(245,158,11,.13),transparent 42%),radial-gradient(circle at 75% 75%,rgba(59,130,246,.13),transparent 45%);animation:aurora 16s ease-in-out infinite}
+@keyframes aurora{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(3%,-2%) scale(1.07)}}
+@keyframes entra{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes destello{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.wrap{max-width:1100px;margin:auto;display:grid;gap:16px}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--card);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--line);border-radius:22px;padding:16px 20px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+.top h1{font-size:clamp(22px,4vw,30px);background:linear-gradient(120deg,#fff 20%,#fbbf24 65%,#fb7185);-webkit-background-clip:text;background-clip:text;color:transparent}
+.top small{color:var(--muted);display:block}
+.acciones{display:flex;flex-wrap:wrap;gap:8px}
+.btn,a.btn,input,select,textarea{font:inherit;color:inherit;border-radius:13px;border:1px solid var(--line);background:rgba(30,41,59,.78);padding:9px 13px}
+select option{background:#0f172a;color:#f1f5f9}
+.btn,a.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;font-weight:600;text-decoration:none;cursor:pointer;transition:transform .14s,border-color .2s}
+.btn:hover{border-color:#fbbf24;transform:translateY(-1px)}
+.btn.pri{background:linear-gradient(135deg,#f59e0b,#ef4444,#f59e0b);background-size:200% 200%;animation:destello 5s ease infinite;border:0;color:#fff;box-shadow:0 8px 22px rgba(245,158,11,.32)}
+.dos{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;align-items:start}
+.card{background:var(--card);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:22px;padding:18px 20px;box-shadow:0 14px 34px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.08);animation:entra .35s ease backwards;display:grid;gap:12px}
+label{display:grid;gap:5px;font-size:13.5px;color:var(--muted);font-weight:600}
+.drop{border:2px dashed rgba(251,191,36,.45);border-radius:16px;padding:20px;text-align:center;background:rgba(255,255,255,.03);cursor:pointer;transition:background .2s,border-color .2s}
+.drop.over{background:rgba(245,158,11,.14);border-color:#fbbf24}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:4px 10px;border-radius:99px;font-size:12.5px;background:rgba(255,255,255,.08);border:1px solid var(--line)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.figs img{width:100%;border-radius:12px;border:1px solid var(--line);background:#fff}
+pre{background:rgba(2,6,23,.78);border:1px solid var(--line);border-radius:14px;padding:12px;font:12.5px/1.5 Consolas,monospace;color:#cbd5e1;max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.aviso{padding:12px 16px;border-radius:14px;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.35);color:#fde68a;font-size:14px}
+.aviso[hidden]{display:none}
+@media(max-width:860px){.dos{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Generador de Informes de Laboratorio</h1>
+      <small>Sube tu código Python/MATLAB y capturas: Jarvis ejecuta el código, extrae las gráficas y arma el Word (.docx)</small>
+    </div>
+    <div class="acciones">
+      <a class="btn" href="apps.html">← Mis Apps</a>
+      <a class="btn" href="jarvis.html">Panel de Jarvis</a>
+    </div>
+  </header>
+
+  <div class="aviso" id="aviso" hidden></div>
+
+  <div class="dos">
+    <form class="card" id="frm">
+      <label>Curso
+        <select id="curso">
+          <option>Ingeniería de Control 3</option>
+          <option>Procesamiento Avanzado de Señales e Imágenes</option>
+          <option>Diseño de Sistemas Mecánicos</option>
+          <option>Control de Procesos Industriales</option>
+          <option>Electrónica Industrial</option>
+          <option>Bioingeniería</option>
+          <option>Resistencia de Materiales</option>
+          <option>Robótica / Mecatrónica</option>
+        </select>
+      </label>
+      <label>Título del laboratorio
+        <input id="titulo" required placeholder="Ej. Laboratorio 3: Controlador PID y respuesta temporal">
+      </label>
+      <label>Consigna o guía del laboratorio
+        <textarea id="consigna" rows="4" placeholder="Pega aquí las indicaciones o preguntas del laboratorio…"></textarea>
+      </label>
+      <div class="drop" id="drop">
+        <strong>Arrastra o selecciona tus archivos</strong>
+        <p style="font-size:13px;color:var(--muted);margin-top:4px">Código Python (.py), MATLAB (.m), imágenes (.png, .jpg) o tablas (.csv)</p>
+        <input id="files" type="file" multiple accept=".py,.m,.png,.jpg,.jpeg,.webp,.csv,.txt" style="margin-top:10px;width:100%">
+      </div>
+      <div class="chips" id="chips"></div>
+      <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
+        <input type="checkbox" id="ejecutar" checked style="width:18px;height:18px">
+        <span>Ejecutar código (.py / .m) y extraer gráficas automáticamente</span>
+      </label>
+      <button class="btn pri" id="btnGen" type="submit">Generar informe (.docx)</button>
+    </form>
+
+    <section class="card">
+      <h2 style="font-size:18px">Resultado y gráficas extraídas</h2>
+      <div id="estado" style="color:var(--muted);font-size:14px">Sube tus archivos y pulsa «Generar informe (.docx)». Requiere Jarvis encendido en tu laptop.</div>
+      <a class="btn pri" id="bDesc" hidden download>⬇ Descargar informe Word (.docx)</a>
+      <div class="figs" id="figs"></div>
+      <pre id="consola" hidden></pre>
+    </section>
+  </div>
+</div>
+
+<script>
+const API = "http://127.0.0.1:8765";
+const $ = id => document.getElementById(id);
+let seleccionados = [];
+
+function pintarChips() {
+  $("chips").innerHTML = seleccionados.map(f => `<span class="chip">${f.name}</span>`).join("");
+}
+
+$("files").onchange = e => {
+  seleccionados = [...e.target.files];
+  pintarChips();
+};
+
+const drop = $("drop");
+drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = e => {
+  e.preventDefault();
+  drop.classList.remove("over");
+  seleccionados = [...e.dataTransfer.files];
+  pintarChips();
+};
+
+function leerB64(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res({ nombre: file.name, contenido_b64: r.result });
+    r.onerror = rej;
+    r.readAsDataURL(file);
+  });
+}
+
+$("frm").onsubmit = async e => {
+  e.preventDefault();
+  $("aviso").hidden = true;
+  $("bDesc").hidden = true;
+  $("figs").innerHTML = "";
+  $("consola").hidden = true;
+  $("btnGen").disabled = true;
+  $("btnGen").textContent = "Ejecutando y armando Word…";
+  $("estado").textContent = "Enviando archivos a Jarvis en tu PC…";
+
+  try {
+    const archivos = await Promise.all(seleccionados.map(leerB64));
+    const r = await fetch(API + "/informes/generar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        curso: $("curso").value,
+        titulo: $("titulo").value.trim(),
+        consigna: $("consigna").value.trim(),
+        ejecutar_codigo: $("ejecutar").checked,
+        archivos
+      })
+    });
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || "No se pudo generar el informe");
+    $("estado").textContent = "¡Informe listo! Archivo: " + d.archivo;
+    $("bDesc").href = API + "/informes/descargar?archivo=" + encodeURIComponent(d.archivo);
+    $("bDesc").hidden = false;
+    if (d.graficas && d.graficas.length) {
+      $("figs").innerHTML = d.graficas.map(g => `<img src="${API}/informes/ver?archivo=${encodeURIComponent(g.archivo)}" alt="${g.nombre}" title="${g.nombre}">`).join("");
+    }
+    if (d.consola) {
+      $("consola").textContent = d.consola;
+      $("consola").hidden = false;
+    }
+  } catch (err) {
+    $("aviso").hidden = false;
+    $("aviso").textContent = "No se pudo conectar con Jarvis en tu PC (127.0.0.1:8765). Ábrelo desde tu laptop con Jarvis encendido. Detalle: " + err.message;
+    $("estado").textContent = "Error al generar.";
+  } finally {
+    $("btnGen").disabled = false;
+    $("btnGen").textContent = "Generar informe (.docx)";
+  }
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#060913">
+<title>Agenda de Evaluaciones y Repaso</title>
+<style>
+:root{--bg:#060913;--card:rgba(15,23,42,.74);--line:rgba(255,255,255,.12);--txt:#f1f5f9;--muted:#94a3b8;--ac:#818cf8;--ok:#10b981;--warn:#f59e0b;--err:#ef4444}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;background:radial-gradient(circle at 12% 8%,rgba(129,140,248,.22),transparent 460px),radial-gradient(circle at 88% 90%,rgba(56,189,248,.2),transparent 460px),var(--bg);background-attachment:fixed;color:var(--txt);font:15px/1.5 "Segoe UI",system-ui,sans-serif;padding:20px 16px 56px;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(circle at 25% 25%,rgba(129,140,248,.14),transparent 42%),radial-gradient(circle at 75% 75%,rgba(56,189,248,.14),transparent 45%);animation:aurora 16s ease-in-out infinite}
+@keyframes aurora{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(3%,-2%) scale(1.07)}}
+@keyframes entra{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes destello{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.wrap{max-width:1080px;margin:auto;display:grid;gap:16px}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--card);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--line);border-radius:22px;padding:16px 20px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+.top h1{font-size:clamp(22px,4vw,30px);background:linear-gradient(120deg,#fff 20%,#a5b4fc 65%,#38bdf8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.top small{color:var(--muted);display:block}
+.acciones{display:flex;flex-wrap:wrap;gap:8px}
+.btn,a.btn,input,select,textarea{font:inherit;color:inherit;border-radius:13px;border:1px solid var(--line);background:rgba(30,41,59,.78);padding:9px 13px}
+select option{background:#0f172a;color:#f1f5f9}
+.btn,a.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;font-weight:600;text-decoration:none;cursor:pointer;transition:transform .14s,border-color .2s}
+.btn:hover{border-color:#818cf8;transform:translateY(-1px)}
+.btn.pri{background:linear-gradient(135deg,#6366f1,#3b82f6,#6366f1);background-size:200% 200%;animation:destello 5s ease infinite;border:0;color:#fff;box-shadow:0 8px 22px rgba(99,102,241,.35)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi,.ev{background:var(--card);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:20px;padding:16px 18px;box-shadow:0 12px 30px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.08);animation:entra .35s ease backwards}
+.kpi span{font-size:13px;color:var(--muted);font-weight:600}
+.kpi b{display:block;font-size:26px;margin-top:4px;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.ev{display:grid;gap:10px;transition:transform .16s,border-color .2s}
+.ev:hover{transform:translateY(-3px);border-color:#818cf8}
+.ev.hecho{opacity:.6}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.pill.urg{background:rgba(239,68,68,.2);color:#fca5a5}
+.pill.med{background:rgba(245,158,11,.2);color:#fcd34d}
+.pill.ok{background:rgba(16,185,129,.2);color:#34d399}
+dialog{border:1px solid var(--line);border-radius:20px;background:#0f172a;color:var(--txt);padding:20px;width:min(480px,94vw);margin:auto}
+dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(4px)}
+dialog form{display:grid;gap:10px}
+dialog label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Agenda de Evaluaciones y Repaso</h1>
+      <small>Cuenta regresiva para PC, Parciales, Finales y acceso directo a Resúmenes</small>
+    </div>
+    <div class="acciones">
+      <a class="btn" href="apps.html">← Mis Apps</a>
+      <a class="btn" href="./">Ir a Resúmenes</a>
+      <button class="btn pri" id="bNueva">+ Agregar evaluación</button>
+    </div>
+  </header>
+
+  <div class="kpis" id="kpis"></div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<dialog id="dlg">
+  <form id="frm">
+    <h2>Nueva evaluación</h2>
+    <label>Curso<input id="cCurso" required placeholder="Ej. Control 1, Robótica, Bioingeniería…"></label>
+    <label>Tipo<select id="cTipo"><option>PC1</option><option>PC2</option><option>PC3</option><option>Parcial</option><option>Final</option><option>Laboratorio</option><option>Entrega</option></select></label>
+    <label>Fecha y hora<input id="cFecha" type="datetime-local" required></label>
+    <label>Temas clave a repasar<textarea id="cTemas" rows="3" placeholder="Ej. Lugar de raíces, Bode, controladores PID…"></textarea></label>
+    <div class="acciones" style="margin-top:6px">
+      <button class="btn pri" type="submit">Guardar</button>
+      <button class="btn" type="button" id="bCancel">Cancelar</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+const KEY = "agenda_evaluaciones_v1";
+const $ = id => document.getElementById(id);
+let evs = JSON.parse(localStorage.getItem(KEY) || "[]");
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function guardar() { localStorage.setItem(KEY, JSON.stringify(evs)); }
+
+function faltaTexto(ms) {
+  if (ms <= 0) return ["Hoy / Vencido", "urg"];
+  const dias = Math.floor(ms / 86400000);
+  const hrs = Math.floor((ms % 86400000) / 3600000);
+  if (dias <= 2) return [`Faltan ${dias}d ${hrs}h`, "urg"];
+  if (dias <= 7) return [`Faltan ${dias} días`, "med"];
+  return [`Faltan ${dias} días`, "ok"];
+}
+
+function pintar() {
+  const ahora = Date.now();
+  const orden = [...evs].sort((a, b) => (!!a.hecho - !!b.hecho) || (new Date(a.fecha) - new Date(b.fecha)));
+  const pend = orden.filter(x => !x.hecho);
+  const semana = pend.filter(x => (new Date(x.fecha) - ahora) <= 7 * 86400000).length;
+  const prox = pend[0] ? `${pend[0].curso} (${pend[0].tipo})` : "Ninguna";
+
+  $("kpis").innerHTML = [
+    ["Próxima evaluación", prox],
+    ["Esta semana", semana],
+    ["Pendientes", pend.length],
+    ["Completadas", orden.length - pend.length]
+  ].map(([t, v]) => `<div class="kpi"><span>${t}</span><b style="font-size:${typeof v === 'string' && v.length > 10 ? '18px' : '26px'}">${esc(v)}</b></div>`).join("");
+
+  $("grid").innerHTML = orden.length ? orden.map(x => {
+    const ms = new Date(x.fecha) - ahora;
+    const [txt, cls] = x.hecho ? ["Completada", "ok"] : faltaTexto(ms);
+    return `
+      <article class="ev ${x.hecho ? "hecho" : ""}">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <strong>${esc(x.curso)} · ${esc(x.tipo)}</strong>
+          <span class="pill ${cls}">${txt}</span>
+        </div>
+        <div style="font-size:13px;color:var(--muted)">${new Date(x.fecha).toLocaleString("es-PE", { dateStyle: "medium", timeStyle: "short" })}</div>
+        ${x.temas ? `<p style="font-size:13.5px">${esc(x.temas)}</p>` : ""}
+        <div class="acciones">
+          <a class="btn pri" style="min-height:36px;font-size:13px" href="./">Repasar en Resúmenes</a>
+          <button class="btn" style="min-height:36px;font-size:13px" onclick="marcar('${x.id}')">${x.hecho ? "Reabrir" : "Listo"}</button>
+          <button class="btn" style="min-height:36px;font-size:13px;color:#fca5a5" onclick="borrar('${x.id}')">Quitar</button>
+        </div>
+      </article>`;
+  }).join("") : `<div class="ev" style="grid-column:1/-1;text-align:center;color:var(--muted)">No tienes evaluaciones registradas aún. Toca «+ Agregar evaluación» para empezar.</div>`;
+}
+
+window.marcar = id => { evs = evs.map(x => x.id === id ? { ...x, hecho: !x.hecho } : x); guardar(); pintar(); };
+window.borrar = id => { evs = evs.filter(x => x.id !== id); guardar(); pintar(); };
+
+$("bNueva").onclick = () => { $("frm").reset(); $("dlg").showModal(); };
+$("bCancel").onclick = () => $("dlg").close();
+$("frm").onsubmit = e => {
+  e.preventDefault();
+  evs.push({
+    id: Math.random().toString(36).slice(2, 10),
+    curso: $("cCurso").value.trim(),
+    tipo: $("cTipo").value,
+    fecha: $("cFecha").value,
+    temas: $("cTemas").value.trim(),
+    hecho: false
+  });
+  guardar(); $("dlg").close(); pintar();
+};
+
+pintar();
+setInterval(pintar, 60000);
+</script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#060913">
+<title>Panel de Control de Jarvis</title>
+<style>
+:root{--bg:#060913;--card:rgba(15,23,42,.72);--line:rgba(255,255,255,.12);--txt:#f1f5f9;--muted:#94a3b8;--ac:#38bdf8;--ac2:#6366f1;--ok:#10b981;--warn:#f59e0b;--err:#ef4444}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;background:radial-gradient(circle at 12% 8%,rgba(56,189,248,.22),transparent 460px),radial-gradient(circle at 88% 90%,rgba(99,102,241,.22),transparent 460px),var(--bg);background-attachment:fixed;color:var(--txt);font:15px/1.5 "Segoe UI",system-ui,sans-serif;padding:20px 16px 48px;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(circle at 25% 25%,rgba(56,189,248,.14),transparent 42%),radial-gradient(circle at 75% 75%,rgba(16,185,129,.12),transparent 45%);animation:aurora 16s ease-in-out infinite}
+@keyframes aurora{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(3%,-2%) scale(1.07)}}
+@keyframes entra{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes destello{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.wrap{max-width:1100px;margin:auto;display:grid;gap:16px}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--card);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--line);border-radius:22px;padding:16px 20px;box-shadow:0 16px 40px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.1)}
+.top h1{font-size:clamp(22px,4vw,30px);background:linear-gradient(120deg,#fff 20%,#38bdf8 70%,#818cf8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.top small{color:var(--muted);display:block}
+.acciones{display:flex;flex-wrap:wrap;gap:8px}
+.btn,a.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:8px 15px;border-radius:13px;border:1px solid var(--line);background:rgba(30,41,59,.78);color:var(--txt);font:600 14px/1 "Segoe UI",system-ui,sans-serif;text-decoration:none;cursor:pointer;transition:transform .14s,border-color .2s,box-shadow .2s}
+.btn:hover{border-color:var(--ac);transform:translateY(-1px);box-shadow:0 6px 18px rgba(56,189,248,.22)}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:linear-gradient(135deg,#0ea5e9,#6366f1,#0ea5e9);background-size:200% 200%;animation:destello 5s ease infinite;border:0;color:#fff;box-shadow:0 8px 22px rgba(14,165,233,.35)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px}
+.card{background:var(--card);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:22px;padding:18px 20px;box-shadow:0 14px 36px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.08);animation:entra .35s ease backwards}
+.card h2{font-size:17px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:99px;font-size:12px;font-weight:700;background:rgba(148,163,184,.16);color:#cbd5e1}
+.pill.ok{background:rgba(16,185,129,.18);color:#34d399;border:1px solid rgba(16,185,129,.35)}
+.pill.off{background:rgba(239,68,68,.16);color:#fca5a5;border:1px solid rgba(239,68,68,.3)}
+.bar-wrap{height:12px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin:10px 0}
+.bar-fill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#38bdf8,#818cf8,#34d399);transition:width .4s ease}
+.srv-list,.rec-list{display:grid;gap:8px}
+.srv-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:13px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);font-size:14px}
+.log{background:rgba(2,6,23,.78);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:12px;font:12.5px/1.55 Consolas,monospace;color:#cbd5e1;max-height:240px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.aviso{padding:12px 16px;border-radius:14px;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.35);color:#fde68a;font-size:14px}
+.aviso[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Panel de Control de Jarvis</h1>
+      <small id="sub">Conectando con tu PC (127.0.0.1:8765)…</small>
+    </div>
+    <div class="acciones">
+      <a class="btn" href="apps.html">← Mis Apps</a>
+      <a class="btn" href="informes.html">Informes Lab</a>
+      <button class="btn pri" id="bOrdenar">Ordenar Descargas ahora</button>
+      <button class="btn" id="bVacantes">Buscar vacantes</button>
+      <button class="btn" id="bReiniciar">Reiniciar Jarvis</button>
+    </div>
+  </header>
+
+  <div class="aviso" id="aviso" hidden></div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Procesamiento de clases <span class="pill" id="pEstado">Inactivo</span></h2>
+      <div id="pDetalle" style="color:var(--muted);font-size:14px">Sin tareas activas en este momento.</div>
+      <div class="bar-wrap"><div class="bar-fill" id="pBar"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:13px;color:var(--muted)">
+        <span id="pPaso">—</span>
+        <strong id="pPct" style="color:#fff">0%</strong>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Organizador de Descargas <span class="pill ok" id="oTotal">0 movidos</span></h2>
+      <div id="oUltima" style="color:var(--muted);font-size:13.5px;margin-bottom:10px">Última revisión: —</div>
+      <div class="rec-list" id="oLista"></div>
+    </section>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Programas en segundo plano</h2>
+      <div class="srv-list" id="servicios"></div>
+    </section>
+
+    <section class="card">
+      <h2>Registro reciente de Jarvis</h2>
+      <pre class="log" id="logs">Esperando conexión con Jarvis…</pre>
+    </section>
+  </div>
+</div>
+
+<script>
+const API = "http://127.0.0.1:8765";
+const $ = id => document.getElementById(id);
+const NOMBRES = {
+  "automatizararchivos.py": "Monitor de estudios y archivos",
+  "generarinformes.py": "Generador de informes",
+  "procesar_drive_clases.py": "Procesador de videos de Drive",
+  "monitor_aula.py": "Monitor de aula virtual",
+  "barra_apps.py": "Barra rápida (Tab + A)",
+  "organizador_descargas.py": "Organizador de Descargas"
+};
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+async function cargar() {
+  try {
+    const r = await fetch(API + "/jarvis/resumen", { cache: "no-store" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const d = await r.json();
+    $("aviso").hidden = true;
+    $("sub").textContent = "Conectado en vivo con Jarvis · Se actualiza cada 3 s";
+
+    const p = d.progreso || {};
+    const pct = Math.max(0, Math.min(100, Number(p.porcentaje || 0)));
+    $("pPct").textContent = pct + "%";
+    $("pBar").style.width = pct + "%";
+    $("pDetalle").textContent = p.archivo || p.mensaje || "Esperando nuevas clases en Drive.";
+    $("pPaso").textContent = p.paso || p.curso || "Listo";
+    const activo = p.estado && p.estado !== "idle" && p.estado !== "done";
+    $("pEstado").textContent = activo ? "Procesando" : (p.estado === "error" ? "Error" : "En espera");
+    $("pEstado").className = "pill " + (activo ? "ok" : (p.estado === "error" ? "off" : ""));
+
+    const o = d.organizador || {};
+    $("oTotal").textContent = (o.total_movidos || 0) + " movidos";
+    $("oUltima").textContent = "Última revisión: " + (o.ultima_revision || "aún sin datos");
+    const rec = o.recientes || [];
+    $("oLista").innerHTML = rec.length
+      ? rec.slice(0, 6).map(x => `<div class="srv-row"><span>${esc(x.archivo)}</span><span class="pill ok">${esc(x.carpeta)}</span></div>`).join("")
+      : '<div class="srv-row"><span style="color:var(--muted)">No hay archivos movidos todavía.</span></div>';
+
+    const srvs = d.servicios || {};
+    $("servicios").innerHTML = Object.entries(NOMBRES).map(([k, label]) => {
+      const on = !!srvs[k];
+      return `<div class="srv-row"><span>${esc(label)}</span><span class="pill ${on ? "ok" : "off"}">${on ? "Activo" : "Detenido"}</span></div>`;
+    }).join("");
+
+    $("logs").textContent = (d.logs && d.logs.length) ? d.logs.join("\n") : "Sin entradas recientes en watchdog_jarvis.log.";
+  } catch {
+    $("sub").textContent = "Sin conexión con tu PC";
+    $("aviso").hidden = false;
+    $("aviso").textContent = "Este panel se conecta en vivo con Jarvis cuando lo abres en tu laptop (con Jarvis encendido). Desde el celular no puede leer procesos de tu PC.";
+  }
+}
+
+async function accion(nombre, btn) {
+  const txt = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = "Ejecutando…";
+  try {
+    const r = await fetch(API + "/jarvis/accion", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ accion: nombre })
+    });
+    const res = await r.json();
+    if (!res.ok) throw new Error(res.error || "No se pudo ejecutar");
+    await cargar();
+  } catch (e) {
+    $("aviso").hidden = false;
+    $("aviso").textContent = "No se pudo ejecutar la acción: " + e.message;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = txt;
+  }
+}
+
+$("bOrdenar").onclick = () => accion("ordenar_descargas", $("bOrdenar"));
+$("bVacantes").onclick = () => accion("buscar_vacantes", $("bVacantes"));
+$("bReiniciar").onclick = () => accion("reiniciar_jarvis", $("bReiniciar"));
+
+cargar();
+setInterval(cargar, 3000);
+</script>
+</body>
+</html>

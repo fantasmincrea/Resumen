@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#060913">
+<title>Entrevistas y Prácticas</title>
+<style>
+:root{--bg:#060913;--card:rgba(15,23,42,.74);--line:rgba(255,255,255,.12);--txt:#f1f5f9;--muted:#94a3b8;--ac:#10b981;--ac2:#3b82f6;--warn:#f59e0b}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;background:radial-gradient(circle at 12% 8%,rgba(16,185,129,.2),transparent 460px),radial-gradient(circle at 88% 90%,rgba(59,130,246,.22),transparent 460px),var(--bg);background-attachment:fixed;color:var(--txt);font:15px/1.5 "Segoe UI",system-ui,sans-serif;padding:20px 16px 56px;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(circle at 25% 25%,rgba(16,185,129,.14),transparent 42%),radial-gradient(circle at 75% 75%,rgba(59,130,246,.14),transparent 45%);animation:aurora 16s ease-in-out infinite}
+@keyframes aurora{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(3%,-2%) scale(1.07)}}
+@keyframes entra{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes destello{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.wrap{max-width:1160px;margin:auto;display:grid;gap:16px}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--card);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--line);border-radius:22px;padding:16px 20px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+.top h1{font-size:clamp(22px,4vw,30px);background:linear-gradient(120deg,#fff 20%,#34d399 65%,#60a5fa);-webkit-background-clip:text;background-clip:text;color:transparent}
+.top small{color:var(--muted);display:block}
+.acciones{display:flex;flex-wrap:wrap;gap:8px}
+.btn,a.btn,input,select,textarea{font:inherit;color:inherit;border-radius:13px;border:1px solid var(--line);background:rgba(30,41,59,.78);padding:9px 13px}
+select option{background:#0f172a;color:#f1f5f9}
+.btn,a.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;font-weight:600;text-decoration:none;cursor:pointer;transition:transform .14s,border-color .2s,box-shadow .2s}
+.btn:hover{border-color:#34d399;transform:translateY(-1px)}
+.btn.pri{background:linear-gradient(135deg,#10b981,#2563eb,#10b981);background-size:200% 200%;animation:destello 5s ease infinite;border:0;color:#fff;box-shadow:0 8px 22px rgba(16,185,129,.32)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.kpi,.card{background:var(--card);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:20px;padding:16px 18px;box-shadow:0 12px 30px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.08);animation:entra .35s ease backwards}
+.kpi span{font-size:13px;color:var(--muted);font-weight:600}
+.kpi b{display:block;font-size:28px;margin-top:4px;color:#fff}
+.dos{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;align-items:start}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.filtros input{flex:1 1 200px}
+.lista{display:grid;gap:10px}
+.item{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:16px;padding:14px;display:grid;gap:8px;transition:transform .16s,border-color .2s}
+.item:hover{transform:translateY(-2px);border-color:#34d399}
+.item-top{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+.pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;background:rgba(59,130,246,.2);color:#93c5fd}
+.pill.ent{background:rgba(245,158,11,.2);color:#fcd34d}
+.pill.ok{background:rgba(16,185,129,.22);color:#34d399}
+.pill.cer{background:rgba(148,163,184,.18);color:#cbd5e1}
+.resp{background:rgba(2,6,23,.65);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:12px;margin-top:10px;font-size:14px;line-height:1.55}
+dialog{border:1px solid var(--line);border-radius:20px;background:#0f172a;color:var(--txt);padding:20px;width:min(500px,94vw);margin:auto}
+dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(4px)}
+dialog form{display:grid;gap:10px}
+dialog label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+@media(max-width:860px){.dos{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Entrevistas y Prácticas</h1>
+      <small>Seguimiento de postulaciones y respuestas preparadas según el puesto</small>
+    </div>
+    <div class="acciones">
+      <a class="btn" href="apps.html">← Mis Apps</a>
+      <a class="btn" href="practicas.html">Abrir Radar</a>
+      <button class="btn pri" id="bNueva">+ Nueva postulación</button>
+    </div>
+  </header>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="dos">
+    <section class="card">
+      <h2 style="font-size:18px;margin-bottom:12px">Mis postulaciones</h2>
+      <div class="filtros">
+        <input id="q" type="search" placeholder="Buscar empresa o puesto…">
+        <select id="fEtapa">
+          <option value="">Todas las etapas</option>
+          <option>Postulado</option>
+          <option>Llamada RRHH</option>
+          <option>Entrevista</option>
+          <option>Prueba Técnica</option>
+          <option>Oferta</option>
+          <option>Cerrado</option>
+        </select>
+      </div>
+      <div class="lista" id="lista"></div>
+    </section>
+
+    <section class="card">
+      <h2 style="font-size:18px;margin-bottom:8px">Preparador de respuestas</h2>
+      <p style="font-size:13.5px;color:var(--muted);margin-bottom:10px">Elige el enfoque del puesto para copiar respuestas adaptadas a tu perfil (UPC · Tercio Superior).</p>
+      <select id="area" style="width:100%">
+        <option value="auto">Automatización Industrial y PLC</option>
+        <option value="robot">Control, Robótica y Software (ROS / Python / MATLAB)</option>
+        <option value="cad">Diseño Mecánico (SolidWorks)</option>
+        <option value="mant">Mantenimiento y Tableros Eléctricos</option>
+        <option value="com">Técnico-Comercial / Ventas Técnicas</option>
+      </select>
+      <div id="respuestas"></div>
+    </section>
+  </div>
+</div>
+
+<dialog id="dlg">
+  <form id="frm">
+    <h2 id="dlgTit">Nueva postulación</h2>
+    <label>Empresa<input id="cEmp" required placeholder="Ej. ABB, Ferreyros, Schneider…"></label>
+    <label>Puesto<input id="cPuesto" required placeholder="Ej. Practicante de Automatización"></label>
+    <label>Etapa<select id="cEtapa"><option>Postulado</option><option>Llamada RRHH</option><option>Entrevista</option><option>Prueba Técnica</option><option>Oferta</option><option>Cerrado</option></select></label>
+    <label>Fecha próxima / entrevista<input id="cFecha" type="date"></label>
+    <label>Subvención o distrito<input id="cInfo" placeholder="Ej. S/ 1,400 · Ate · Híbrido"></label>
+    <label>Notas / qué piden<textarea id="cNotas" rows="3" placeholder="Ej. Piden PLC Siemens, lectura de planos, Excel intermedio…"></textarea></label>
+    <div class="acciones" style="margin-top:6px">
+      <button class="btn pri" type="submit">Guardar</button>
+      <button class="btn" type="button" id="bCancel">Cancelar</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+const KEY = "entrevistas_practicas_v1";
+const $ = id => document.getElementById(id);
+let items = JSON.parse(localStorage.getItem(KEY) || "[]");
+let editId = null;
+
+const PLANTILLAS = {
+  auto: [
+    ["¿Qué experiencia práctica tienes?", "Tengo experiencia práctica en dimensionamiento de equipos, armado y testeo de tableros eléctricos, lectura de planos de fuerza y control, e integración de PLCs Siemens y variadores (ABB, Siemens, Rockwell)."],
+    ["¿Por qué quieres hacer tus prácticas aquí?", "Porque busco aportar mi base en automatización industrial y aprender en campo o laboratorio junto a un equipo técnico consolidado, sumando rapidez para resolver problemas reales."],
+    ["Disponibilidad y Excel", "Cuento con disponibilidad inmediata para prácticas preprofesionales (30 h semanales) y manejo Excel a nivel intermedio e inglés intermedio."]
+  ],
+  robot: [
+    ["¿Qué herramientas de software y robótica manejas?", "Trabajo con ROS Noetic (nodos en Python, rosserial/Arduino, RPLidar A1, RViz y Gazebo), además de MATLAB (OOP, procesamiento de señales e imágenes y machine learning) y Python."],
+    ["¿Cuál es tu diferencial?", "Soy estudiante de Ingeniería Mecatrónica en la UPC (Tercio Superior), lo que me permite conectar programación, control y hardware real en proyectos integradores."]
+  ],
+  cad: [
+    ["¿Qué haces en SolidWorks?", "Realizo modelado 3D de piezas, ensamblajes, detección de colisiones y planos 2D con lista de materiales (BOM) listos para fabricación o montaje."],
+    ["Disponibilidad", "Tengo disponibilidad inmediata y puedo integrarme rápido al flujo de diseño y documentación del área."]
+  ],
+  mant: [
+    ["¿Qué equipos o tableros has visto?", "He trabajado en armado y testeo de tableros eléctricos, lectura de planos de fuerza/control, variadores de frecuencia y diagnóstico básico con multímetro e instrumentación."],
+    ["¿Estás dispuesto a trabajo en planta?", "Sí, cuento con disponibilidad inmediata para trabajo presencial en planta y compromiso para aprender protocolos de seguridad y mantenimiento preventivo."]
+  ],
+  com: [
+    ["¿Por qué te interesa el área técnico-comercial?", "Me interesa porque combina mi base técnica en electricidad y automatización con el trato con clientes para entender sus necesidades y recomendar la solución adecuada."],
+    ["¿Qué aportas al equipo?", "Facilidad para traducir especificaciones técnicas (PLCs, variadores, tableros), inglés intermedio, Excel intermedio y disposición para aprender en campo."]
+  ]
+};
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function guardar() { localStorage.setItem(KEY, JSON.stringify(items)); }
+function claseEtapa(e) {
+  if (e === "Oferta") return "ok";
+  if (e === "Entrevista" || e === "Prueba Técnica") return "ent";
+  if (e === "Cerrado") return "cer";
+  return "";
+}
+
+function pintar() {
+  const q = $("q").value.trim().toLowerCase();
+  const fe = $("fEtapa").value;
+  const activos = items.filter(x => x.etapa !== "Cerrado").length;
+  const ents = items.filter(x => x.etapa === "Entrevista" || x.etapa === "Prueba Técnica").length;
+  const ofe = items.filter(x => x.etapa === "Oferta").length;
+  $("kpis").innerHTML = [
+    ["Total registradas", items.length],
+    ["En proceso", activos],
+    ["Entrevistas / Pruebas", ents],
+    ["Ofertas", ofe]
+  ].map(([t, n]) => `<div class="kpi"><span>${t}</span><b>${n}</b></div>`).join("");
+
+  const vis = items.filter(x => (!fe || x.etapa === fe) && (!q || (x.empresa + " " + x.puesto + " " + x.notas).toLowerCase().includes(q)));
+  $("lista").innerHTML = vis.length ? vis.map(x => `
+    <div class="item">
+      <div class="item-top">
+        <div><strong>${esc(x.puesto)}</strong> · <span style="color:#93c5fd">${esc(x.empresa)}</span></div>
+        <span class="pill ${claseEtapa(x.etapa)}">${esc(x.etapa)}</span>
+      </div>
+      ${x.info || x.fecha ? `<div style="font-size:13px;color:var(--muted)">${esc(x.info)}${x.info && x.fecha ? " · " : ""}${x.fecha ? "Fecha: " + esc(x.fecha) : ""}</div>` : ""}
+      ${x.notas ? `<div style="font-size:13.5px">${esc(x.notas)}</div>` : ""}
+      <div class="acciones">
+        <button class="btn" style="min-height:34px;font-size:13px" onclick="editar('${x.id}')">Editar</button>
+        <button class="btn" style="min-height:34px;font-size:13px;color:#fca5a5" onclick="borrar('${x.id}')">Quitar</button>
+      </div>
+    </div>`).join("") : `<div style="color:var(--muted);padding:14px 0">Aún no hay postulaciones con este filtro. Toca «+ Nueva postulación» para registrar una.</div>`;
+}
+
+function pintarRespuestas() {
+  const list = PLANTILLAS[$("area").value] || [];
+  $("respuestas").innerHTML = list.map(([preg, r], i) => `
+    <div class="resp">
+      <strong style="display:block;color:#34d399;margin-bottom:4px">${esc(preg)}</strong>
+      <p>${esc(r)}</p>
+      <button class="btn" style="min-height:34px;font-size:12.5px;margin-top:8px" onclick="copiar(${i}, this)">Copiar respuesta</button>
+    </div>`).join("");
+}
+
+window.copiar = async (i, btn) => {
+  const txt = (PLANTILLAS[$("area").value] || [])[i]?.[1] || "";
+  try { await navigator.clipboard.writeText(txt); btn.textContent = "¡Copiado!"; setTimeout(() => btn.textContent = "Copiar respuesta", 1400); } catch {}
+};
+
+window.editar = id => {
+  const x = items.find(i => i.id === id);
+  if (!x) return;
+  editId = id;
+  $("dlgTit").textContent = "Editar postulación";
+  $("cEmp").value = x.empresa; $("cPuesto").value = x.puesto; $("cEtapa").value = x.etapa;
+  $("cFecha").value = x.fecha || ""; $("cInfo").value = x.info || ""; $("cNotas").value = x.notas || "";
+  $("dlg").showModal();
+};
+
+window.borrar = id => {
+  items = items.filter(x => x.id !== id);
+  guardar(); pintar();
+};
+
+$("bNueva").onclick = () => {
+  editId = null; $("dlgTit").textContent = "Nueva postulación"; $("frm").reset(); $("dlg").showModal();
+};
+$("bCancel").onclick = () => $("dlg").close();
+$("frm").onsubmit = e => {
+  e.preventDefault();
+  const obj = {
+    id: editId || Math.random().toString(36).slice(2, 10),
+    empresa: $("cEmp").value.trim(),
+    puesto: $("cPuesto").value.trim(),
+    etapa: $("cEtapa").value,
+    fecha: $("cFecha").value,
+    info: $("cInfo").value.trim(),
+    notas: $("cNotas").value.trim()
+  };
+  if (editId) items = items.map(x => x.id === editId ? obj : x);
+  else items.unshift(obj);
+  guardar(); $("dlg").close(); pintar();
+};
+$("q").oninput = pintar;
+$("fEtapa").onchange = pintar;
+$("area").onchange = pintarRespuestas;
+
+pintar();
+pintarRespuestas();
+</script>
+</body>
+</html>
