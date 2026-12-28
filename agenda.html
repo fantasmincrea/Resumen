@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#060913">
-<title>Agenda de Evaluaciones y Repaso</title>
+<title>Agenda UPC · Conectada con NEO</title>
 <style>
 :root{--bg:#060913;--card:rgba(15,23,42,.74);--line:rgba(255,255,255,.12);--txt:#f1f5f9;--muted:#94a3b8;--ac:#818cf8;--ok:#10b981;--warn:#f59e0b;--err:#ef4444}
 *{box-sizing:border-box;margin:0}
@@ -35,6 +35,8 @@ select option{background:#0f172a;color:#f1f5f9}
 .pill.urg{background:rgba(239,68,68,.2);color:#fca5a5}
 .pill.med{background:rgba(245,158,11,.2);color:#fcd34d}
 .pill.ok{background:rgba(16,185,129,.2);color:#34d399}
+.aviso{padding:11px 15px;border-radius:14px;background:rgba(16,185,129,.14);border:1px solid rgba(16,185,129,.35);color:#a7f3d0;font-size:13.5px}
+.aviso[hidden]{display:none}
 dialog{border:1px solid var(--line);border-radius:20px;background:#0f172a;color:var(--txt);padding:20px;width:min(480px,94vw);margin:auto}
 dialog::backdrop{background:rgba(0,0,0,.72);backdrop-filter:blur(4px)}
 dialog form{display:grid;gap:10px}
@@ -46,45 +48,90 @@ dialog label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
 <div class="wrap">
   <header class="top">
     <div>
-      <h1>Agenda de Evaluaciones y Repaso</h1>
-      <small>Cuenta regresiva para PC, Parciales, Finales y acceso directo a Resúmenes</small>
+      <h1>Agenda UPC</h1>
+      <small>Conectada en vivo con NEO (Universidad → Entregas) · Cuenta regresiva y repaso</small>
     </div>
     <div class="acciones">
       <a class="btn" href="apps.html">← Mis Apps</a>
-      <a class="btn" href="./">Ir a Resúmenes</a>
+      <a class="btn" href="neo.html">Abrir NEO</a>
+      <a class="btn" href="./">Resúmenes</a>
+      <label class="btn" style="cursor:pointer">Traer del Aula (.ics)<input id="fIcs" type="file" accept=".ics,text/calendar" hidden></label>
       <button class="btn pri" id="bNueva">+ Agregar evaluación</button>
     </div>
   </header>
 
+  <div class="aviso" id="aviso" hidden></div>
   <div class="kpis" id="kpis"></div>
   <div class="grid" id="grid"></div>
 </div>
 
 <dialog id="dlg">
   <form id="frm">
-    <h2>Nueva evaluación</h2>
-    <label>Curso<input id="cCurso" required placeholder="Ej. Control 1, Robótica, Bioingeniería…"></label>
-    <label>Tipo<select id="cTipo"><option>PC1</option><option>PC2</option><option>PC3</option><option>Parcial</option><option>Final</option><option>Laboratorio</option><option>Entrega</option></select></label>
-    <label>Fecha y hora<input id="cFecha" type="datetime-local" required></label>
-    <label>Temas clave a repasar<textarea id="cTemas" rows="3" placeholder="Ej. Lugar de raíces, Bode, controladores PID…"></textarea></label>
+    <h2>Nueva evaluación o entrega</h2>
+    <label>Curso<input id="cCurso" required placeholder="Ej. Control 3, Robótica, Bioingeniería…"></label>
+    <label>Tipo<select id="cTipo"><option value="examen">Examen / PC / Parcial / Final</option><option value="tarea">Tarea / Laboratorio / Entrega</option></select></label>
+    <label>Título o detalle<input id="cTitulo" required placeholder="Ej. PC1, Laboratorio 2, Parcial…"></label>
+    <label>Fecha<input id="cFecha" type="date" required></label>
+    <label>Hora (opcional)<input id="cHora" type="time"></label>
     <div class="acciones" style="margin-top:6px">
-      <button class="btn pri" type="submit">Guardar</button>
+      <button class="btn pri" type="submit">Guardar en Agenda y NEO</button>
       <button class="btn" type="button" id="bCancel">Cancelar</button>
     </div>
   </form>
 </dialog>
 
 <script>
-const KEY = "agenda_evaluaciones_v1";
+const KEY_NEO = "neo";
+const KEY_OLD = "agenda_evaluaciones_v1";
 const $ = id => document.getElementById(id);
-let evs = JSON.parse(localStorage.getItem(KEY) || "[]");
 
+function hoyStr() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function nid() { return Math.random().toString(36).slice(2, 10); }
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
-function guardar() { localStorage.setItem(KEY, JSON.stringify(evs)); }
 
-function faltaTexto(ms) {
+function leerNeo() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(KEY_NEO) || "{}");
+    return { cursos: Array.isArray(raw.cursos) ? raw.cursos : [], pend: Array.isArray(raw.pend) ? raw.pend : [], ...raw };
+  } catch {
+    return { cursos: [], pend: [] };
+  }
+}
+
+function guardarNeo(neo) {
+  localStorage.setItem(KEY_NEO, JSON.stringify(neo));
+  try { localStorage.setItem("neo_sucio", "1"); } catch {}
+}
+
+// Si había evaluaciones guardadas antes en Agenda, las pasa a NEO para que todo viva junto
+(function migrarAntiguas() {
+  try {
+    const viejas = JSON.parse(localStorage.getItem(KEY_OLD) || "[]");
+    if (!viejas.length) return;
+    const neo = leerNeo();
+    for (const v of viejas) {
+      const f = String(v.fecha || "").slice(0, 10);
+      const h = String(v.fecha || "").slice(11, 16);
+      if (f) neo.pend.push({ id: nid(), titulo: `${v.curso} · ${v.tipo}${v.temas ? " (" + v.temas + ")" : ""}`, tipo: "examen", curso: "", fecha: f, hora: h, hecho: v.hecho ? hoyStr() : "" });
+    }
+    guardarNeo(neo);
+    localStorage.removeItem(KEY_OLD);
+  } catch {}
+})();
+
+function nombreCurso(neo, idCurso) {
+  const c = (neo.cursos || []).find(x => x.id === idCurso);
+  return c ? c.nombre : "";
+}
+
+function faltaTexto(fecha, hora) {
+  const target = new Date(`${fecha}T${hora || "23:59"}:00`);
+  const ms = target - Date.now();
   if (ms <= 0) return ["Hoy / Vencido", "urg"];
   const dias = Math.floor(ms / 86400000);
   const hrs = Math.floor((ms % 86400000) / 3600000);
@@ -94,55 +141,101 @@ function faltaTexto(ms) {
 }
 
 function pintar() {
-  const ahora = Date.now();
-  const orden = [...evs].sort((a, b) => (!!a.hecho - !!b.hecho) || (new Date(a.fecha) - new Date(b.fecha)));
+  const neo = leerNeo();
+  const hoy = hoyStr();
+  const orden = [...neo.pend].sort((a, b) => (!!a.hecho - !!b.hecho) || (`${a.fecha}${a.hora || ""}`).localeCompare(`${b.fecha}${b.hora || ""}`));
   const pend = orden.filter(x => !x.hecho);
-  const semana = pend.filter(x => (new Date(x.fecha) - ahora) <= 7 * 86400000).length;
-  const prox = pend[0] ? `${pend[0].curso} (${pend[0].tipo})` : "Ninguna";
+  const semana = pend.filter(x => (new Date(`${x.fecha}T23:59:00`) - Date.now()) <= 7 * 86400000).length;
+  const prox = pend[0] ? pend[0].titulo : "Ninguna";
 
   $("kpis").innerHTML = [
-    ["Próxima evaluación", prox],
+    ["Próxima entrega / examen", prox],
     ["Esta semana", semana],
-    ["Pendientes", pend.length],
+    ["Pendientes (NEO)", pend.length],
     ["Completadas", orden.length - pend.length]
-  ].map(([t, v]) => `<div class="kpi"><span>${t}</span><b style="font-size:${typeof v === 'string' && v.length > 10 ? '18px' : '26px'}">${esc(v)}</b></div>`).join("");
+  ].map(([t, v]) => `<div class="kpi"><span>${t}</span><b style="font-size:${typeof v === 'string' && v.length > 12 ? '16px' : '26px'}">${esc(v)}</b></div>`).join("");
 
   $("grid").innerHTML = orden.length ? orden.map(x => {
-    const ms = new Date(x.fecha) - ahora;
-    const [txt, cls] = x.hecho ? ["Completada", "ok"] : faltaTexto(ms);
+    const cur = nombreCurso(neo, x.curso);
+    const [txt, cls] = x.hecho ? ["Completada", "ok"] : faltaTexto(x.fecha, x.hora);
     return `
       <article class="ev ${x.hecho ? "hecho" : ""}">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-          <strong>${esc(x.curso)} · ${esc(x.tipo)}</strong>
+          <strong>${esc(x.titulo)}</strong>
           <span class="pill ${cls}">${txt}</span>
         </div>
-        <div style="font-size:13px;color:var(--muted)">${new Date(x.fecha).toLocaleString("es-PE", { dateStyle: "medium", timeStyle: "short" })}</div>
-        ${x.temas ? `<p style="font-size:13.5px">${esc(x.temas)}</p>` : ""}
+        <div style="font-size:13px;color:var(--muted)">${cur ? esc(cur) + " · " : ""}${esc(x.fecha)}${x.hora ? " · " + esc(x.hora) : ""} · ${x.tipo === "examen" ? "Examen" : "Entrega"}</div>
         <div class="acciones">
           <a class="btn pri" style="min-height:36px;font-size:13px" href="./">Repasar en Resúmenes</a>
           <button class="btn" style="min-height:36px;font-size:13px" onclick="marcar('${x.id}')">${x.hecho ? "Reabrir" : "Listo"}</button>
           <button class="btn" style="min-height:36px;font-size:13px;color:#fca5a5" onclick="borrar('${x.id}')">Quitar</button>
         </div>
       </article>`;
-  }).join("") : `<div class="ev" style="grid-column:1/-1;text-align:center;color:var(--muted)">No tienes evaluaciones registradas aún. Toca «+ Agregar evaluación» para empezar.</div>`;
+  }).join("") : `<div class="ev" style="grid-column:1/-1;text-align:center;color:var(--muted)">No hay entregas pendientes en NEO ni en Agenda. Toca «+ Agregar evaluación» o «Traer del Aula (.ics)».</div>`;
 }
 
-window.marcar = id => { evs = evs.map(x => x.id === id ? { ...x, hecho: !x.hecho } : x); guardar(); pintar(); };
-window.borrar = id => { evs = evs.filter(x => x.id !== id); guardar(); pintar(); };
+window.marcar = id => {
+  const neo = leerNeo();
+  const p = neo.pend.find(x => x.id === id);
+  if (p) p.hecho = p.hecho ? "" : hoyStr();
+  guardarNeo(neo);
+  pintar();
+};
 
-$("bNueva").onclick = () => { $("frm").reset(); $("dlg").showModal(); };
+window.borrar = id => {
+  const neo = leerNeo();
+  neo.pend = neo.pend.filter(x => x.id !== id);
+  guardarNeo(neo);
+  pintar();
+};
+
+$("bNueva").onclick = () => { $("frm").reset(); $("cFecha").value = hoyStr(); $("dlg").showModal(); };
 $("bCancel").onclick = () => $("dlg").close();
 $("frm").onsubmit = e => {
   e.preventDefault();
-  evs.push({
-    id: Math.random().toString(36).slice(2, 10),
-    curso: $("cCurso").value.trim(),
+  const neo = leerNeo();
+  const cursoTxt = $("cCurso").value.trim();
+  const titTxt = $("cTitulo").value.trim();
+  const match = neo.cursos.find(c => c.nombre.toLowerCase().includes(cursoTxt.toLowerCase()));
+  neo.pend.push({
+    id: nid(),
+    titulo: match ? titTxt : `${cursoTxt} · ${titTxt}`,
     tipo: $("cTipo").value,
+    curso: match ? match.id : "",
     fecha: $("cFecha").value,
-    temas: $("cTemas").value.trim(),
-    hecho: false
+    hora: $("cHora").value || "",
+    hecho: ""
   });
-  guardar(); $("dlg").close(); pintar();
+  guardarNeo(neo);
+  $("dlg").close();
+  pintar();
+};
+
+// Importador .ics igual que el de NEO (Traer del Aula)
+$("fIcs").onchange = async e => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const txt = await file.text();
+  const neo = leerNeo();
+  const hoy = hoyStr();
+  const bloques = txt.replace(/\r\n[ \t]/g, "").split("BEGIN:VEVENT").slice(1);
+  let agregadas = 0;
+  for (const b of bloques) {
+    const uid = (b.match(/UID:([^\r\n]+)/) || [])[1] || "";
+    const sum = (b.match(/SUMMARY[^:]*:([^\r\n]+)/) || [])[1] || "Entrega del Aula";
+    const dt = (b.match(/DTSTART[^:]*:(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2}))?/) || []);
+    if (!dt.length) continue;
+    const fecha = `${dt[1]}-${dt[2]}-${dt[3]}`;
+    const hora = dt[4] ? `${dt[4]}:${dt[5]}` : "";
+    if (fecha < hoy || (uid && neo.pend.some(p => p.uid === uid))) continue;
+    const match = neo.cursos.find(c => sum.toLowerCase().includes(c.nombre.toLowerCase()));
+    neo.pend.push({ id: nid(), uid, titulo: sum.replace(/\\,/g, ","), tipo: /exam|parcial|final|pc\d?/i.test(sum) ? "examen" : "tarea", curso: match ? match.id : "", fecha, hora, hecho: "" });
+    agregadas++;
+  }
+  guardarNeo(neo);
+  $("aviso").hidden = false;
+  $("aviso").textContent = agregadas ? `Se importaron ${agregadas} entregas nuevas del Aula Virtual (ya visibles también en NEO).` : "No se encontraron entregas nuevas futuras en ese archivo .ics.";
+  pintar();
 };
 
 pintar();
