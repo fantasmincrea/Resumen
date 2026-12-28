@@ -39,6 +39,11 @@ header{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:0;rig
   <button id="instalar" hidden>Instalar app</button>
 </header>
 <main class="grid">
+  <a class="app" style="--c:#38bdf8" href="jarvis.html">
+    <div class="ic">J</div>
+    <b>Panel de Jarvis</b>
+    <span>Estado en vivo, descargas y reinicio</span>
+  </a>
   <a class="app" style="--c:#27e8ff" href="neo.html">
     <div class="ic">N</div>
     <b>NEO</b>
@@ -68,11 +73,6 @@ header{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:0;rig
     <div class="ic">C</div>
     <b>Cotizaciones</b>
     <span>Cotizaciones, órdenes y buscador de precios</span>
-  </a>
-  <a class="app" style="--c:#38bdf8" href="jarvis.html">
-    <div class="ic">J</div>
-    <b>Panel de Jarvis</b>
-    <span>Estado en vivo, descargas y reinicio</span>
   </a>
   <a class="app" style="--c:#10b981" href="entrevistas.html">
     <div class="ic">E</div>
@@ -107,6 +107,7 @@ addEventListener("appinstalled", () => { pedir = null; ver(); });
 btn.onclick = () => pedir ? pedir.prompt() : alert("En Safari: toca Compartir (el cuadrado con flecha) y luego «Agregar a inicio».");
 ver();
 const logos = [
+  "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><defs><linearGradient id='g1' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='%230ea5e9'/><stop offset='1' stop-color='%236366f1'/></linearGradient></defs><rect width='120' height='120' rx='26' fill='url(%23g1)'/><circle cx='60' cy='60' r='28' fill='none' stroke='%23fff' stroke-width='7'/><circle cx='60' cy='60' r='10' fill='%23fff'/></svg>",
   "icono-neo-192.png",
   "icono-resumen-192.png",
   "icono-radar-192.png",

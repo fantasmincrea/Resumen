@@ -4,7 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#060913">
-<title>Panel de Control de Jarvis</title>
+<meta name="apple-mobile-web-app-title" content="Jarvis">
+<link rel="manifest" href="jarvis.webmanifest">
+<link rel="icon" href="icono-neo-192.png">
+<link rel="apple-touch-icon" href="icono-neo-180.png">
+<title>Jarvis Maestro · Panel de Control</title>
 <style>
 :root{--bg:#060913;--card:rgba(15,23,42,.72);--line:rgba(255,255,255,.12);--txt:#f1f5f9;--muted:#94a3b8;--ac:#38bdf8;--ac2:#6366f1;--ok:#10b981;--warn:#f59e0b;--err:#ef4444}
 *{box-sizing:border-box;margin:0}
@@ -47,6 +51,7 @@ body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none
     </div>
     <div class="acciones">
       <a class="btn" href="apps.html">← Mis Apps</a>
+      <button class="btn" id="bInstalar" hidden>Instalar app</button>
       <a class="btn" href="informes.html">Informes Lab</a>
       <button class="btn pri" id="bOrdenar">Ordenar Descargas ahora</button>
       <button class="btn" id="bVacantes">Buscar vacantes</button>
@@ -168,6 +173,12 @@ async function accion(nombre, btn) {
 $("bOrdenar").onclick = () => accion("ordenar_descargas", $("bOrdenar"));
 $("bVacantes").onclick = () => accion("buscar_vacantes", $("bVacantes"));
 $("bReiniciar").onclick = () => accion("reiniciar_jarvis", $("bReiniciar"));
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+let pedirInst = null;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); pedirInst = e; $("bInstalar").hidden = false; });
+addEventListener("appinstalled", () => { pedirInst = null; $("bInstalar").hidden = true; });
+$("bInstalar").onclick = () => { if (pedirInst) pedirInst.prompt(); };
 
 cargar();
 setInterval(cargar, 3000);
