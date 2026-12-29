@@ -316,6 +316,7 @@
   #pregunta { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 60; width: min(460px, calc(100vw - 24px)); box-sizing: border-box; background: var(--surface, #fff); color: var(--text, #13213c); border: 2px solid #2563eb; border-radius: 14px; padding: 14px 16px; box-shadow: 0 8px 30px rgba(0,0,0,.28); }
   #pregunta[hidden] { display: none; }
   #pregunta div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  #pregunta .motivos { gap: 6px; } #pregunta .motivos .btn { width: auto; min-height: 38px; padding: 6px 10px; font-size: 13px; }
   .hecha { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
   .hecha strong { font-size: 17px; }
   .hecha > * { min-width: 0; max-width: 100%; }
@@ -2842,7 +2843,40 @@ const fuera = () => leer("radar_fuera", {});
 const descartada = x => clave(x) in fuera() && !hecho(x);
 const botonFuera = x => hecho(x) || descartada(x) ? "" : `<button class="fuera" data-fuera="${esc(clave(x))}" aria-label="No me interesa: ${esc(x.titulo || x.title)}">✕ No me interesa</button>`;
 const arribaFuera = x => hecho(x) ? "" : descartada(x) ? `<button class="fuera arriba" data-recuperar="${esc(clave(x))}">↩ Sí me interesa</button>` : `<button class="fuera arriba" data-fuera="${esc(clave(x))}">✕ No me interesa</button>`;  // dentro del aviso, junto a «Ya postulé»
-const volverFuera = x => `<div class="envio"><button class="btn" data-recuperar="${esc(clave(x))}">↩ Sí me interesa</button></div>`;
+// Por qué no interesa: va junto a la fecha ("fecha|motivo"), así pasa al otro equipo con la misma marca. Sin motivo es solo la fecha
+const MOTIVOS = [["lugar", "Fuera de Lima"], ["lejos", "Me queda lejos"], ["estudiantes", "No aceptan estudiantes"], ["carrera", "No es de mi carrera"], ["experiencia", "Piden mucha experiencia"], ["sueldo", "Sueldo bajo"], ["horario", "Horario o turno"], ["empresa", "No me convence la empresa"], ["otro", "Otro motivo"]];
+const motivoDe = x => { const m = String(fuera()[clave(x)] || "").split("|")[1]; return MOTIVOS.some(([k]) => k === m) ? m : ""; };
+// Solo lo que el aviso dice claro; lo demás lo elige la persona
+const fueraDeLima = x => lee(x).lug.every(l => l === "Provincias de Lima" || DEPARTAMENTOS.some(d => d[1] === l));
+const motivoClaro = x => fueraDeLima(x) ? "lugar" : /^(egresados|titulados)$/.test(x.quien) ? "estudiantes" : "";
+function ponerMotivos(l) {  // [[clave, motivo], ...]
+  const f = fuera();
+  for (const [k, m] of l) if (f[k]) f[k] = f[k].split("|")[0] + (m ? "|" + m : "");
+  return poner("radar_fuera", f) || (alert("Este navegador no permite guardar el motivo."), false);
+}
+function preguntarMotivo(k) {
+  const x = todas().find(y => clave(y) === k);
+  if (!x) return;
+  const claro = motivoClaro(x);
+  $("pregunta").innerHTML = `<strong>¿Por qué no te interesa?</strong><span class="meta" style="display:block">${esc(x.titulo || x.title)}</span><div class="motivos">${MOTIVOS.map(([m, t]) => `<button class="btn${m === claro ? " primary" : ""}" data-motivo="${m}" data-de="${esc(k)}">${t}</button>`).join("")}<button class="btn" data-luego>Omitir</button></div>`;
+  $("pregunta").hidden = false;
+}
+const eligeMotivo = x => `<select class="input" data-motivo-de="${esc(clave(x))}" aria-label="Por qué no te interesa: ${esc(x.titulo || x.title)}">${[["", "Elige el motivo"], ...MOTIVOS].map(([m, t]) => `<option value="${m}"${m === motivoDe(x) ? " selected" : ""}>${t}</option>`).join("")}</select>`;
+let motivoVisto = "todos";
+function barraMotivos(l) {
+  const n = m => l.filter(x => motivoDe(x) === m).length, van = [["todos", "Todas", l.length], ...MOTIVOS.map(([m, t]) => [m, t, n(m)]), ["", "Sin motivo", n("")]].filter(g => g[2]);
+  if (!van.some(g => g[0] === motivoVisto)) motivoVisto = "todos";
+  const claras = l.filter(x => !motivoDe(x) && motivoClaro(x)).length;
+  return `<div class="grupos" role="group" aria-label="Por qué no te interesan">${van.map(([m, t, c]) => `<button class="btn${m === motivoVisto ? " primary" : ""}" data-ver-motivo="${m}" aria-pressed="${m === motivoVisto}">${t} (${c})</button>`).join("")}</div>${claras ? `<div class="card pendiente"><span>En <strong>${claras}</strong> sin motivo, el aviso deja claro que es fuera de Lima o que pide egresado o titulado.</span><button class="btn primary" data-clasificar>Poner ese motivo</button></div>` : ""}`;
+}
+document.addEventListener("click", e => {
+  const d = e.target.dataset || {};
+  if ("motivo" in d) { if (ponerMotivos([[d.de, d.motivo]])) { if (seccion === "fuera") quitada(false); avisar("✓ Motivo guardado"); } }
+  else if ("verMotivo" in d) { motivoVisto = d.verMotivo; pintar(); document.querySelector(`[data-ver-motivo="${motivoVisto}"]`)?.focus(); }
+  else if ("clasificar" in d) { const l = noInteresan().filter(x => !motivoDe(x) && motivoClaro(x)); if (ponerMotivos(l.map(x => [clave(x), motivoClaro(x)]))) { quitada(false); avisar(`✓ ${l.length} con motivo. Puedes cambiarlo en cada una.`); } }
+});
+document.addEventListener("change", e => { const k = e.target.dataset?.motivoDe; if (k && ponerMotivos([[k, e.target.value]])) { quitada(false); avisar(e.target.value ? "✓ Motivo guardado" : "Quedó sin motivo"); } });
+const volverFuera = x => `<div class="envio">${eligeMotivo(x)}<button class="btn" data-recuperar="${esc(clave(x))}">↩ Sí me interesa</button></div>`;
 // Al quitar una vacante de la lista se sigue en el mismo lugar; desde el aviso abierto se regresa a la lista
 function quitada(sale) {
   if (document.body.classList.contains("una") && sale) return $("volver").click();
@@ -2857,7 +2891,8 @@ document.addEventListener("click", e => {
   if (k) f[k] = new Date().toISOString(); else delete f[recuperar];
   if (!poner("radar_fuera", f)) return alert("Este navegador no permite guardar la marca.");
   quitada(k);
-  avisar(k ? "Listo, ya no la verás. Está en «No me interesan» por si cambias de idea." : "Volvió a tus vacantes.");
+  if (k) preguntarMotivo(k); else $("pregunta").hidden = true;
+  avisar(k ? "Listo, ya no la verás. Está en «No me interesan»." : "Volvió a tus vacantes.");
 });
 // ---------- «¿Postulaste?»: al volver del portal o de WhatsApp ----------
 let salio = null;
@@ -3105,7 +3140,7 @@ const tarjeta = (x, i, propia) => `<article class="card"><div>
   <h3>${esc(x.title)}</h3><div class="meta">${esc([x.company, x.location || x.area].filter(Boolean).join(" · "))}</div>${detalleAviso(x)}${x.area ? "" : cajaPide(x)}</div>
   <div><div class="contact-box"><strong>Contacto:</strong> ${esc(x.contact || "En el enlace del aviso")}</div>
   <div class="card-actions" style="margin-top:10px">${enlace(x.url) ? `<a class="btn primary" href="${enlace(x.url)}" target="_blank" rel="noopener" data-abre="${esc(clave(x))}">Abrir aviso ↗</a>` : ""}
-  ${x.area ? "" : `${celularDe(x) ? `<button class="btn ok" data-wa="${i}">💬 Escribir por WhatsApp</button>` : ""}<button class="btn" data-correo="${i}">✉ Correo para postular</button><button class="btn" data-ver="${i}">👁 Vista previa CV</button><button class="btn ok" data-pdf="${i}">⬇ CV y carta en PDF</button><button class="btn" data-carta="${i}">📝 Carta de Presentación</button><button class="btn" data-docs="${i}">${textoEditar(x)}</button><button class="btn" data-cv="${i}">Personalizar texto</button><button class="btn" data-entrevista="${i}">🎤 Preparar entrevista</button>`}${x.area ? "" : eligeCv(x)}${x.area || propia || hecho(x) ? "" : descartada(x) ? `<button class="btn" data-recuperar="${esc(clave(x))}">↩ Sí me interesa</button>` : `<button class="btn" data-fuera="${esc(clave(x))}">✕ No me interesa</button>`}
+  ${x.area ? "" : `${celularDe(x) ? `<button class="btn ok" data-wa="${i}">💬 Escribir por WhatsApp</button>` : ""}<button class="btn" data-correo="${i}">✉ Correo para postular</button><button class="btn" data-ver="${i}">👁 Vista previa CV</button><button class="btn ok" data-pdf="${i}">⬇ CV y carta en PDF</button><button class="btn" data-carta="${i}">📝 Carta de Presentación</button><button class="btn" data-docs="${i}">${textoEditar(x)}</button><button class="btn" data-cv="${i}">Personalizar texto</button><button class="btn" data-entrevista="${i}">🎤 Preparar entrevista</button>`}${x.area ? "" : eligeCv(x)}${x.area || propia || hecho(x) ? "" : descartada(x) ? `${eligeMotivo(x)}<button class="btn" data-recuperar="${esc(clave(x))}">↩ Sí me interesa</button>` : `<button class="btn" data-fuera="${esc(clave(x))}">✕ No me interesa</button>`}
   ${propia ? `<button class="btn" data-quitar="${i}">Eliminar</button>` : ""}</div>${infoCompleta(x)}</div></article>`;
 const FORMULARIO = `<form class="form-card" id="nueva"><strong>+ Agregar una oferta que encontraste</strong><div class="form-grid">
   <input class="input" name="title" placeholder="Puesto" required><input class="input" name="company" placeholder="Empresa" required>
@@ -3161,7 +3196,7 @@ function pintar() {
   }
   const busca = buscador(q, lista), halladas = lista.map((x, i) => [x, i]).filter(([x]) => !q || busca(x));
   if (seccion === "postulados") { $("area").innerHTML = halladas.length ? resumenPost() + cuadros([...halladas.map(([x]) => x)].sort((a, b) => callada(b) - callada(a)), seguimiento, () => 0) : `<div class="card"><div class="desc">${q ? "Ninguna coincide con tu búsqueda." : "Aún no hay ninguna. Marca «Ya postulé» en una vacante y aparecerá aquí."}</div></div>`; return; }
-  if (seccion === "fuera") { $("area").innerHTML = halladas.length ? cuadros(halladas.map(([x]) => x), volverFuera, () => 0) : `<div class="card"><div class="desc">${q ? "Ninguna coincide con tu búsqueda." : "Aún no quitas ninguna. En «Vacantes vigentes», pulsa «✕ No me interesa» en las que no quieras ver."}</div></div>`; return; }
+  if (seccion === "fuera") { const l = halladas.map(([x]) => x); $("area").innerHTML = l.length ? barraMotivos(l) + cuadros(l.filter(x => motivoVisto === "todos" || motivoDe(x) === motivoVisto), volverFuera, () => 0) : `<div class="card"><div class="desc">${q ? "Ninguna coincide con tu búsqueda." : "Aún no quitas ninguna. En «Vacantes vigentes», pulsa «✕ No me interesa» en las que no quieras ver."}</div></div>`; return; }
   if (seccion === "vigentes" && (buscando || !halladas.length && !q)) { $("area").innerHTML = cabezaBusqueda(); return; }
   if (seccion === "vigentes" && halladas.length) { $("area").innerHTML = cabezaBusqueda() + (q ? "" : sinRespuesta() + paraTi()) + titulos(halladas.map(([x]) => x)); return; }
   const tarjetas = halladas.map(([x, i]) => tarjeta(x, i, seccion === "guardadas")).join("");
