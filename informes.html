@@ -4,38 +4,73 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#060913">
-<title>Generador de Informes UPC</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f59e0b'/%3E%3Cstop offset='1' stop-color='%23ef4444'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M20 14h16l10 10v26a4 4 0 0 1-4 4H20a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z' fill='none' stroke='%23fff' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M36 14v10h10M24 34h16M24 42h12' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<title>Informes Lab · UPC</title>
 <style>
-:root{--bg:#060913;--card:rgba(15,23,42,.74);--line:rgba(255,255,255,.12);--txt:#f1f5f9;--muted:#94a3b8;--ac:#f59e0b;--ac2:#ef4444;--ok:#10b981}
+:root{--bg:#060913;--card:rgba(15,23,42,.76);--line:rgba(255,255,255,.12);--txt:#f1f5f9;--muted:#94a3b8;--ac:#f59e0b;--ac2:#ef4444;--ok:#10b981;--sky:#38bdf8}
 *{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
 body{min-height:100vh;background:radial-gradient(circle at 12% 8%,rgba(245,158,11,.2),transparent 460px),radial-gradient(circle at 88% 90%,rgba(239,68,68,.18),transparent 460px),var(--bg);background-attachment:fixed;color:var(--txt);font:15px/1.5 "Segoe UI",system-ui,sans-serif;padding:20px 16px 56px;overflow-x:hidden}
 body::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(circle at 25% 25%,rgba(245,158,11,.13),transparent 42%),radial-gradient(circle at 75% 75%,rgba(59,130,246,.13),transparent 45%);animation:aurora 16s ease-in-out infinite}
 @keyframes aurora{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(3%,-2%) scale(1.07)}}
 @keyframes entra{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
 @keyframes destello{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
-.wrap{max-width:1100px;margin:auto;display:grid;gap:16px}
+.wrap{max-width:1160px;margin:auto;display:grid;gap:16px}
 .top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--card);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--line);border-radius:22px;padding:16px 20px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
 .top h1{font-size:clamp(22px,4vw,30px);background:linear-gradient(120deg,#fff 20%,#fbbf24 65%,#fb7185);-webkit-background-clip:text;background-clip:text;color:transparent}
 .top small{color:var(--muted);display:block}
 .acciones{display:flex;flex-wrap:wrap;gap:8px}
-.btn,a.btn,input,select,textarea{font:inherit;color:inherit;border-radius:13px;border:1px solid var(--line);background:rgba(30,41,59,.78);padding:9px 13px}
+.btn,a.btn,input:not([type=checkbox]),select,textarea{font:inherit;color:inherit;border-radius:13px;border:1px solid var(--line);background:rgba(30,41,59,.78);padding:9px 13px;max-width:100%;min-width:0}
+input:not([type=checkbox]),select,textarea{width:100%}
+textarea{resize:vertical}
 select option{background:#0f172a;color:#f1f5f9}
-.btn,a.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;font-weight:600;text-decoration:none;cursor:pointer;transition:transform .14s,border-color .2s}
-.btn:hover{border-color:#fbbf24;transform:translateY(-1px)}
+.btn,a.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;font-weight:600;text-decoration:none;text-align:center;cursor:pointer;transition:transform .14s,border-color .2s,filter .2s}
+.btn:hover,a.btn:hover{border-color:#fbbf24;transform:translateY(-1px)}
+.btn:focus-visible,a.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.chip button:focus-visible{outline:2px solid #fbbf24;outline-offset:2px}
+.btn:disabled{opacity:.6;cursor:wait;transform:none}
 .btn.pri{background:linear-gradient(135deg,#f59e0b,#ef4444,#f59e0b);background-size:200% 200%;animation:destello 5s ease infinite;border:0;color:#fff;box-shadow:0 8px 22px rgba(245,158,11,.32)}
-.dos{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;align-items:start}
-.card{background:var(--card);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:22px;padding:18px 20px;box-shadow:0 14px 34px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.08);animation:entra .35s ease backwards;display:grid;gap:12px}
-label{display:grid;gap:5px;font-size:13.5px;color:var(--muted);font-weight:600}
-.drop{border:2px dashed rgba(251,191,36,.45);border-radius:16px;padding:20px;text-align:center;background:rgba(255,255,255,.03);cursor:pointer;transition:background .2s,border-color .2s}
+.btn.ok,a.btn.ok{background:linear-gradient(135deg,#059669,#10b981);border:0;color:#fff;box-shadow:0 8px 22px rgba(16,185,129,.28)}
+.dos{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,.92fr);gap:16px;align-items:start}
+.card{background:var(--card);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:22px;padding:18px 20px;box-shadow:0 14px 34px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.08);animation:entra .35s ease backwards;display:grid;gap:12px;min-width:0}
+.card h2{font-size:17px;display:flex;align-items:center;gap:8px}
+.paso{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:99px;background:rgba(245,158,11,.22);color:#fbbf24;font-size:13px;font-weight:700;flex:none}
+.fila-analizar{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid3{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr) minmax(0,.9fr);gap:10px}
+label{display:grid;gap:5px;font-size:13px;color:var(--muted);font-weight:600;min-width:0}
+label.chk{display:flex;align-items:flex-start;gap:9px;cursor:pointer;color:var(--txt);font-weight:500;font-size:13.8px;transition:opacity .15s}
+label.chk input{width:18px;height:18px;margin-top:2px;flex:none;accent-color:#f59e0b;cursor:pointer}
+label.chk.sub{margin-left:26px;font-size:13px;color:var(--muted)}
+label.chk.dis,label.chk:has(input:disabled){opacity:.5;cursor:not-allowed}
+label.chk input:disabled{cursor:not-allowed}
+.chk-hint{margin-left:27px;font-size:12.5px;color:#fde68a}
+.opc{display:grid;gap:8px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.drop{border:2px dashed rgba(251,191,36,.45);border-radius:16px;padding:16px;text-align:center;background:rgba(255,255,255,.03);cursor:pointer;transition:background .2s,border-color .2s;min-width:0}
 .drop.over{background:rgba(245,158,11,.14);border-color:#fbbf24}
+.drop p{font-size:12.5px;color:var(--muted);margin-top:4px}
+.drop input[type=file]{margin-top:9px;width:100%;font-size:13px;padding:6px 8px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{padding:4px 10px;border-radius:99px;font-size:12.5px;background:rgba(255,255,255,.08);border:1px solid var(--line)}
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
-.figs img{width:100%;border-radius:12px;border:1px solid var(--line);background:#fff}
-pre{background:rgba(2,6,23,.78);border:1px solid var(--line);border-radius:14px;padding:12px;font:12.5px/1.5 Consolas,monospace;color:#cbd5e1;max-height:220px;overflow:auto;white-space:pre-wrap;word-break:break-word}
-.aviso{padding:12px 16px;border-radius:14px;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.35);color:#fde68a;font-size:14px}
-.aviso[hidden]{display:none}
-@media(max-width:860px){.dos{grid-template-columns:1fr}}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;font-size:12.5px;background:rgba(255,255,255,.08);border:1px solid var(--line);max-width:100%;min-width:0;overflow-wrap:anywhere}
+.chip button{background:none;border:0;color:#fca5a5;cursor:pointer;font-size:15px;line-height:1;min-width:22px;min-height:22px;padding:0 2px;border-radius:99px;display:inline-grid;place-items:center}
+.chip.ok{background:rgba(16,185,129,.16);border-color:rgba(16,185,129,.4);color:#6ee7b7}
+.chip.info{background:rgba(56,189,248,.14);border-color:rgba(56,189,248,.38);color:#7dd3fc}
+.chip.warn{background:rgba(245,158,11,.16);border-color:rgba(245,158,11,.42);color:#fde68a}
+.btns-res{display:grid;gap:9px}
+.res-bloque{display:grid;gap:8px;min-width:0}
+.res-bloque.tight{gap:6px}
+.res-titulo{font-size:14px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.figs a{display:block;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#fff}
+.figs img{width:100%;display:block}
+code{font:12.5px/1.3 Consolas,"Courier New",monospace;padding:1px 5px;border-radius:6px;background:rgba(255,255,255,.09);color:#fde68a}
+pre{background:rgba(2,6,23,.82);border:1px solid var(--line);border-radius:14px;padding:12px;font:12px/1.45 Consolas,monospace;color:#cbd5e1;max-height:240px;overflow:auto;white-space:pre-wrap;word-break:break-word;min-width:0}
+.aviso{padding:11px 15px;border-radius:14px;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.35);color:#fde68a;font-size:13.5px;display:grid;gap:4px;overflow-wrap:anywhere}
+.aviso.err{background:rgba(239,68,68,.16);border-color:rgba(239,68,68,.4);color:#fecaca}
+.notas{padding:12px 14px;border-radius:14px;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.3);font-size:13.5px;display:grid;gap:6px;overflow-wrap:anywhere}
+.notas ul{padding-left:18px;display:grid;gap:3px;color:#e2e8f0}
+.muted{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+@media(max-width:900px){.dos{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}body{padding:12px 10px 44px}.card,.top{padding:14px 15px}.acciones{width:100%}.acciones .btn{flex:1 1 auto}}
 @media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -43,8 +78,8 @@ pre{background:rgba(2,6,23,.78);border:1px solid var(--line);border-radius:14px;
 <div class="wrap">
   <header class="top">
     <div>
-      <h1>Generador de Informes de Laboratorio</h1>
-      <small>Sube tu código Python/MATLAB y capturas: Jarvis ejecuta el código, extrae las gráficas y arma el Word (.docx)</small>
+      <h1>Informes Lab</h1>
+      <small>Unificado: lee la guía PDF/Word, arma tu plantilla UPC con índice automático, ejecuta Python/MATLAB y redacta el borrador con tus resultados reales</small>
     </div>
     <div class="acciones">
       <a class="btn" href="apps.html">← Mis Apps</a>
@@ -52,74 +87,142 @@ pre{background:rgba(2,6,23,.78);border:1px solid var(--line);border-radius:14px;
     </div>
   </header>
 
-  <div class="aviso" id="aviso" hidden></div>
+  <div class="aviso err" id="aviso" role="alert" hidden></div>
 
   <div class="dos">
     <form class="card" id="frm">
-      <label>Curso
-        <select id="curso">
-          <option>Ingeniería de Control 3</option>
-          <option>Procesamiento Avanzado de Señales e Imágenes</option>
-          <option>Diseño de Sistemas Mecánicos</option>
-          <option>Control de Procesos Industriales</option>
-          <option>Electrónica Industrial</option>
-          <option>Bioingeniería</option>
-          <option>Resistencia de Materiales</option>
-          <option>Robótica / Mecatrónica</option>
-        </select>
+      <h2><span class="paso">1</span> Guía o consigna del laboratorio</h2>
+      <div class="drop" id="dropGuia">
+        <strong>Sube la guía del profe (PDF, Word o TXT)</strong>
+        <p>Detecta curso, grupo, actividad, fecha de entrega e índice automáticamente</p>
+        <input id="guiaFile" type="file" accept=".pdf,.docx,.txt,.md" aria-label="Seleccionar guía PDF, Word o TXT">
+      </div>
+      <div class="chips" id="guiaChips"></div>
+
+      <label>Consigna o indicaciones extra (opcional si subes PDF/Word)
+        <textarea id="consigna" rows="3" placeholder="Pega aquí las preguntas o indicaciones del laboratorio…"></textarea>
       </label>
-      <label>Título del laboratorio
+      <div class="fila-analizar">
+        <button type="button" class="btn" id="btnAnalizar">Detectar datos e índice</button>
+        <span class="muted" id="estGuia" role="status" aria-live="polite"></span>
+      </div>
+
+      <div class="grid2">
+        <label>Curso
+          <input id="curso" list="listaCursos" placeholder="Ej. Ingeniería de Control 3" required>
+          <datalist id="listaCursos">
+            <option value="Ingeniería de Control 3">
+            <option value="Procesamiento Avanzado de Señales e Imágenes">
+            <option value="Diseño de Sistemas Mecánicos">
+            <option value="Control de Procesos Industriales">
+            <option value="Electrónica Industrial">
+            <option value="Proyecto de Investigación">
+            <option value="Bioingeniería">
+            <option value="Resistencia de Materiales">
+          </datalist>
+        </label>
+        <label>Tipo de actividad
+          <input id="tipoAct" placeholder="Ej. Informe de Laboratorio" value="Informe de Laboratorio">
+        </label>
+      </div>
+
+      <label>Título del informe / laboratorio
         <input id="titulo" required placeholder="Ej. Laboratorio 3: Controlador PID y respuesta temporal">
       </label>
-      <label>Consigna o guía del laboratorio
-        <textarea id="consigna" rows="4" placeholder="Pega aquí las indicaciones o preguntas del laboratorio…"></textarea>
+
+      <div class="grid3">
+        <label>Ciclo
+          <input id="ciclo" value="2026-2" placeholder="2026-2">
+        </label>
+        <label>Grupo
+          <input id="grupo" placeholder="Ej. Grupo 4">
+        </label>
+        <label>Docente
+          <input id="docente" placeholder="Opcional">
+        </label>
+      </div>
+
+      <div class="grid2">
+        <label>Fecha de entrega (Calendar)
+          <input id="fechaEnt" type="date">
+        </label>
+        <label>Hora de entrega
+          <input id="horaEnt" type="time" value="23:59">
+        </label>
+      </div>
+
+      <label>Secciones del índice (una por línea; usa 1. / 1.1. para subsecciones)
+        <textarea id="secciones" rows="6" placeholder="1. Introducción y Objetivos&#10;2. Marco Teórico y Referencial&#10;3. Desarrollo y Metodología&#10;4. Resultados y Análisis de Gráficas&#10;5. Conclusiones&#10;6. Recomendaciones"></textarea>
       </label>
+
+      <h2><span class="paso">2</span> Código, tablas y capturas</h2>
       <div class="drop" id="drop">
-        <strong>Arrastra o selecciona tus archivos</strong>
-        <p style="font-size:13px;color:var(--muted);margin-top:4px">Código Python (.py), MATLAB (.m), imágenes (.png, .jpg) o tablas (.csv)</p>
-        <input id="files" type="file" multiple accept=".py,.m,.png,.jpg,.jpeg,.webp,.csv,.txt" style="margin-top:10px;width:100%">
+        <strong>Arrastra o selecciona tus archivos técnicos</strong>
+        <p>Python (.py), MATLAB (.m), tablas (.csv), capturas de SolidWorks/Proteus (.png, .jpg, .webp)</p>
+        <input id="files" type="file" multiple accept=".py,.m,.png,.jpg,.jpeg,.webp,.bmp,.csv,.txt" aria-label="Seleccionar archivos de código, tablas o capturas">
       </div>
       <div class="chips" id="chips"></div>
-      <label style="display:flex;align-items:center;gap:8px;cursor:pointer">
-        <input type="checkbox" id="ejecutar" checked style="width:18px;height:18px">
-        <span>Ejecutar código (.py / .m) y extraer gráficas automáticamente</span>
-      </label>
-      <button class="btn pri" id="btnGen" type="submit">Generar informe (.docx)</button>
+
+      <h2><span class="paso">3</span> Opciones</h2>
+      <div class="opc">
+        <label class="chk"><input type="checkbox" id="ejecutar" checked><span>Ejecutar código (<code>.py</code> / <code>.m</code>) y extraer gráficas automáticamente</span></label>
+        <label class="chk"><input type="checkbox" id="redactarIa" checked><span>Redactar informe con Gemini (marco teórico, análisis de gráficas reales y <code>[COMPLETAR]</code> si falta algún dato)</span></label>
+        <label class="chk"><input type="checkbox" id="subirDocs" checked><span>Subir a <strong>Google Docs</strong> editable</span></label>
+        <label class="chk sub" id="lblCompartir"><input type="checkbox" id="compartirDocs" checked><span>Compartir por enlace y copiar el link</span></label>
+        <label class="chk sub" id="lblAbrir"><input type="checkbox" id="abrirAuto" checked><span>Abrir Google Docs automáticamente al terminar</span></label>
+        <label class="chk"><input type="checkbox" id="agendarCal" checked aria-describedby="calHint"><span>Agendar fecha de entrega en <strong>Google Calendar</strong></span></label>
+        <span class="chk-hint" id="calHint" hidden></span>
+      </div>
+
+      <button class="btn pri" id="btnGen" type="submit">Generar informe completo</button>
     </form>
 
     <section class="card">
-      <h2 style="font-size:18px">Resultado y gráficas extraídas</h2>
-      <div id="estado" style="color:var(--muted);font-size:14px">Sube tus archivos y pulsa «Generar informe (.docx)». Requiere Jarvis encendido en tu laptop.</div>
-      <a class="btn pri" id="bDesc" hidden download>⬇ Descargar informe Word (.docx)</a>
-      <div class="figs" id="figs"></div>
-      <pre id="consola" hidden></pre>
+      <h2>Resultado, gráficas y edición</h2>
+      <div id="estado" class="muted" role="status" aria-live="polite">Sube la guía y tus archivos <code>.py</code> / <code>.m</code> / capturas, revisa los datos detectados y pulsa «Generar informe completo». Requiere Jarvis encendido en tu laptop.</div>
+      <div class="aviso" id="avisosRes" role="alert" hidden></div>
+      <div class="btns-res">
+        <a class="btn ok" id="bDocs" hidden target="_blank" rel="noopener">↗ Abrir en Google Docs para editar</a>
+        <a class="btn pri" id="bDesc" hidden download>⬇ Descargar Word (.docx)</a>
+        <a class="btn" id="bCal" hidden target="_blank" rel="noopener">📅 Ver entrega en Google Calendar</a>
+      </div>
+      <div class="notas" id="notasBox" hidden>
+        <strong>Puntos por revisar o completar antes de entregar:</strong>
+        <ul id="notasLista"></ul>
+      </div>
+      <div class="res-bloque" id="figsWrap" hidden>
+        <strong class="res-titulo">Gráficas y capturas incluidas</strong>
+        <div class="figs" id="figs"></div>
+      </div>
+      <div class="res-bloque tight" id="consolaWrap" hidden>
+        <strong class="res-titulo">Salida real de consola</strong>
+        <pre id="consola"></pre>
+      </div>
     </section>
   </div>
 </div>
 
 <script>
 const API = "http://127.0.0.1:8765";
+const MAX_ARCHIVOS = 25;
+const MAX_BYTES_ENVIO = 17_500_000;
 const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const urlSegura = u => {
+  try {
+    const x = new URL(String(u || ""));
+    return (x.protocol === "https:" || x.protocol === "http:") ? x.href : "";
+  } catch {
+    return "";
+  }
+};
+
+let guiaArchivo = null;
+let textoGuia = "";
 let seleccionados = [];
 
-function pintarChips() {
-  $("chips").innerHTML = seleccionados.map(f => `<span class="chip">${f.name}</span>`).join("");
-}
-
-$("files").onchange = e => {
-  seleccionados = [...e.target.files];
-  pintarChips();
-};
-
-const drop = $("drop");
-drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
-drop.ondragleave = () => drop.classList.remove("over");
-drop.ondrop = e => {
-  e.preventDefault();
-  drop.classList.remove("over");
-  seleccionados = [...e.dataTransfer.files];
-  pintarChips();
-};
+const SECS_DEF = "1. Introducción y Objetivos\n2. Marco Teórico y Referencial\n3. Desarrollo y Metodología\n4. Resultados y Análisis de Gráficas\n5. Conclusiones\n6. Recomendaciones";
+$("secciones").value = SECS_DEF;
 
 function leerB64(file) {
   return new Promise((res, rej) => {
@@ -130,48 +233,299 @@ function leerB64(file) {
   });
 }
 
+function syncOpciones() {
+  const docsOn = $("subirDocs").checked;
+  $("compartirDocs").disabled = !docsOn;
+  $("abrirAuto").disabled = !docsOn;
+  $("lblCompartir").classList.toggle("dis", !docsOn);
+  $("lblAbrir").classList.toggle("dis", !docsOn);
+
+  const calOn = $("agendarCal").checked;
+  const sinFecha = !$("fechaEnt").value.trim();
+  const hint = $("calHint");
+  if (calOn && sinFecha) {
+    hint.textContent = (guiaArchivo && !textoGuia)
+      ? "Se intentará detectar la fecha al leer la guía."
+      : "Elige una fecha de entrega arriba para crear el evento en Calendar.";
+    hint.hidden = false;
+  } else {
+    hint.textContent = "";
+    hint.hidden = true;
+  }
+}
+
+function pintarGuia() {
+  if (!guiaArchivo) {
+    $("guiaChips").innerHTML = "";
+    syncOpciones();
+    return;
+  }
+  const nom = esc(guiaArchivo.name);
+  $("guiaChips").innerHTML = `<span class="chip info">📄 ${nom} <button type="button" id="quitarGuia" aria-label="Quitar guía ${nom}">×</button></span>`;
+  $("quitarGuia").onclick = () => {
+    guiaArchivo = null;
+    textoGuia = "";
+    $("guiaFile").value = "";
+    $("estGuia").textContent = "";
+    pintarGuia();
+  };
+  syncOpciones();
+}
+
+function pintarChips() {
+  const chipsHtml = seleccionados.map((f, i) => {
+    const nom = esc(f.name);
+    return `<span class="chip">${nom} <button type="button" data-rm="${i}" aria-label="Quitar ${nom}">×</button></span>`;
+  });
+  if (seleccionados.length > MAX_ARCHIVOS) {
+    chipsHtml.push(`<span class="chip warn">Solo se enviarán los primeros ${MAX_ARCHIVOS} archivos</span>`);
+  }
+  $("chips").innerHTML = chipsHtml.join("");
+  $("chips").querySelectorAll("[data-rm]").forEach(b => {
+    b.onclick = () => { seleccionados.splice(Number(b.dataset.rm), 1); pintarChips(); };
+  });
+}
+
+function agregarArchivos(lista) {
+  for (const f of lista) {
+    if (!seleccionados.some(x => x.name === f.name && x.size === f.size)) seleccionados.push(f);
+  }
+  pintarChips();
+}
+
+$("files").onchange = e => { agregarArchivos([...e.target.files]); e.target.value = ""; };
+const drop = $("drop");
+drop.ondragover = e => { e.preventDefault(); drop.classList.add("over"); };
+drop.ondragleave = () => drop.classList.remove("over");
+drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); agregarArchivos([...e.dataTransfer.files]); };
+
+function setGuia(file) {
+  if (!file) return;
+  guiaArchivo = file;
+  textoGuia = "";
+  pintarGuia();
+  analizarGuia();
+}
+
+$("guiaFile").onchange = e => { setGuia(e.target.files[0]); };
+const dropGuia = $("dropGuia");
+dropGuia.ondragover = e => { e.preventDefault(); dropGuia.classList.add("over"); };
+dropGuia.ondragleave = () => dropGuia.classList.remove("over");
+dropGuia.ondrop = e => { e.preventDefault(); dropGuia.classList.remove("over"); setGuia(e.dataTransfer.files[0]); };
+
+$("subirDocs").onchange = syncOpciones;
+$("agendarCal").onchange = syncOpciones;
+$("fechaEnt").onchange = syncOpciones;
+$("fechaEnt").oninput = syncOpciones;
+syncOpciones();
+
+function formatearSecciones(lista) {
+  return (lista || []).map(s => {
+    const n = Number(s.nivel || 1);
+    const pref = n > 1 ? "  ".repeat(n - 1) : "";
+    return pref + String(s.titulo || "").trim();
+  }).filter(Boolean).join("\n");
+}
+
+function parsearSecciones(texto) {
+  return String(texto || "").split(/\r?\n/).map(linea => {
+    const t = linea.trim();
+    if (!t) return null;
+    const m = t.match(/^(\d+(?:\.\d+)*)[.)]?\s+(.+)$/);
+    if (m) return { nivel: Math.min(3, Math.max(1, m[1].split(".").length)), titulo: t };
+    const nivel = /^\s{2,}|\t/.test(linea) ? 2 : 1;
+    return { nivel, titulo: t };
+  }).filter(Boolean);
+}
+
+async function postJson(ruta, payload) {
+  const r = await fetch(API + ruta, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+  let d = null;
+  try { d = await r.json(); } catch {}
+  if (!r.ok) {
+    throw new Error((d && d.error) || `Respuesta inesperada de Jarvis (HTTP ${r.status}).`);
+  }
+  if (!d || !d.ok) {
+    throw new Error((d && d.error) || "Jarvis no pudo completar la solicitud.");
+  }
+  return d;
+}
+
+async function analizarGuia() {
+  $("aviso").hidden = true;
+  if (!guiaArchivo && !$("consigna").value.trim()) {
+    $("estGuia").textContent = "Sube un archivo o pega la consigna primero.";
+    return;
+  }
+  if (guiaArchivo && guiaArchivo.size > MAX_BYTES_ENVIO) {
+    $("estGuia").textContent = "";
+    $("aviso").textContent = "La guía supera el límite aproximado de 17 MB para envío local. Usa un PDF o Word más liviano.";
+    $("aviso").hidden = false;
+    return;
+  }
+  $("btnAnalizar").disabled = true;
+  $("estGuia").textContent = "Leyendo guía…";
+  try {
+    const payload = { consigna: $("consigna").value.trim() };
+    if (guiaArchivo) payload.guia = await leerB64(guiaArchivo);
+    const d = await postJson("/informes/analizar", payload);
+    if (d.curso) $("curso").value = d.curso;
+    if (d.tipo_actividad) $("tipoAct").value = d.tipo_actividad;
+    if (d.titulo) $("titulo").value = d.titulo;
+    if (d.grupo) $("grupo").value = d.grupo;
+    if (d.fecha_entrega) $("fechaEnt").value = d.fecha_entrega;
+    if (d.hora_entrega) $("horaEnt").value = d.hora_entrega;
+    if (Array.isArray(d.secciones) && d.secciones.length) $("secciones").value = formatearSecciones(d.secciones);
+    textoGuia = guiaArchivo ? (d.texto_guia || "") : "";
+    syncOpciones();
+    const msgPl = d.plantilla_encontrada ? "Plantilla UPC lista" : "Sin plantilla_upc.docx (usará Word base)";
+    const msgSec = d.secciones_auto && Array.isArray(d.secciones) ? `${d.secciones.length} secciones detectadas` : "Índice base cargado";
+    $("estGuia").textContent = `Listo: ${msgSec} · ${msgPl}.`;
+  } catch (err) {
+    $("estGuia").textContent = "";
+    $("aviso").textContent = err.name === "TypeError"
+      ? "No se pudo conectar con Jarvis (127.0.0.1:8765). Abre esta página con Jarvis encendido en tu laptop."
+      : err.message;
+    $("aviso").hidden = false;
+  } finally {
+    $("btnAnalizar").disabled = false;
+  }
+}
+
+$("btnAnalizar").onclick = analizarGuia;
+
+function limpiarResultados() {
+  $("aviso").hidden = true;
+  $("avisosRes").hidden = true;
+  $("avisosRes").innerHTML = "";
+  $("bDocs").hidden = true;
+  $("bDocs").removeAttribute("href");
+  $("bDesc").hidden = true;
+  $("bDesc").removeAttribute("href");
+  $("bCal").hidden = true;
+  $("bCal").removeAttribute("href");
+  $("notasBox").hidden = true;
+  $("notasLista").innerHTML = "";
+  $("figsWrap").hidden = true;
+  $("figs").innerHTML = "";
+  $("consolaWrap").hidden = true;
+  $("consola").textContent = "";
+}
+
 $("frm").onsubmit = async e => {
   e.preventDefault();
-  $("aviso").hidden = true;
-  $("bDesc").hidden = true;
-  $("figs").innerHTML = "";
-  $("consola").hidden = true;
+  limpiarResultados();
+
+  const aEnviar = seleccionados.slice(0, MAX_ARCHIVOS);
+  const enviarGuiaDirecto = Boolean(guiaArchivo && !textoGuia);
+  const bytesTotales = aEnviar.reduce((acc, f) => acc + f.size, 0) + (enviarGuiaDirecto ? guiaArchivo.size : 0);
+  if (bytesTotales > MAX_BYTES_ENVIO) {
+    $("aviso").textContent = "Los archivos adjuntos superan el límite aproximado de 17 MB para envío local. Reduce el tamaño o la cantidad de capturas.";
+    $("aviso").hidden = false;
+    $("estado").textContent = "Revisa el tamaño de tus archivos e inténtalo de nuevo.";
+    return;
+  }
+
   $("btnGen").disabled = true;
-  $("btnGen").textContent = "Ejecutando y armando Word…";
-  $("estado").textContent = "Enviando archivos a Jarvis en tu PC…";
+  $("btnGen").textContent = "Ejecutando y redactando informe…";
+  $("estado").textContent = "Procesando guía, código (.py/.m), gráficas y redacción en tu PC (puede tardar 20–90 s)…";
 
   try {
-    const archivos = await Promise.all(seleccionados.map(leerB64));
-    const r = await fetch(API + "/informes/generar", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        curso: $("curso").value,
-        titulo: $("titulo").value.trim(),
-        consigna: $("consigna").value.trim(),
-        ejecutar_codigo: $("ejecutar").checked,
-        archivos
-      })
-    });
-    const d = await r.json();
-    if (!d.ok) throw new Error(d.error || "No se pudo generar el informe");
-    $("estado").textContent = "¡Informe listo! Archivo: " + d.archivo;
-    $("bDesc").href = API + "/informes/descargar?archivo=" + encodeURIComponent(d.archivo);
-    $("bDesc").hidden = false;
-    if (d.graficas && d.graficas.length) {
-      $("figs").innerHTML = d.graficas.map(g => `<img src="${API}/informes/ver?archivo=${encodeURIComponent(g.archivo)}" alt="${g.nombre}" title="${g.nombre}">`).join("");
+    const archivos = await Promise.all(aEnviar.map(leerB64));
+    const cExtra = $("consigna").value.trim();
+    const consignaFinal = textoGuia
+      ? (cExtra && !textoGuia.includes(cExtra) ? `${textoGuia}\n\n${cExtra}` : textoGuia)
+      : cExtra;
+    const subirDocs = $("subirDocs").checked;
+    const compartirDocs = subirDocs && $("compartirDocs").checked;
+    const payload = {
+      curso: $("curso").value.trim(),
+      tipo_actividad: $("tipoAct").value.trim() || "Informe de Laboratorio",
+      titulo: $("titulo").value.trim(),
+      ciclo: $("ciclo").value.trim() || "2026-2",
+      grupo: $("grupo").value.trim(),
+      docente: $("docente").value.trim(),
+      fecha_entrega: $("fechaEnt").value,
+      hora_entrega: $("horaEnt").value || "23:59",
+      consigna: consignaFinal,
+      secciones: parsearSecciones($("secciones").value),
+      ejecutar_codigo: $("ejecutar").checked,
+      redactar_ia: $("redactarIa").checked,
+      subir_docs: subirDocs,
+      compartir_docs: compartirDocs,
+      agendar_calendar: $("agendarCal").checked,
+      archivos
+    };
+    if (enviarGuiaDirecto) payload.guia = await leerB64(guiaArchivo);
+
+    const d = await postJson("/informes/generar", payload);
+
+    const tagIa = d.ia_usada ? "con redacción Gemini sobre tus datos reales" : "con estructura y resultados reales";
+    $("estado").textContent = d.archivo
+      ? `¡Informe listo ${tagIa}! Archivo: ${d.archivo}`
+      : `¡Informe listo ${tagIa}!`;
+
+    if (Array.isArray(d.avisos) && d.avisos.length) {
+      $("avisosRes").innerHTML = d.avisos.map(a => `<span>⚠ ${esc(a)}</span>`).join("");
+      $("avisosRes").hidden = false;
     }
+
+    if (d.archivo) {
+      $("bDesc").href = API + "/informes/descargar?archivo=" + encodeURIComponent(d.archivo);
+      $("bDesc").setAttribute("download", String(d.archivo));
+      $("bDesc").hidden = false;
+    }
+
+    const docUrl = urlSegura(d.doc_url);
+    if (docUrl) {
+      $("bDocs").href = docUrl;
+      $("bDocs").hidden = false;
+      if (compartirDocs && d.compartido && navigator.clipboard) {
+        navigator.clipboard.writeText(docUrl).catch(() => {});
+      }
+      if (subirDocs && $("abrirAuto").checked) {
+        window.open(docUrl, "_blank", "noopener");
+      }
+    }
+
+    const calUrl = urlSegura(d.calendar_url);
+    if (calUrl) {
+      $("bCal").href = calUrl;
+      $("bCal").hidden = false;
+    }
+
+    if (Array.isArray(d.notas_revision) && d.notas_revision.length) {
+      $("notasLista").innerHTML = d.notas_revision.map(n => `<li>${esc(n)}</li>`).join("");
+      $("notasBox").hidden = false;
+    }
+
+    const graficas = Array.isArray(d.graficas) ? d.graficas.filter(g => g && g.archivo) : [];
+    if (graficas.length) {
+      $("figs").innerHTML = graficas.map(g => {
+        const u = esc(`${API}/informes/ver?archivo=${encodeURIComponent(g.archivo)}`);
+        const nom = esc(g.nombre || g.archivo);
+        return `<a href="${u}" target="_blank" rel="noopener" title="${nom}"><img src="${u}" alt="${nom}"></a>`;
+      }).join("");
+      $("figsWrap").hidden = false;
+    }
+
     if (d.consola) {
-      $("consola").textContent = d.consola;
-      $("consola").hidden = false;
+      $("consola").textContent = String(d.consola);
+      $("consolaWrap").hidden = false;
     }
   } catch (err) {
+    $("aviso").textContent = err.name === "TypeError"
+      ? "No se pudo conectar con Jarvis en tu PC (127.0.0.1:8765). Ábrelo desde tu laptop con Jarvis encendido."
+      : err.message;
     $("aviso").hidden = false;
-    $("aviso").textContent = "No se pudo conectar con Jarvis en tu PC (127.0.0.1:8765). Ábrelo desde tu laptop con Jarvis encendido. Detalle: " + err.message;
-    $("estado").textContent = "Error al generar.";
+    $("estado").textContent = "Error al generar el informe.";
   } finally {
     $("btnGen").disabled = false;
-    $("btnGen").textContent = "Generar informe (.docx)";
+    $("btnGen").textContent = "Generar informe completo";
   }
 };
 </script>
