@@ -809,7 +809,7 @@ async function abrirWord(buf) {
   });
   return { zip, e, xml, parrafos };
 }
-async function wordAdaptado(perfil) {
+async function wordAdaptado(perfil, x) {
   const w = await abrirWord(cv.datos);
   const iguales = datos.parrafo ? w.parrafos.filter(p => p.texto === datos.parrafo) : [];
   for (const p of iguales) {
@@ -818,8 +818,40 @@ async function wordAdaptado(perfil) {
     p.t.forEach(n => { n.textContent = n === m ? perfil : ""; });
     m.setAttribute("xml:space", "preserve");
   }
+  if (x) try { ordenarCv(w.xml, x); } catch (err) { console.warn(err); }  // si tu CV tiene otra forma, queda en su orden
   noPartir(w.xml);
   return guardarWord(w);
+}
+// Lo que pide el aviso va primero: los proyectos más afines y, en cada línea de competencias, lo que el aviso nombra. No agrega ni quita nada
+function ordenarCv(xml, x) {
+  const hijo = (n, t) => n && [...n.children].find(h => h.localName === t && h.namespaceURI === W), nodos = p => [...p.getElementsByTagNameNS(W, "t")], texto = p => nodos(p).map(n => n.textContent).join("").trim();
+  const ps = [...(hijo(xml.documentElement, "body") || xml.documentElement).children], esTitulo = t => t.length > 3 && t.length < 60 && t === t.toUpperCase() && /[A-ZÁÉÍÓÚÑ]/.test(t);
+  const seccion = r => { const i = ps.findIndex(p => p.localName === "p" && esTitulo(texto(p)) && r.test(norm(texto(p)))); if (i < 0) return []; const f = ps.findIndex((p, k) => k > i && (p.localName !== "p" || esTitulo(texto(p)))); return ps.slice(i + 1, f < 0 ? ps.length : f); };
+  // Proyectos: solo si cada uno es un título con sus viñetas; los espacios entre ellos no se mueven
+  const bloques = []; let claro = true;
+  for (const p of seccion(/^proyectos/)) {
+    const t = texto(p), vin = !!t && (!!hijo(hijo(p, "pPr"), "numPr") || /^[•●▪■○*-]\s/.test(t));
+    if (!t) continue;
+    if (hijo(hijo(p, "pPr"), "sectPr")) claro = false;
+    if (!vin) bloques.push([p]); else if (bloques.length) bloques[bloques.length - 1].push(p); else claro = false;
+  }
+  if (claro && bloques.length > 1 && bloques.every(b => b.length > 1)) {
+    const orden = ordenProyectos(bloques.map(b => b.map(texto).join("\n")), x), sitios = bloques.map(b => { const s = xml.createElementNS(W, "w:p"); b[0].before(s); return s; });
+    orden.forEach((de, a) => sitios[a].replaceWith(...bloques[de]));
+  }
+  for (const p of seccion(/^(competencias|habilidades|conocimientos|software|herramientas)/)) {
+    const l = nodos(p), todo = l.map(n => n.textContent).join(""), nuevo = ordenarLinea(todo, x);
+    if (nuevo === todo) continue;
+    // «Software:» queda como está; lo demás se escribe en el primer tramo que sigue, con su letra
+    const corte = todo.indexOf(":") + 1; let va = 0, puesto = false;
+    for (const n of l) {
+      const ini = va, t = n.textContent; va += t.length;
+      if (va <= corte) continue;
+      const antes = t.slice(0, Math.max(0, corte - ini));
+      if (puesto || !t.slice(antes.length).trim()) { if (puesto) n.textContent = antes; continue; }
+      n.textContent = antes + (/\s$/.test(todo.slice(0, ini + antes.length)) ? "" : " ") + nuevo.slice(corte).trim(); n.setAttribute("xml:space", "preserve"); puesto = true;
+    }
+  }
 }
 // Un proyecto o curso no se parte entre dos hojas: su título y sus viñetas llevan «Conservar con el siguiente», y si no entran bajan juntos
 function noPartir(xml) {
@@ -2148,15 +2180,35 @@ function cierrePara(x, p, a) {
   const pide = base.filter(s => tiene(aviso, s)), elegidos = sirve([...new Set([...pide.slice(0, 3), ...lista, ...pide, ...(lista.length + pide.length < 2 ? base : [])])]);
   const usar = (elegidos.length ? elegidos : base).slice(0, 4).sort((a, b) => /^ingl/i.test(a) - /^ingl/i.test(b)).map(s => COMUNES.test(s) ? s[0].toLowerCase() + s.slice(1) : s), mejora = dos ? dos[3] : a ? a.mejora : "los resultados del área";
   const actitud = actitudDe(x, a ? [que, mejora, uno ? uno[2] : ""].join(" ") : "");
-  return [`${a ? "colaborar en " + que : "poner en práctica lo que sé"}${a ? "," : ""} y aprender más a fondo a nivel profesional.`,
+  const hacer = a ? "colaborar en " + que : "poner en práctica lo que sé";
+  return [`${hacer}${a ? "," : ""} y aprender más a fondo a nivel profesional.`,
     usar.length ? `Podría aportar con mis conocimientos en ${juntar(usar)}${uno ? ", en tareas como " + uno[2] : ""}.` : "",
-    `Asimismo, me gustaría apoyar al equipo${actitud ? ", " + actitud : ""} y ayudar a mejorar ${mejora}.`];
+    `Asimismo, me gustaría apoyar al equipo${actitud ? ", " + actitud : ""} y ayudar a mejorar ${mejora}.`,
+    usar.length ? `${hacer}${a ? "," : ""} y aportar con mis conocimientos en ${juntar(usar)}.` : `${hacer}${a ? "," : ""} y aprender más a fondo a nivel profesional.`];
+}
+// Cuánto se parece un texto de tu CV a la vacante: lo que nombra el aviso pesa más que lo propio del área
+const raicesCv = t => new Set((norm(t).match(/[a-z]{5,}/g) || []).map(w => w.slice(0, 6)).filter(w => !/^(practi|profes|tecnic|ingeni|formac|proyec|sistem|herram|equipo|trabaj|desarr|empres|conoci|experi)/.test(w)));
+function afinidad(texto, x) {
+  const aviso = [x.title, x.summary, ...(x.requisitos || []), ...(x.funciones || [])].join(" "), a = areaDe(x), nombre = raicesCv(x.title);
+  let n = SABERES.filter(s => tiene(aviso, s) && tiene(texto, s)).length * 4 + (a ? a.saberes.filter(s => tiene(texto, s)).length * 2 : 0);
+  for (const r of raicesCv(texto)) n += nombre.has(r) ? 4 : 0;  // una palabra suelta del aviso no basta: sin señales claras queda tu orden
+  return n < 4 ? 0 : n;
+}
+const ordenProyectos = (textos, x) => textos.map((t, i) => [afinidad(t, x), i]).sort((u, v) => v[0] - u[0] || u[1] - v[1]).map(v => v[1]);
+// "Software: Word, AutoCAD, Python." pasa a "Software: AutoCAD, Word, Python." si el aviso pide AutoCAD
+function ordenarLinea(linea, x) {
+  const m = String(linea).match(/^([^:]{2,45}:)(\s*)(.+?)(\.?)\s*$/);
+  if (!m) return linea;
+  const l = m[3].split(/,\s+(?![^(]*\))/), pide = pideDe(x).l;
+  if (l.length < 2 || / [ye] /.test(l[l.length - 1].replace(/\([^)]*\)/g, ""))) return linea;
+  const va = l.filter(t => pide.some(p => tiene(t, p.s)));
+  return va.length && va.length < l.length ? m[1] + m[2] + [...va, ...l.filter(t => !va.includes(t))].join(", ") + m[4] : linea;
 }
 // Tu CV va igual y en su orden; el interés en la empresa es la última frase. No agrega ningún conocimiento que tu CV no tenga
 function perfilPara(x) {
   const p = puesto(x), a = areaDe(x), m = datos.marca || marcaDe(datos.perfil), en = p.empresa ? " en " + p.empresa : "", nombre = sinRepetir(p.nombre);
   const base = String(datos.perfil || "").trim(), viejo = m ? m.puesto + " en " + m.empresa : "", marcado = !!viejo && base.includes(viejo);
-  const para = cierrePara(x, p, a).filter(Boolean).join(" ");
+  const para = cierrePara(x, p, a)[3];  // en el CV, una sola frase; la carta lleva el resto
   const interes = `Tengo interés en desarrollarme${en} en el puesto de ${nombre}, para ${para}`;
   if (!base) return [datos.soy ? punto(datos.soy[0].toUpperCase() + datos.soy.slice(1)) : "", interes].filter(Boolean).join(" ");
   let t = marcado ? base.split(viejo).join("\u0001") : base;
@@ -2363,7 +2415,7 @@ async function avisarCvs() {
   let bien = false;
   const x = VACANTES.jobs[0];
   if (cv.word && datos.parrafo && x) try {
-    const perfil = perfilDe(x), w = await abrirWord(await (await wordAdaptado(perfil)).arrayBuffer());
+    const perfil = perfilDe(x), w = await abrirWord(await (await wordAdaptado(perfil, x)).arrayBuffer());
     bien = w.parrafos.some(p => p.texto === perfil.trim());
   } catch (err) { console.error(err); }
   const r = rama(), hechas = r && VACANTES.jobs.length ? `✓ Búsqueda realizada: ${vigentes().length} vacantes de ${r.nombre}. ` : "";
@@ -2443,7 +2495,7 @@ async function verCv(x) {
   const caja = $("hojas");
   caja.replaceChildren(); caja.style.zoom = 1;
   try {
-    const v = await dibujarWord(await (await wordAdaptado(perfilDe(x))).arrayBuffer());
+    const v = await dibujarWord(await (await wordAdaptado(perfilDe(x), x)).arrayBuffer());
     if (vista) vista.cerrar();
     vista = v;
     await v.montar(caja);
@@ -2459,7 +2511,7 @@ function guardarPdf() {
   $("vMsg").textContent = "En la ventana que se abre, elige «Guardar como PDF» y pulsa Guardar.";
   setTimeout(() => { window.print(); document.title = t; }, 150);
 }
-const pdfDe = async x => wordAPdf(await wordAdaptado(perfilDe(x)));
+const pdfDe = async x => wordAPdf(await wordAdaptado(perfilDe(x), x));
 async function wordAPdf(w) {
   const v = await dibujarWord(await w.arrayBuffer()), caja = document.createElement("div");
   caja.style.cssText = "position:absolute;left:-10000px;top:0"; document.body.append(caja);
@@ -2482,7 +2534,7 @@ async function soloCv(x) {
 async function wordCv(x) {
   if (!hayCv(x)) return;
   if (!cv.word) return abrirMiCv(SOLO_PDF);
-  try { await guardarCv(x, ".docx", () => wordAdaptado(perfilDe(x))); } catch (err) { alert("No se pudo crear el Word: " + err.message); }
+  try { await guardarCv(x, ".docx", () => wordAdaptado(perfilDe(x), x)); } catch (err) { alert("No se pudo crear el Word: " + err.message); }
 }
 function abrirPuesto(x) {
   if (!hayCv(x)) return;
@@ -2510,7 +2562,7 @@ async function archivoCv(x) {
   if (usaDoc(x)) return new File([await pdfDeDoc(x)], nombreArchivo() + ".pdf", { type: "application/pdf" });
   if (!cv.word) return new File([cv.datos], nombreArchivo() + ".pdf", { type: "application/pdf" });
   try { return new File([await pdfDe(x)], nombreArchivo() + ".pdf", { type: "application/pdf" }); }
-  catch (err) { console.warn(err); return new File([await wordAdaptado(perfilDe(x))], nombreArchivo() + ".docx", { type: DOCX }); }
+  catch (err) { console.warn(err); return new File([await wordAdaptado(perfilDe(x), x)], nombreArchivo() + ".docx", { type: DOCX }); }
 }
 const cualCv = x => usaDoc(x) ? "el que editaste en Google Docs" : "el PDF de Radar";
 const puedeCompartir = () => { try { return !!cv && navigator.canShare({ files: [new File(["x"], "a.pdf", { type: "application/pdf" })] }); } catch (_) { return false; } };
@@ -2551,7 +2603,7 @@ async function carpetaDocs() {
 }
 // Con "id" se vuelve a llenar el mismo documento con el CV de Radar; sin él se crea uno nuevo
 async function subirDoc(x, id) {
-  const p = puesto(x), sep = "radar" + crypto.randomUUID(), palabra = await wordAdaptado(perfilDe(x));
+  const p = puesto(x), sep = "radar" + crypto.randomUUID(), palabra = await wordAdaptado(perfilDe(x), x);
   const meta = id ? {} : { name: [nombreArchivo(), p.empresa, sinRepetir(p.nombre)].filter(Boolean).join(" - ").slice(0, 150), mimeType: GDOC, appProperties: { radar: "doc" }, parents: [await carpetaDocs()] };
   const n = await apiD(`${SUBIR}${id ? "/" + encodeURIComponent(id) : ""}?uploadType=multipart&fields=id,webViewLink`, { method: id ? "PATCH" : "POST", headers: { "Content-Type": "multipart/related; boundary=" + sep }, body: new Blob([`--${sep}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n--${sep}\r\nContent-Type: ${DOCX}\r\n\r\n`, palabra, `\r\n--${sep}--`]) });
   if (!n) return null;
