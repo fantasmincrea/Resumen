@@ -2102,7 +2102,7 @@ const oraciones = t => t.replace(/([.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])/g, (m, p, 
 // Los avisos agregan al título sueldo, distrito, turno o el área repetida: en tu CV va solo el puesto
 const SOBRA = /sueldo|^disponibilidad|planilla|horas extra|estabilidad|movilidad|\bturno\b|experiencia|^con$|^egresad|inmediat|beneficios|\bs\/|^\d|^(sede |zona )?(ate|lima|callao|lurin|lurigancho|huachipa|san isidro|santa anita|villa el salvador|chorrillos|el agustino|miraflores|surco|surquillo|san borja|la victoria|los olivos|comas|san luis|san miguel|independencia|puente piedra|corredor rojo|san juan de (lurigancho|miraflores)|(lima )?(norte|sur|centro|este))\b/;
 // La ubicación tampoco va: "- Sede Ate", "(Lurín)", "/ Santa Clara (Ate)" o "Producción Ate". Se lee con o sin tildes
-const LUGARES = "san juan de lurigancho|san juan lurigancho|san juan de miraflores|san martin de porres|villa maria del triunfo|villa el salvador|carmen de la legua|magdalena del mar|santa maria del mar|santiago de surco|lima cercado|cercado de lima|lima metropolitana|(?:lima|zona|zonar|cono) (?:norte|sur|centro|este|oeste)|pueblo libre|puente piedra|punta hermosa|punta negra|san bartolo|san borja|san isidro|san luis|san miguel|santa anita|santa rosa|santa clara|jesus maria|la molina|la victoria|los olivos|el agustino|corredor rojo|huachipa|chosica|cajamarquilla|lurigancho|ate|ancon|barranco|bellavista|breña|carabayllo|chaclacayo|chorrillos|cieneguilla|comas|independencia|lince|lurin|miraflores|pachacamac|pucusana|rimac|surquillo|surco|ventanilla|la perla|callao|sjl|sjm|smp|vmt|ves|zarate|manchay|atocongo|priale|ñaña|chilca|huaral|huaura|huacho|chancay|cañete|barranca|lima|amazonas|ancash|apurimac|arequipa|ayacucho|cajamarca|cusco|cuzco|huancavelica|huanuco|ica|junin|la libertad|lambayeque|loreto|madre de dios|moquegua|pasco|piura|puno|san martin|tacna|tumbes|ucayali|trujillo|chiclayo|huancayo|chimbote|peru"
+const LUGARES = "san juan de lurigancho|san juan lurigancho|san juan de miraflores|san martin de porres|villa maria del triunfo|villa el salvador|carmen de la legua|magdalena del mar|santa maria del mar|santiago de surco|lima cercado|cercado de lima|lima metropolitana|(?:lima|zona|zonar|cono) (?:norte|sur|centro|este|oeste)|pueblo libre|puente piedra|punta hermosa|punta negra|san bartolo|san borja|san isidro|san luis|san miguel|santa anita|santa rosa|santa clara|jesus maria|la molina|la victoria|los olivos|el agustino|corredor rojo|huachipa|chosica|cajamarquilla|lurigancho|ate|ancon|barranco|bellavista|breña|carabayllo|chaclacayo|chorrillos|cieneguilla|comas|independencia|lince|lurin|miraflores|pachacamac|pucusana|rimac|surquillo|surco|ventanilla|la perla|callao|sjl|sjm|smp|vmt|ves|zarate|huaycan|manchay|atocongo|priale|ñaña|chilca|huaral|huaura|huacho|chancay|cañete|barranca|lima|amazonas|ancash|apurimac|arequipa|ayacucho|cajamarca|cusco|cuzco|huancavelica|huanuco|ica|junin|la libertad|lambayeque|loreto|madre de dios|moquegua|pasco|piura|puno|san martin|tacna|tumbes|ucayali|trujillo|chiclayo|huancayo|chimbote|peru"
   .replace(/[aeiou]/g, c => `[${c}${"áéíóú"["aeiou".indexOf(c)]}]`).replace(/ /g, "\\s+");
 const UN_LUGAR = `(?:(?:para(?:\\s+trabajar)?\\s+)?(?:en|de|del)\\s+|para\\s+)?(?:(?:la\\s+)?(?:sede|planta|taller|zona|distrito)\\s+(?:(?:en|de|del)\\s+)?)?(?:${LUGARES})`;
 const VARIOS_LUGARES = `${UN_LUGAR}(?:(?:\\s*[,-]\\s*|\\s+(?:[yeo]\\s+)?)(?:${UN_LUGAR}|aledaños|alrededores|provincias))*`;
@@ -2132,7 +2132,7 @@ function actitudDe(x, dicho) {
   return (ACTITUDES.find(([r, t]) => r.test(f) && !repite(norm(t))) || [0, ""])[1];
 }
 const COMUNES = /^(mantenimiento|instrumentaci|tableros|variadores|neum[aá]tica|hidr[aá]ulica|soldadura|ingl[eé]s|topograf|redacci[oó]n|primeros|toma de|historias|buenas|pruebas|bioseguridad|antropometr|microscop)/i;
-const OBJETIVO = /^(busco|deseo|aspiro|quiero|(tengo|con) (el )?inter[eé]s|mi (objetivo|meta|inter[eé]s|enfoque)|(me encuentro )?interesad[oa]|(asimismo, )?(puedo|podr[ií]a) (aportar|desenvolverme)|asimismo, me gustar[ií]a apoyar|m[aá]s all[aá] de lo t[eé]cnico)/i;
+const OBJETIVO = /^(busco|deseo|aspiro|quiero|(tengo|con) (el )?inter[eé]s|mi (objetivo|meta|inter[eé]s|enfoque)|(me encuentro )?interesad[oa]|(asimismo, )?(puedo|podr[ií]a) (aportar|desenvolverme)|asimismo, me gustar[ií]a apoyar|m[aá]s all[aá] de lo t[eé]cnico|me adapto con rapidez y mantengo un aprendizaje continuo)/i;
 // Para cada tarea del puesto: con qué se aporta (solo si está en el CV), en qué serviría y qué ayuda a mejorar. El 1 final vale para cualquier carrera
 const APORTES = [
   [/planos electric/, "AutoCAD, EPLAN, CADe SIMU", "leer y actualizar diagramas eléctricos", "el orden de los planos eléctricos"],
@@ -2178,6 +2178,10 @@ const APORTES = [
   [/trabajos en campo/, "AutoCAD, Excel", "tomar datos en campo y ordenarlos", "el avance de los trabajos"]
 ];
 const aporteDe = (tarea, meca) => APORTES.find(([r, , , , todas]) => (meca || todas) && r.test(norm(tarea)));
+// Lo que se quiere aprender en ese puesto y con qué actitud: va al final del perfil, después del interés
+const APRENDER = { "el diseño y los planos técnicos": "el diseño de máquinas, piezas y planos", "el trabajo de laboratorio": "el manejo de un laboratorio" };
+const ganasDe = (a, breve) => `Busco aprender a fondo ${a && a.foco ? APRENDER[a.foco] || a.foco : "el trabajo del área"}${breve ? "" : " a nivel profesional"}; me adapto ${breve ? "rápido y aprendo de forma continua" : "con rapidez y mantengo un aprendizaje continuo"}.`;
+const CABE = 405;  // letras del interés y las ganas de aprender juntos: con más, el CV pasa a dos hojas
 // Lo que el perfil y la carta dicen de esta vacante: en qué colaborar, con qué aportar y qué ayudar a mejorar
 function cierrePara(x, p, a) {
   const que = a ? tareasDe(x, a) : "", meca = !!a && AREAS.includes(a), van = que.split(" y en ").map(t => aporteDe(t, meca)).filter(Boolean), [uno, dos = uno] = van;
@@ -2188,10 +2192,13 @@ function cierrePara(x, p, a) {
   const usar = (elegidos.length ? elegidos : base).slice(0, 4).sort((a, b) => /^ingl/i.test(a) - /^ingl/i.test(b)).map(s => COMUNES.test(s) ? s[0].toLowerCase() + s.slice(1) : s), mejora = dos ? dos[3] : a ? a.mejora : "los resultados del área";
   const actitud = actitudDe(x, a ? [que, mejora, uno ? uno[2] : ""].join(" ") : "");
   const hacer = a ? "colaborar en " + que : "poner en práctica lo que sé";
+  // En el CV se nombran los conocimientos que quepan: igual están en sus competencias
+  const largo = 55 + p.empresa.length + sinRepetir(p.nombre).length + hacer.length, ganas = ganasDe(a, largo + ganasDe(a).length > CABE), fijo = largo - hacer.length + ganas.length, corta = n => n > 1 ? `${hacer}${a ? "," : ""} y aportar con mis conocimientos en ${juntar(usar.slice(0, n))}.` : `${hacer}.`;
+  const cuantos = usar.length < 2 ? 0 : [4, 3, 2].find(n => fijo + corta(n).length <= CABE) || 0;
   return [`${hacer}${a ? "," : ""} y aprender más a fondo a nivel profesional.`,
     usar.length ? `Podría aportar con mis conocimientos en ${juntar(usar)}${uno ? ", en tareas como " + uno[2] : ""}.` : "",
     `Asimismo, me gustaría apoyar al equipo${actitud ? ", " + actitud : ""} y ayudar a mejorar ${mejora}.`,
-    usar.length ? `${hacer}${a ? "," : ""} y aportar con mis conocimientos en ${juntar(usar)}.` : `${hacer}${a ? "," : ""} y aprender más a fondo a nivel profesional.`];
+    usar.length === 1 ? `${hacer}${a ? "," : ""} y aportar con mis conocimientos en ${usar[0]}.` : corta(cuantos), ganas];
 }
 // Cuánto se parece un texto de tu CV a la vacante: lo que nombra el aviso pesa más que lo propio del área
 const raicesCv = t => new Set((norm(t).match(/[a-z]{5,}/g) || []).map(w => w.slice(0, 6)).filter(w => !/^(practi|profes|tecnic|ingeni|formac|proyec|sistem|herram|equipo|trabaj|desarr|empres|conoci|experi)/.test(w)));
@@ -2215,14 +2222,14 @@ function ordenarLinea(linea, x) {
 function perfilPara(x) {
   const p = puesto(x), a = areaDe(x), m = datos.marca || marcaDe(datos.perfil), en = p.empresa ? " en " + p.empresa : "", nombre = sinRepetir(p.nombre);
   const base = String(datos.perfil || "").trim(), viejo = m ? m.puesto + " en " + m.empresa : "", marcado = !!viejo && base.includes(viejo);
-  const para = cierrePara(x, p, a)[3];  // en el CV, una sola frase; la carta lleva el resto
-  const interes = `Tengo interés en desarrollarme${en} en el puesto de ${nombre}, para ${para}`;
+  const [, , , para, ganas] = cierrePara(x, p, a);  // en el CV, el interés en una frase y las ganas de aprender; la carta lleva el resto
+  const interes = `Tengo interés en desarrollarme${en} en el puesto de ${nombre}, para ${para} ${ganas}`;
   if (!base) return [datos.soy ? punto(datos.soy[0].toUpperCase() + datos.soy.slice(1)) : "", interes].filter(Boolean).join(" ");
   let t = marcado ? base.split(viejo).join("\u0001") : base;
   if (viejo.endsWith(".")) t = t.replace(/\u0001(?=\s+[A-ZÁÉÍÓÚÑ¿¡]|$)/g, "\u0001.");  // el punto de "S.A.C." también cerraba la frase
   const [quien, ...resto] = oraciones(punto(t));
   // Si la primera frase ya nombra el puesto y la empresa, el cierre no los repite. Los objetivos anteriores se quitan
-  const cierre = quien.includes("\u0001") ? "Quiero " + para : interes;
+  const cierre = quien.includes("\u0001") ? "Quiero " + para + " " + ganas : interes;
   const demas = resto.filter(o => !o.includes("\u0001") && !OBJETIVO.test(o));
   return [quien, ...demas, cierre].join(" ").split("\u0001").join(nombre + en).replace(/\.\.(?=\s|$)/g, ".").trim();
 }
