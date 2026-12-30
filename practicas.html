@@ -2180,7 +2180,8 @@ const APORTES = [
 const aporteDe = (tarea, meca) => APORTES.find(([r, , , , todas]) => (meca || todas) && r.test(norm(tarea)));
 // Lo que se quiere aprender en ese puesto y con qué actitud: va al final del perfil, después del interés
 const APRENDER = { "el diseño y los planos técnicos": "el diseño de máquinas, piezas y planos", "el trabajo de laboratorio": "el manejo de un laboratorio" };
-const ganasDe = (a, breve) => `Busco aprender a fondo ${a && a.foco ? APRENDER[a.foco] || a.foco : "el trabajo del área"}${breve ? "" : " a nivel profesional"}; me adapto ${breve ? "rápido y aprendo de forma continua" : "con rapidez y mantengo un aprendizaje continuo"}.`;
+const queAprende = a => a && a.foco ? APRENDER[a.foco] || a.foco : "el trabajo del área";
+const ganasDe = (a, breve) => `Busco aprender a fondo ${queAprende(a)}${breve ? "" : " a nivel profesional"}; me adapto ${breve ? "rápido y aprendo de forma continua" : "con rapidez y mantengo un aprendizaje continuo"}.`;
 const CABE = 405;  // letras del interés y las ganas de aprender juntos: con más, el CV pasa a dos hojas
 // Lo que el perfil y la carta dicen de esta vacante: en qué colaborar, con qué aportar y qué ayudar a mejorar
 function cierrePara(x, p, a) {
@@ -2274,7 +2275,8 @@ function cartaPara(x) {
   const cuento = [soy ? "" : quien, ...resto].filter(o => o.length > 3 && !OBJETIVO.test(o) && !(datos.marca && o.includes(datos.marca.empresa)));
   return ["Estimados,",
     `${datos.nombre ? `Mi nombre es ${datos.nombre}${soy ? " y soy " + soy : ""}. Me` : soy ? `Soy ${soy}. Me` : "Me"} dirijo a ustedes para presentar mi postulación al puesto de ${punto(nombre + (p.empresa ? " en " + p.empresa : ""))}`,
-    cuento.length ? porPuesto(cuento, x, a) : "", `Me interesa este puesto porque quisiera ${para} ${aporta}`.trim(), equipo + " Agradezco su tiempo y quedo a su disposición para una entrevista.",
+    cuento.length ? porPuesto(cuento, x, a) : "", `Me interesa este puesto porque quisiera ${para.replace(/,? y aprender más a fondo a nivel profesional\.$/, ".")} ${aporta}`.trim(),
+    `Busco aprender a fondo ${queAprende(a)} a nivel profesional y entender cómo se trabaja en una empresa. Me adapto con rapidez y mantengo un aprendizaje continuo, para asumir poco a poco más responsabilidades.`, equipo + " Agradezco su tiempo y quedo a su disposición para una entrevista.",
     ["Atentamente,", datos.nombre].filter(Boolean).join("\n")
   ].filter(Boolean).join("\n\n");
 }
