@@ -1882,8 +1882,18 @@ function pideDe(x) {
   return r;
 }
 const conNivel = p => p.s + (p.nivel ? ` (${p.nivel})` : "");
+// Lo que tu CV dice que quieres aprender, o el nombre del puesto al que postulaste, no es algo que ya sepas
+const sinDeseos = t => String(t || "").replace(/Busco aprender[^.\n]*/g, "").replace(/Tengo interés en desarrollarme[^\n]*?(?=,? para )/g, "");
+// Lo que el puesto usa y tu CV no tiene. No cuentan las carreras que acepta ("Soldadura estructural") ni lo básico, como Excel
+const NO_SE_NOMBRA = /^(office|excel|word|powerpoint|ingles|erp|mantenimiento|lectura de planos|licencia de conducir)$/;
+const DE_CARRERA = /egresad|carrera|estudiante|bachiller|titulad|profesional(es)? (de|en)\b|tecnicos? (de|en)\b/;
+const sinCarreras = l => (l || []).filter(r => !DE_CARRERA.test(normal(r)));
+function porAprender(x, mio) {
+  const usa = [x.title, ...(x.funciones || []), ...sinCarreras(x.requisitos)].join("\n");
+  return comparar(x, mio).faltan.map(p => p.s).filter(s => !NO_SE_NOMBRA.test(normal(s)) && PIDEN.find(p => p.s === s).r.test(normal(usa)));
+}
 function comparar(x, mio) {
-  const m = normal(mio), si = s => palabra(s).test(m), l = pideDe(x).l, sabe = p => si(p.s) || (VALE[p.s] || []).some(si);
+  const m = normal(sinDeseos(mio)), si = s => palabra(s).test(m), l = pideDe(x).l, sabe = p => si(p.s) || (VALE[p.s] || []).some(si);
   return { tienes: l.filter(sabe), faltan: l.filter(p => !sabe(p)) };
 }
 // Palabras del título que van con cada carrera
@@ -1925,7 +1935,7 @@ function detectar(ps, dePdf) {
     correo: uno(/[\w.%+-]+@[\w.-]+\.[a-z]{2,}/i), telefono: uno(/(?:\+?51[\s-]?)?9\d{2}[\s-]?\d{3}[\s-]?\d{3}/),
     linkedin: uno(/(?:https?:\/\/)?(?:www\.)?linkedin\.com\/in\/[\w%-]+/i),
     soy: carrera || otra ? `${grado} ${/^(bach|lic)/.test(grado) ? "en" : "de"} ${ciclo && grado === "estudiante" ? ciclo + " de " : ""}${carrera || otra}${casa ? " en " + (/^Uni/.test(casa) ? "la " : "") + casa : ""}` : "",
-    saberes: SABERES.filter(s => tiene(todo, s)).join(", "), perfil: parrafo, parrafo
+    saberes: SABERES.filter(s => tiene(sinDeseos(todo), s)).join(", "), perfil: parrafo, parrafo
   };
 }
 
@@ -2018,6 +2028,16 @@ const AREAS = [
     [/ensambl|solda|montaje|fabric/, "el ensamblaje de equipos"],
     [/disen|pcb|prototip|firmware/, "el diseño de circuitos"],
     [/instal|campo|cliente/, "la instalación de equipos"]]],
+  [/(corte|maquinas?|operador\w*|cnc)\b.*\blaser\b|\blaser\b.*(corte|cnc|metal)/, "la operación de máquinas CNC de corte láser", "SolidWorks, Inventor, AutoCAD, Fusion 360, PLC, Instrumentación", "la precisión de los cortes", [
+    [/prepar|opera|maneja/, "la preparación y operación de las máquinas de corte láser"],
+    [/program|optimiz|\bcnc\b|nesting/, "la programación de los cortes"],
+    [/calidad|inspec|revis|medid|medicion/, "la inspección de las piezas terminadas"],
+    [/manten|limpieza|lubric/, "el cuidado de las máquinas"]]],
+  [/\bcnc\b|mecaniza|\btorner|\btorno|\bfresa/, "la operación y programación de máquinas CNC", "SolidWorks, Inventor, AutoCAD, Fusion 360, PLC, Instrumentación", "la precisión de las piezas", [
+    [/prepar|opera|maneja|torn|fresa/, "la preparación y operación de las máquinas"],
+    [/program|optimiz|\bcam\b|codigo g/, "la programación de las piezas"],
+    [/calidad|inspec|revis|medid|medicion|toleranc/, "la inspección de las piezas terminadas"],
+    [/manten|limpieza|lubric/, "el cuidado de las máquinas"]]],
   [/disen|dibuj|\bcad\b|\bplanos\b|modelado/, "el diseño y los planos técnicos", "AutoCAD, Inventor, SolidWorks, Fusion 360, Revit, EPLAN, MATLAB", "la precisión y el orden de los planos", [
     [/plano|dibuj/, "la elaboración e interpretación de planos"],
     [/3d|modelad/, "el modelado de piezas"],
@@ -2113,7 +2133,7 @@ const sinRepetir = t => {
 };
 // Las dos tareas en que se colabora en ese puesto, según lo que dice el aviso
 function tareasDe(x, a) {
-  const f = norm([x.title, ...(x.funciones || [])].join(" ")), r = norm((x.requisitos || []).join(" ")), van = a.temas.filter(t => t[0].test(f));
+  const f = norm([x.title, ...(x.funciones || [])].join(" ")), r = norm(sinCarreras(x.requisitos).join(" ")), van = a.temas.filter(t => t[0].test(f));
   for (const t of [...a.temas.filter(t => t[0].test(r)), ...a.temas]) if (van.length < 2 && !van.includes(t)) van.push(t);
   return van.slice(0, 2).map(t => t[1]).join(" y en ");
 }
@@ -2135,6 +2155,9 @@ const COMUNES = /^(mantenimiento|instrumentaci|tableros|variadores|neum[aá]tica
 const OBJETIVO = /^(busco|deseo|aspiro|quiero|(tengo|con) (el )?inter[eé]s|mi (objetivo|meta|inter[eé]s|enfoque)|(me encuentro )?interesad[oa]|(asimismo, )?(puedo|podr[ií]a) (aportar|desenvolverme)|asimismo, me gustar[ií]a apoyar|m[aá]s all[aá] de lo t[eé]cnico|me adapto con rapidez y mantengo un aprendizaje continuo)/i;
 // Para cada tarea del puesto: con qué se aporta (solo si está en el CV), en qué serviría y qué ayuda a mejorar. El 1 final vale para cualquier carrera
 const APORTES = [
+  [/programacion de (los cortes|las piezas)|operacion de las maquinas( de corte laser)?$/, "SolidWorks, Inventor, AutoCAD", "preparar los planos y las medidas de cada pieza", "la precisión de las piezas"],
+  [/piezas terminadas/, "SolidWorks, Inventor, Instrumentación", "comparar cada pieza con su plano", "la calidad de las piezas"],
+  [/cuidado de las maquinas/, "Tableros eléctricos, Instrumentación, Variadores de frecuencia", "revisar las máquinas y anotar su estado", "la disponibilidad de las máquinas"],
   [/planos electric/, "AutoCAD, EPLAN, CADe SIMU", "leer y actualizar diagramas eléctricos", "el orden de los planos eléctricos"],
   [/planos/, "AutoCAD, SolidWorks, Inventor, EPLAN", "elaborar planos y revisar sus medidas", "la precisión de los planos"],
   [/modelado/, "SolidWorks, Inventor, AutoCAD", "modelar piezas y preparar sus vistas", "la calidad de los diseños"],
@@ -2181,7 +2204,12 @@ const aporteDe = (tarea, meca) => APORTES.find(([r, , , , todas]) => (meca || to
 // Lo que se quiere aprender en ese puesto y con qué actitud: va al final del perfil, después del interés
 const APRENDER = { "el diseño y los planos técnicos": "el diseño de máquinas, piezas y planos", "el trabajo de laboratorio": "el manejo de un laboratorio" };
 const queAprende = a => a && a.foco ? APRENDER[a.foco] || a.foco : "el trabajo del área";
-const ganasDe = (a, breve) => `Busco aprender a fondo ${queAprende(a)}${breve ? "" : " a nivel profesional"}; me adapto ${breve ? "rápido y aprendo de forma continua" : "con rapidez y mantengo un aprendizaje continuo"}.`;
+// Además del área, hasta dos cosas que el aviso usa y tu CV no tiene: se dicen como algo por aprender, nunca como algo que ya sabes
+const SE_DICE = { CNC: "el uso de máquinas CNC", "5S": "la metodología 5S" };
+const miTexto = () => typeof miCv === "function" ? miCv() : [datos.saberes, datos.perfil, typeof texto === "string" ? texto : ""].join("\n");
+const nuevoDe = (x, a) => porAprender(x, miTexto()).filter(s => !tiene(queAprende(a), s)).slice(0, 2).map(s => SE_DICE[s] || (COMUNES.test(s) ? s[0].toLowerCase() + s.slice(1) : s));
+const ademas = l => l.length ? `, además de ${juntar(l)}` : "";
+const ganasDe = (a, breve, l = []) => `Busco aprender a fondo ${queAprende(a)}${breve ? "" : " a nivel profesional"}${ademas(l)}; me adapto ${breve ? "rápido y aprendo de forma continua" : "con rapidez y mantengo un aprendizaje continuo"}.`;
 const CABE = 405;  // letras del interés y las ganas de aprender juntos: con más, el CV pasa a dos hojas
 // Lo que el perfil y la carta dicen de esta vacante: en qué colaborar, con qué aportar y qué ayudar a mejorar
 function cierrePara(x, p, a) {
@@ -2194,7 +2222,10 @@ function cierrePara(x, p, a) {
   const actitud = actitudDe(x, a ? [que, mejora, uno ? uno[2] : ""].join(" ") : "");
   const hacer = a ? "colaborar en " + que : "poner en práctica lo que sé";
   // En el CV se nombran los conocimientos que quepan: igual están en sus competencias
-  const largo = 55 + p.empresa.length + sinRepetir(p.nombre).length + hacer.length, ganas = ganasDe(a, largo + ganasDe(a).length > CABE), fijo = largo - hacer.length + ganas.length, corta = n => n > 1 ? `${hacer}${a ? "," : ""} y aportar con mis conocimientos en ${juntar(usar.slice(0, n))}.` : `${hacer}.`;
+  const largo = 55 + p.empresa.length + sinRepetir(p.nombre).length + hacer.length, corta = n => n > 1 ? `${hacer}${a ? "," : ""} y aportar con mis conocimientos en ${juntar(usar.slice(0, n))}.` : `${hacer}.`;
+  // La versión más completa que deje lugar para dos conocimientos; si ninguna lo deja, la más completa que quepa
+  const l = nuevoDe(x, a), formas = [[0, 2], [1, 2], [1, 1], [0, 0], [1, 0]].map(([breve, n]) => ganasDe(a, breve, l.slice(0, n))), cabe = n => formas.find(g => largo - hacer.length + g.length + corta(n).length <= CABE);
+  const ganas = cabe(Math.min(2, usar.length)) || cabe(0) || formas[4], fijo = largo - hacer.length + ganas.length;
   const cuantos = usar.length < 2 ? 0 : [4, 3, 2].find(n => fijo + corta(n).length <= CABE) || 0;
   return [`${hacer}${a ? "," : ""} y aprender más a fondo a nivel profesional.`,
     usar.length ? `Podría aportar con mis conocimientos en ${juntar(usar)}${uno ? ", en tareas como " + uno[2] : ""}.` : "",
@@ -2276,7 +2307,7 @@ function cartaPara(x) {
   return ["Estimados,",
     `${datos.nombre ? `Mi nombre es ${datos.nombre}${soy ? " y soy " + soy : ""}. Me` : soy ? `Soy ${soy}. Me` : "Me"} dirijo a ustedes para presentar mi postulación al puesto de ${punto(nombre + (p.empresa ? " en " + p.empresa : ""))}`,
     cuento.length ? porPuesto(cuento, x, a) : "", `Me interesa este puesto porque quisiera ${para.replace(/,? y aprender más a fondo a nivel profesional\.$/, ".")} ${aporta}`.trim(),
-    `Busco aprender a fondo ${queAprende(a)} a nivel profesional y entender cómo se trabaja en una empresa. Me adapto con rapidez y mantengo un aprendizaje continuo, para asumir poco a poco más responsabilidades.`, equipo + " Agradezco su tiempo y quedo a su disposición para una entrevista.",
+    `Busco aprender a fondo ${queAprende(a)} a nivel profesional${ademas(nuevoDe(x, a))}${nuevoDe(x, a).length ? "," : ""} y entender cómo se trabaja en una empresa. Me adapto con rapidez y mantengo un aprendizaje continuo, para asumir poco a poco más responsabilidades.`, equipo + " Agradezco su tiempo y quedo a su disposición para una entrevista.",
     ["Atentamente,", datos.nombre].filter(Boolean).join("\n")
   ].filter(Boolean).join("\n\n");
 }
